@@ -100,20 +100,36 @@ async function run() {
     await page.waitForTimeout(300);
     await assertOneScreen(page, 'Home 390x844', 390, 844);
 
-    // 2. Login & Share Code
+    // 2. Login & Share Code (create friend account first so valid code exists, reject unknown code)
     await page.getByTestId('btn-login-share').click();
+    await page.getByTestId('input-new-account').fill('好友B');
+    await page.getByTestId('btn-create-account').click();
+    const friendCodeLine = await page.locator('.modal-body').textContent();
+    const matchCode = friendCodeLine.match(/我的分享代碼：([A-Z0-9-]+)/);
+    const friendCode = matchCode ? matchCode[1] : '';
+    // Switch back to first account (測試勇者)
+    await page.getByRole('button', { name: '切換' }).first().click();
+
     await page.getByTestId('btn-claim-login').click();
-    await page.getByTestId('input-friend-code').fill('FRIEND99');
+    // Invalid code should be rejected
+    await page.getByTestId('input-friend-code').fill('NOPE999');
+    await page.getByTestId('btn-redeem-code').click();
+    const errMsg = await page.getByTestId('share-msg').textContent();
+    if (!errMsg.includes('查無')) throw new Error(`Expected unknown code error, got: ${errMsg}`);
+
+    // Valid friend code grants 30G (total = 30 + 10 + 30 = 70G < 80G)
+    await page.getByTestId('input-friend-code').fill(friendCode);
     await page.getByTestId('btn-redeem-code').click();
     const shareMsg = await page.getByTestId('share-msg').textContent();
     console.log('Share redeem msg:', shareMsg);
     await page.locator('.modal-close').click();
 
-    // 3. Shop & Equipment (buy accessory so accessory image floats on hero!)
+    // 3. Shop (verify 70G cannot buy 80G cheapest equip) & Equipment enhance
     await page.getByTestId('btn-shop').click();
-    await page.getByTestId('btn-buy-x_lucky_clover').click();
+    const buyDisabled = await page.getByTestId('btn-buy-x_lucky_clover').isDisabled();
+    if (!buyDisabled) throw new Error('Expected 70G to be unable to buy 80G equipment');
     await page.locator('.modal-close').click();
-    await page.waitForTimeout(300);
+    await page.waitForTimeout(250);
     await page.screenshot({ path: resolve(SCREENSHOT_DIR, 'home-390x844.png') });
 
     await page.getByTestId('dock-equip-weapon').click();
@@ -123,8 +139,14 @@ async function run() {
     await page.screenshot({ path: resolve(SCREENSHOT_DIR, 'equip-390x844.png') });
     await page.locator('.modal-close').click();
 
-    // 4. Codex, WrongPool, Boss, Daily, Settings
-    for (const btnId of ['btn-codex', 'btn-wrong-pool', 'btn-daily', 'btn-boss-entry', 'btn-settings']) {
+    // 4. Boss lock check before stage 5, plus Codex, WrongPool, Daily, Settings
+    await page.getByTestId('btn-boss-entry').click();
+    await page.getByTestId('boss-lock-banner').waitFor();
+    const bossDisabled = await page.getByTestId('btn-boss-fight-free').isDisabled();
+    if (!bossDisabled) throw new Error('Boss should be locked before clearing stage 5');
+    await page.locator('.modal-close').click();
+
+    for (const btnId of ['btn-codex', 'btn-wrong-pool', 'btn-daily', 'btn-settings']) {
       await page.getByTestId(btnId).click();
       await page.locator('.modal-close').click();
     }

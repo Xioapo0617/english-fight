@@ -211,6 +211,6 @@ export const CONSUMABLES = [
   { id: 'hint', name: '提示刪除', desc: '刪除兩個錯誤選項', price: 60, color: '#3b82f6' },
   { id: 'potion', name: '治療藥水', desc: '回復最大 HP 50%', price: 80, color: '#ef4444' },
   { id: 'freeze', name: '時間凍結', desc: '本題暫停計時 12 秒', price: 70, color: '#06b6d4' },
-  { id: 'double_gold', name: '雙倍金幣', desc: '本場戰鬥金幣獎勵 ×2', price: 110, color: '#eab308' },
+  { id: 'double_gold', name: '雙倍金幣', desc: '本場戰鬥金幣獎勵 ×2', price: 320, color: '#eab308' },
   { id: 'feather', name: '免死羽毛', desc: '抵銷一次致命傷害', price: 150, color: '#f97316' },
 ];

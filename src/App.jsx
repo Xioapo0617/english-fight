@@ -21,6 +21,7 @@ import {
   BOSS_GOLD_EXTRA_LIMIT,
   DAILY_TASKS_TEMPLATE,
   getEnhanceCost,
+  isBossUnlocked,
   SEVEN_DAY_REWARDS,
 } from './engine/economy.js';
 import {
@@ -198,6 +199,7 @@ export default function App() {
   };
 
   const handleStartBoss = () => {
+    if (!isBossUnlocked(account)) return;
     const freeLeft = BOSS_DAILY_FREE - (account.daily?.bossFreeUsed || 0);
     if (freeLeft <= 0) return;
     updateActiveAccount((a) => ({

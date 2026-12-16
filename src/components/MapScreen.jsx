@@ -4,7 +4,7 @@ import ChibiMonster from './art/ChibiMonster.jsx';
 import { EquipIcon } from './art/EquipIcon.jsx';
 import { EQUIPMENT_MAP } from '../data/equipment.js';
 import { getStageNodeBoss } from '../data/monsters.js';
-import { BOSS_DAILY_FREE } from '../engine/economy.js';
+import { BOSS_DAILY_FREE, isBossUnlocked } from '../engine/economy.js';
 
 const NODE_STEP_Y = 76;
 
@@ -66,6 +66,7 @@ export default function MapScreen({
     .join(' ');
 
   const bossFreeLeft = Math.max(0, BOSS_DAILY_FREE - (account.daily?.bossFreeUsed || 0));
+  const bossUnlocked = isBossUnlocked(account);
   const wrongCount = Object.keys(account.wrongPool || {}).length;
 
   return (
@@ -219,10 +220,15 @@ export default function MapScreen({
             type="button"
             className="btn-boss"
             onClick={onOpenBoss}
+            style={!bossUnlocked ? { opacity: 0.78 } : undefined}
             data-testid="btn-boss-entry"
           >
-            <span>🐉 Boss 挑戰</span>
-            <span style={{ fontSize: 10, opacity: 0.92 }}>免費 {bossFreeLeft}/3 · 券 {account.tickets || 0}</span>
+            <span>{bossUnlocked ? '🐉 Boss 挑戰' : '🔒 Boss 挑戰'}</span>
+            <span style={{ fontSize: 10, opacity: 0.92 }}>
+              {bossUnlocked
+                ? `免費 ${bossFreeLeft}/3 · 券 ${account.tickets || 0}`
+                : '通關第 5 關解鎖'}
+            </span>
           </button>
         </div>
       </div>

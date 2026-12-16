@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import {
   calcHeroDamage,
   calcMonsterDamage,
@@ -10,12 +11,14 @@ import {
   getBossGoldReward,
   getRareEpicDropRate,
   getStageGoldReward,
+  isBossUnlocked,
+  rollBattleDrop,
   SEVEN_DAY_REWARDS,
   SHOP_TOTAL_PRICE,
 } from '../src/engine/economy.js';
 import { selectStageWords } from '../src/engine/vocabSelector.js';
 import { ALL_VOCAB } from '../src/data/vocab.js';
-import { migrateSaveData } from '../src/storage/saveMigration.js';
+import { createDefaultAccountData, migrateSaveData } from '../src/storage/saveMigration.js';
 
 console.log('=== 1. 傷害數字驗證 (Lv.3, 120 HP, 龍鱗鎧 46% 減傷, 第5關) ===');
 const dr = getEffectiveDR(0.46);
@@ -74,16 +77,68 @@ function simulatePassRate(accuracy, trials = 1000) {
 
 console.log(`模擬過關率 (1000場): 80%答對=${simulatePassRate(0.80)}%, 60%答對=${simulatePassRate(0.60)}%, 50%答對=${simulatePassRate(0.50)}%`);
 
-console.log('\n=== 2. 經濟試算驗證 ===');
+console.log('\n=== 2. 經濟試算與第一天／第一週收入斷言 ===');
 console.log(`商店 27 件裝備總價: ${SHOP_TOTAL_PRICE} 金幣 (目標 51080)`);
-const daily5Stages = 5 * getStageGoldReward(15, 0, false);
-const daily3Boss = 3 * getBossGoldReward(0, false);
+assert.equal(SHOP_TOTAL_PRICE, 51080);
+
+const defaultAcc = createDefaultAccountData();
+assert.equal(defaultAcc.gold, 30, '初始金幣應為 30');
+assert.equal(defaultAcc.items.double_gold, 0, '初始不應有雙倍金幣');
+assert.equal(isBossUnlocked({ maxStage: 5 }), false, '未通關第 5 關 Boss 應鎖定');
+assert.equal(isBossUnlocked({ maxStage: 6 }), true, '通關第 5 關後 Boss 應解鎖');
+
+const preStage1Max = defaultAcc.gold + SEVEN_DAY_REWARDS[0].gold + 30;
+console.log(`進第一關前最多金幣: ${preStage1Max} (30初始 + 10登入 + 30分享, 低於最便宜裝備 80)`);
+assert.equal(preStage1Max, 70);
+
+// Day 1: 30 init + 10 login + 30 share + stages 1..5 + 3 bosses (at maxStage=6) + daily tasks (120)
+const day1Stages = [1, 2, 3, 4, 5].reduce((s, st) => s + getStageGoldReward(st, 0, false), 0);
+const day1Bosses = 3 * getBossGoldReward(6, 0, false);
 const dailyTasksGold = DAILY_TASKS_TEMPLATE.reduce((s, t) => s + t.reward.gold, 0);
-const avgLoginGold = Math.round(SEVEN_DAY_REWARDS.reduce((s, r) => s + r.gold, 0) / 7);
-const totalDailyGold = daily5Stages + daily3Boss + dailyTasksGold + avgLoginGold;
-console.log(`日收入估算: 5關(${daily5Stages}) + 3Boss(${daily3Boss}) + 每日任務(${dailyTasksGold}) + 登入平均(${avgLoginGold}) = ${totalDailyGold} 金幣/天`);
-console.log(`計入約 12% 掉裝折抵後，集滿商店預估約 ${((SHOP_TOTAL_PRICE * 0.88) / totalDailyGold).toFixed(1)} 天`);
+assert.equal(dailyTasksGold, 120, '每日任務總額應為 120');
+const day1Total = preStage1Max + day1Stages + day1Bosses + dailyTasksGold;
+console.log(`第一天全拿總收入: ${day1Total} 金幣 (關卡1-5: ${day1Stages} + 3Boss: ${day1Bosses} + 每日任務: ${dailyTasksGold} + 前置: ${preStage1Max})`);
+assert.ok(day1Total >= 1280 && day1Total <= 1400, `第一天總收入應約 1330，實際 ${day1Total}`);
+assert.ok(day1Total >= 800 && day1Total < 2350, '第一天買得起第一件稀有(800~1200)但摸不到史詩(2350+)');
+
+// Week 1 (7 days, playing 5 stages/day + 3 bosses/day + daily tasks + 7-day login)
+let week1Total = preStage1Max + dailyTasksGold; // Day 1 init + share + login[0] + tasks
+week1Total += day1Stages + day1Bosses;
+let curStage = 6;
+for (let day = 2; day <= 7; day++) {
+  let dStages = 0;
+  for (let k = 0; k < 5; k++) {
+    dStages += getStageGoldReward(curStage, 0, false);
+    curStage++;
+  }
+  const dBosses = 3 * getBossGoldReward(curStage, 0, false);
+  const dLogin = SEVEN_DAY_REWARDS[day - 1].gold;
+  week1Total += dStages + dBosses + dailyTasksGold + dLogin;
+}
+console.log(`第一週 (7天) 累計總收入: ${week1Total} 金幣`);
+assert.ok(week1Total >= 9000 && week1Total <= 12500, `第一週收入異常: ${week1Total}`);
+
+// Plateau daily income (stage >= 15) & full shop days
+const plateau5Stages = 5 * getStageGoldReward(15, 0, false);
+const plateau3Boss = 3 * getBossGoldReward(15, 0, false);
+const avgLoginGold = SEVEN_DAY_REWARDS.reduce((s, r) => s + r.gold, 0) / 7;
+const plateauDailyGold = plateau5Stages + plateau3Boss + dailyTasksGold + avgLoginGold;
+const estDaysFullShop = (SHOP_TOTAL_PRICE * 0.85) / plateauDailyGold;
+console.log(`高原期日收入: 5關(${plateau5Stages}) + 3Boss(${plateau3Boss}) + 每日任務(${dailyTasksGold}) + 登入平均(${avgLoginGold.toFixed(1)}) = ${plateauDailyGold.toFixed(1)} 金幣/天`);
+console.log(`計入約 15% 掉裝折抵後，集滿商店預估約 ${estDaysFullShop.toFixed(1)} 天`);
+assert.ok(estDaysFullShop >= 24.5 && estDaysFullShop <= 26.5, `集滿天數應約 25-26 天，實際 ${estDaysFullShop.toFixed(1)}`);
 console.log(`掉率起點: ${(getRareEpicDropRate(1) * 100).toFixed(0)}%, 滿簽上限: ${(getRareEpicDropRate(15) * 100).toFixed(0)}%`);
+assert.equal(getRareEpicDropRate(1), 0.10);
+
+// Drop rarity gating assertions
+for (let i = 0; i < 30; i++) {
+  const d5 = rollBattleDrop({ isBoss: false, stage: 5, rng: () => 0.01 });
+  assert.equal(d5.equip.rarity, 'common', '第10關前只掉普通');
+  const d15 = rollBattleDrop({ isBoss: false, stage: 15, rng: () => 0.01 });
+  assert.ok(['common', 'rare'].includes(d15.equip.rarity), '10-19關不應掉史詩');
+}
+const d20Boss = rollBattleDrop({ isBoss: true, stage: 20, rng: () => 0.01 });
+assert.ok(['rare', 'epic'].includes(d20Boss.equip.rarity), '20關起Boss可掉稀有或史詩');
 
 console.log('\n=== 3. 詞庫漸進分佈與 120/200 關覆蓋模擬 ===');
 for (const st of [1, 30, 60, 90]) {

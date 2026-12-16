@@ -15,6 +15,7 @@ import {
   BOSS_GOLD_EXTRA_LIMIT,
   ENHANCE_MAX,
   getEnhanceCost,
+  isBossUnlocked,
   SEVEN_DAY_REWARDS,
 } from '../engine/economy.js';
 import { getDailyTasksProgress, getTodayStr } from '../storage/saveMigration.js';
@@ -486,11 +487,22 @@ export function WrongPoolModal({ account, onClose }) {
 }
 
 export function BossModal({ account, onStartBoss, onAddAttemptTicket, onAddAttemptGold, onClose }) {
+  const unlocked = isBossUnlocked(account);
+  const clearedStages = Math.max(0, (account.maxStage || 1) - 1);
   const freeLeft = Math.max(0, BOSS_DAILY_FREE - (account.daily?.bossFreeUsed || 0));
   const goldExtraUsed = account.daily?.bossGoldExtraUsed || 0;
 
   return (
     <ModalFrame title="🐉 Boss 討伐挑戰" onClose={onClose} testId="boss-modal">
+      {!unlocked && (
+        <div
+          className="list-card"
+          style={{ background: '#fef2f2', borderColor: '#dc2626', color: '#991b1b', fontWeight: 900 }}
+          data-testid="boss-lock-banner"
+        >
+          <span>🔒 通關第 5 關後解鎖（目前進度：已過 {clearedStages}/5 關）</span>
+        </div>
+      )}
       <div className="list-card">
         <span>今日免費挑戰剩餘</span>
         <b>{freeLeft} / {BOSS_DAILY_FREE}</b>
@@ -501,24 +513,28 @@ export function BossModal({ account, onStartBoss, onAddAttemptTicket, onAddAttem
       </div>
       <div className="list-card">
         <span>必掉獎勵</span>
-        <b>王核碎片 + 強化石 · 16%+ 掉裝</b>
+        <b>王核碎片 + 強化石 · 10%+ 掉裝</b>
       </div>
 
       <button
         type="button"
         className="btn-primary"
-        disabled={freeLeft <= 0}
+        disabled={!unlocked || freeLeft <= 0}
         onClick={onStartBoss}
         data-testid="btn-boss-fight-free"
       >
-        {freeLeft > 0 ? `立即挑戰 Boss（免費 ${freeLeft} 次）` : '今日免費次數已用完'}
+        {!unlocked
+          ? '🔒 通關第 5 關後解鎖'
+          : freeLeft > 0
+          ? `立即挑戰 Boss（免費 ${freeLeft} 次）`
+          : '今日免費次數已用完'}
       </button>
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
         <button
           type="button"
           className="small-btn gold"
-          disabled={(account.tickets || 0) <= 0}
+          disabled={!unlocked || (account.tickets || 0) <= 0}
           onClick={onAddAttemptTicket}
           data-testid="btn-boss-use-ticket"
         >
@@ -527,7 +543,7 @@ export function BossModal({ account, onStartBoss, onAddAttemptTicket, onAddAttem
         <button
           type="button"
           className="small-btn"
-          disabled={goldExtraUsed >= BOSS_GOLD_EXTRA_LIMIT || account.gold < BOSS_GOLD_EXTRA_COST}
+          disabled={!unlocked || goldExtraUsed >= BOSS_GOLD_EXTRA_LIMIT || account.gold < BOSS_GOLD_EXTRA_COST}
           onClick={onAddAttemptGold}
           data-testid="btn-boss-buy-attempt"
         >
@@ -641,7 +657,7 @@ export function LoginShareModal({
         <div style={{ display: 'flex', gap: 6 }}>
           <input
             type="text"
-            placeholder="輸入朋友代碼領 100 金幣"
+            placeholder="輸入朋友代碼領 30 金幣"
             value={codeInput}
             onChange={(e) => setCodeInput(e.target.value)}
             data-testid="input-friend-code"
@@ -656,7 +672,7 @@ export function LoginShareModal({
             }}
             data-testid="btn-redeem-code"
           >
-            領取 100G
+            領取 30G
           </button>
         </div>
         {msg && <div style={{ fontSize: 11, fontWeight: 800, color: '#ea580c' }} data-testid="share-msg">{msg}</div>}

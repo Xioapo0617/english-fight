@@ -87,26 +87,29 @@ export function redeemFriendShareCode(store, inputCode) {
   }
 
   const friendAcc = store.accounts.find((a) => a.shareCode.toUpperCase() === code);
+  if (!friendAcc) {
+    return { ok: false, error: '查無此分享代碼，請確認朋友代碼是否正確' };
+  }
   const nowStr = new Date().toLocaleDateString('zh-TW');
 
   const updatedAccounts = store.accounts.map((acc) => {
     if (acc.id === active.id) {
       return {
         ...acc,
-        gold: acc.gold + 100,
+        gold: acc.gold + 30,
         redeemedFriendCode: code,
         shareHistory: [
-          { type: 'redeem', code, gold: 100, date: nowStr },
+          { type: 'redeem', code, gold: 30, date: nowStr },
           ...(acc.shareHistory || []),
         ],
       };
     }
-    if (friendAcc && acc.id === friendAcc.id) {
+    if (acc.id === friendAcc.id) {
       return {
         ...acc,
-        gold: acc.gold + 100,
+        gold: acc.gold + 30,
         shareHistory: [
-          { type: 'friend_used', from: active.name, gold: 100, date: nowStr },
+          { type: 'friend_used', from: active.name, gold: 30, date: nowStr },
           ...(acc.shareHistory || []),
         ],
       };
@@ -117,8 +120,6 @@ export function redeemFriendShareCode(store, inputCode) {
   return {
     ok: true,
     store: { ...store, accounts: updatedAccounts },
-    message: friendAcc
-      ? `成功兌換好友「${friendAcc.name}」的代碼，雙方各獲得 100 金幣！`
-      : `成功兌換分享代碼 ${code}，獲得 100 金幣！`,
+    message: `成功兌換好友「${friendAcc.name}」的代碼，雙方各獲得 30 金幣！`,
   };
 }

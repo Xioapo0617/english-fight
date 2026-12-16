@@ -237,10 +237,11 @@ export default function BattleScreen({
     if (victory) {
       playSfx('victory', settings.sfxEnabled);
       const gold = isBossChallenge
-        ? getBossGoldReward(stats.goldBonus, doubleGold)
+        ? getBossGoldReward(account.maxStage || stage, stats.goldBonus, doubleGold)
         : getStageGoldReward(stage, stats.goldBonus, doubleGold);
       const drop = rollBattleDrop({
         isBoss: isBossChallenge || currentMonster.role === 'boss',
+        stage,
         loginStreak: account.login?.streak || 1,
         inventory: account.inventory,
       });
@@ -259,7 +260,7 @@ export default function BattleScreen({
     } else {
       setBattleResult({
         victory: false,
-        gold: Math.round(25 * (doubleGold ? 2 : 1)),
+        gold: Math.round(10 * (doubleGold ? 2 : 1)),
         stars: 0,
         shards: 0,
         stones: 0,
