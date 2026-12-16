@@ -1,0 +1,434 @@
+import React, { useEffect, useState } from 'react';
+import ChibiHero from './components/art/ChibiHero.jsx';
+import MapScreen from './components/MapScreen.jsx';
+import BattleScreen from './components/BattleScreen.jsx';
+import {
+  BossModal,
+  CharacterModal,
+  CodexModal,
+  DailyTasksModal,
+  EquipmentModal,
+  LeaderboardModal,
+  LoginShareModal,
+  SettingsModal,
+  ShopModal,
+  WrongPoolModal,
+} from './components/Modals.jsx';
+import { CONSUMABLES, EQUIPMENT_MAP } from './data/equipment.js';
+import {
+  BOSS_DAILY_FREE,
+  BOSS_GOLD_EXTRA_COST,
+  BOSS_GOLD_EXTRA_LIMIT,
+  DAILY_TASKS_TEMPLATE,
+  getEnhanceCost,
+  SEVEN_DAY_REWARDS,
+} from './engine/economy.js';
+import {
+  getActiveAccount,
+  loadStore,
+  redeemFriendShareCode,
+  saveStore,
+} from './storage/account.js';
+import { createDefaultAccountData, getDayDiff, getTodayStr } from './storage/saveMigration.js';
+import { playSfx } from './audio/sfx.js';
+
+export default function App() {
+  const [store, setStore] = useState(() => loadStore());
+  const account = getActiveAccount(store);
+
+  const [battle, setBattle] = useState(null); // null | { stage, isBossChallenge }
+  const [modal, setModal] = useState(null); // null | 'character' | 'equip' | 'shop' | 'codex' | 'wrongPool' | 'boss' | 'daily' | 'loginShare' | 'leaderboard' | 'settings'
+  const [equipInitialSlot, setEquipInitialSlot] = useState('weapon');
+
+  useEffect(() => {
+    saveStore(store);
+  }, [store]);
+
+  useEffect(() => {
+    if (!account.characterCreated) {
+      setModal('character');
+    }
+  }, [account.id]);
+
+  const updateActiveAccount = (updater) => {
+    setStore((prev) => ({
+      ...prev,
+      accounts: prev.accounts.map((a) => (a.id === prev.activeId ? updater(a) : a)),
+    }));
+  };
+
+  const handleSaveCharacter = ({ name, gender, hairColor, capeColor }) => {
+    updateActiveAccount((a) => ({
+      ...a,
+      name,
+      gender,
+      hairColor,
+      capeColor,
+      characterCreated: true,
+    }));
+    setModal(null);
+  };
+
+  const handleEquip = (slot, itemId) => {
+    playSfx('click', store.settings.sfxEnabled);
+    updateActiveAccount((a) => ({
+      ...a,
+      equipped: { ...a.equipped, [slot]: itemId },
+    }));
+  };
+
+  const handleEnhance = (itemId) => {
+    updateActiveAccount((a) => {
+      const curLv = a.enhancements?.[itemId] || 0;
+      const cost = getEnhanceCost(itemId, curLv);
+      if (!cost || a.gold < cost.gold || (a.stones || 0) < cost.stones) return a;
+      playSfx('coin', store.settings.sfxEnabled);
+      return {
+        ...a,
+        gold: a.gold - cost.gold,
+        stones: a.stones - cost.stones,
+        enhancements: { ...a.enhancements, [itemId]: curLv + 1 },
+      };
+    });
+  };
+
+  const handleCraftLegendary = (itemId) => {
+    const item = EQUIPMENT_MAP.get(itemId);
+    if (!item || item.rarity !== 'legendary') return;
+    updateActiveAccount((a) => {
+      if ((a.shards || 0) < 30 || a.gold < 4500 || a.inventory.includes(itemId)) return a;
+      playSfx('victory', store.settings.sfxEnabled);
+      return {
+        ...a,
+        shards: a.shards - 30,
+        gold: a.gold - 4500,
+        inventory: [...a.inventory, itemId],
+        equipped: { ...a.equipped, [item.slot]: itemId },
+      };
+    });
+  };
+
+  const handleBuyEquip = (itemId) => {
+    const item = EQUIPMENT_MAP.get(itemId);
+    if (!item || item.price === null) return;
+    updateActiveAccount((a) => {
+      if (a.gold < item.price || a.inventory.includes(itemId)) return a;
+      playSfx('coin', store.settings.sfxEnabled);
+      return {
+        ...a,
+        gold: a.gold - item.price,
+        inventory: [...a.inventory, itemId],
+        equipped: { ...a.equipped, [item.slot]: itemId },
+      };
+    });
+  };
+
+  const handleBuyItem = (itemId) => {
+    const item = CONSUMABLES.find((c) => c.id === itemId);
+    if (!item) return;
+    updateActiveAccount((a) => {
+      if (a.gold < item.price) return a;
+      playSfx('coin', store.settings.sfxEnabled);
+      return {
+        ...a,
+        gold: a.gold - item.price,
+        items: { ...a.items, [itemId]: (a.items?.[itemId] || 0) + 1 },
+      };
+    });
+  };
+
+  const handleUseConsumable = (itemId) => {
+    updateActiveAccount((a) => ({
+      ...a,
+      items: { ...a.items, [itemId]: Math.max(0, (a.items?.[itemId] || 0) - 1) },
+    }));
+  };
+
+  const handleBattleEnd = (res) => {
+    updateActiveAccount((a) => {
+      const nextLearned = { ...a.learned, ...res.learnedUpdates };
+      const nextWrong = { ...a.wrongPool };
+      for (const [wid, val] of Object.entries(res.wrongUpdates || {})) {
+        if (val === null) delete nextWrong[wid];
+        else nextWrong[wid] = val;
+      }
+      const nextInventory =
+        res.equip && !a.inventory.includes(res.equip.id)
+          ? [...a.inventory, res.equip.id]
+          : a.inventory;
+
+      const nextStage =
+        res.victory && !battle.isBossChallenge
+          ? Math.max(a.stage, battle.stage + 1)
+          : a.stage;
+      const nextMaxStage = Math.max(a.maxStage || 1, nextStage);
+
+      const newExp = (a.exp || 0) + (res.victory ? 40 : 12);
+      const levelUp = newExp >= a.level * 100;
+
+      return {
+        ...a,
+        gold: a.gold + res.gold,
+        stars: (a.stars || 0) + res.stars,
+        shards: (a.shards || 0) + res.shards,
+        stones: (a.stones || 0) + res.stones,
+        stage: nextStage,
+        maxStage: nextMaxStage,
+        level: levelUp ? a.level + 1 : a.level,
+        exp: levelUp ? newExp - a.level * 100 : newExp,
+        inventory: nextInventory,
+        learned: nextLearned,
+        wrongPool: nextWrong,
+        stats: {
+          ...a.stats,
+          totalCorrect: (a.stats?.totalCorrect || 0) + res.correctCount,
+          bestCombo: Math.max(a.stats?.bestCombo || 0, res.maxCombo),
+          stagesCleared: (a.stats?.stagesCleared || 0) + (res.victory ? 1 : 0),
+        },
+        daily: {
+          ...a.daily,
+          correct: (a.daily?.correct || 0) + res.correctCount,
+          stages: (a.daily?.stages || 0) + (res.victory && !battle.isBossChallenge ? 1 : 0),
+          maxCombo: Math.max(a.daily?.maxCombo || 0, res.maxCombo),
+          bossClears: (a.daily?.bossClears || 0) + (res.victory && battle.isBossChallenge ? 1 : 0),
+        },
+      };
+    });
+    setBattle(null);
+  };
+
+  const handleStartBoss = () => {
+    const freeLeft = BOSS_DAILY_FREE - (account.daily?.bossFreeUsed || 0);
+    if (freeLeft <= 0) return;
+    updateActiveAccount((a) => ({
+      ...a,
+      daily: { ...a.daily, bossFreeUsed: (a.daily?.bossFreeUsed || 0) + 1 },
+    }));
+    setModal(null);
+    setBattle({ stage: account.maxStage || account.stage, isBossChallenge: true });
+  };
+
+  const handleAddBossTicket = () => {
+    if ((account.tickets || 0) <= 0) return;
+    updateActiveAccount((a) => ({
+      ...a,
+      tickets: a.tickets - 1,
+      daily: { ...a.daily, bossFreeUsed: Math.max(0, (a.daily?.bossFreeUsed || 0) - 1) },
+    }));
+  };
+
+  const handleAddBossGold = () => {
+    const used = account.daily?.bossGoldExtraUsed || 0;
+    if (used >= BOSS_GOLD_EXTRA_LIMIT || account.gold < BOSS_GOLD_EXTRA_COST) return;
+    updateActiveAccount((a) => ({
+      ...a,
+      gold: a.gold - BOSS_GOLD_EXTRA_COST,
+      daily: {
+        ...a.daily,
+        bossGoldExtraUsed: used + 1,
+        bossFreeUsed: Math.max(0, (a.daily?.bossFreeUsed || 0) - 1),
+      },
+    }));
+  };
+
+  const handleClaimDailyLogin = () => {
+    const today = getTodayStr();
+    if (account.login?.lastClaimDate === today) return;
+    playSfx('coin', store.settings.sfxEnabled);
+    updateActiveAccount((a) => {
+      const diff = getDayDiff(a.login?.lastClaimDate, today);
+      const nextStreak = diff === 1 ? (a.login?.streak || 0) + 1 : 1;
+      const dayIdx = ((nextStreak - 1) % 7) + 1;
+      const reward = SEVEN_DAY_REWARDS[dayIdx - 1];
+      const claimedDays = dayIdx === 1 ? [1] : Array.from(new Set([...(a.login?.claimedDays || []), dayIdx]));
+
+      return {
+        ...a,
+        gold: a.gold + (reward.gold || 0),
+        stones: (a.stones || 0) + (reward.stones || 0),
+        shards: (a.shards || 0) + (reward.shards || 0),
+        login: {
+          streak: nextStreak,
+          lastClaimDate: today,
+          claimedDays,
+        },
+      };
+    });
+  };
+
+  const handleClaimTask = (taskId) => {
+    const task = DAILY_TASKS_TEMPLATE.find((t) => t.id === taskId);
+    if (!task) return;
+    playSfx('coin', store.settings.sfxEnabled);
+    updateActiveAccount((a) => {
+      if ((a.daily?.claimedTaskIds || []).includes(taskId)) return a;
+      return {
+        ...a,
+        gold: a.gold + (task.reward.gold || 0),
+        stones: (a.stones || 0) + (task.reward.stones || 0),
+        shards: (a.shards || 0) + (task.reward.shards || 0),
+        tickets: (a.tickets || 0) + (task.reward.tickets || 0),
+        daily: {
+          ...a.daily,
+          claimedTaskIds: [...(a.daily?.claimedTaskIds || []), taskId],
+        },
+      };
+    });
+  };
+
+  const handleRedeemCode = (code) => {
+    const res = redeemFriendShareCode(store, code);
+    if (res.ok) {
+      playSfx('coin', store.settings.sfxEnabled);
+      setStore(res.store);
+    }
+    return res;
+  };
+
+  const handleCreateAccount = (nickname) => {
+    const newAcc = createDefaultAccountData({ name: nickname, characterCreated: true });
+    setStore((prev) => ({
+      ...prev,
+      activeId: newAcc.id,
+      accounts: [...prev.accounts, newAcc],
+    }));
+  };
+
+  const handleJumpTen = () => {
+    const target = account.stage + 10;
+    setBattle({ stage: target, isBossChallenge: false });
+  };
+
+  return (
+    <div className="app-shell">
+      {/* Top Status Bar */}
+      <header className="top-bar">
+        <button
+          type="button"
+          className="hero-pill"
+          onClick={() => setModal('character')}
+          data-testid="btn-hero-profile"
+        >
+          <ChibiHero
+            gender={account.gender}
+            hairColor={account.hairColor}
+            capeColor={account.capeColor}
+            equipped={account.equipped}
+            size={28}
+            bustOnly
+          />
+          <span className="hero-pill-name">{account.name}</span>
+          <span className="hero-pill-lv">Lv.{account.level}</span>
+        </button>
+
+        <div className="currency-group">
+          <div className="capsule" data-testid="hud-gold">🪙 {account.gold}</div>
+          <div className="capsule" data-testid="hud-stars">⭐ {account.stars || 0}</div>
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={() => setModal('settings')}
+            aria-label="設定"
+            data-testid="btn-settings"
+          >
+            ⚙️
+          </button>
+        </div>
+      </header>
+
+      {/* Main Content: Map or Battle */}
+      {battle ? (
+        <BattleScreen
+          account={account}
+          stage={battle.stage}
+          isBossChallenge={battle.isBossChallenge}
+          settings={store.settings}
+          isPaused={modal === 'settings'}
+          onUseConsumable={handleUseConsumable}
+          onBattleEnd={handleBattleEnd}
+          onRetreat={() => setBattle(null)}
+        />
+      ) : (
+        <MapScreen
+          account={account}
+          onStartStage={(st) => setBattle({ stage: st, isBossChallenge: false })}
+          onOpenBoss={() => setModal('boss')}
+          onOpenEquip={(slot) => {
+            setEquipInitialSlot(slot);
+            setModal('equip');
+          }}
+          onOpenModal={(m) => setModal(m)}
+          onJumpTen={handleJumpTen}
+        />
+      )}
+
+      {/* Modals */}
+      {modal === 'character' && (
+        <CharacterModal
+          account={account}
+          isFirstTime={!account.characterCreated}
+          onSave={handleSaveCharacter}
+          onClose={() => setModal(null)}
+        />
+      )}
+      {modal === 'equip' && (
+        <EquipmentModal
+          account={account}
+          initialSlot={equipInitialSlot}
+          onEquip={handleEquip}
+          onEnhance={handleEnhance}
+          onCraftLegendary={handleCraftLegendary}
+          onClose={() => setModal(null)}
+        />
+      )}
+      {modal === 'shop' && (
+        <ShopModal
+          account={account}
+          onBuyEquip={handleBuyEquip}
+          onBuyItem={handleBuyItem}
+          onClose={() => setModal(null)}
+        />
+      )}
+      {modal === 'codex' && <CodexModal account={account} onClose={() => setModal(null)} />}
+      {modal === 'wrongPool' && <WrongPoolModal account={account} onClose={() => setModal(null)} />}
+      {modal === 'boss' && (
+        <BossModal
+          account={account}
+          onStartBoss={handleStartBoss}
+          onAddAttemptTicket={handleAddBossTicket}
+          onAddAttemptGold={handleAddBossGold}
+          onClose={() => setModal(null)}
+        />
+      )}
+      {modal === 'daily' && (
+        <DailyTasksModal
+          account={account}
+          onClaimTask={handleClaimTask}
+          onClose={() => setModal(null)}
+        />
+      )}
+      {(modal === 'loginShare' || modal === 'friends') && (
+        <LoginShareModal
+          store={store}
+          account={account}
+          onClaimDailyLogin={handleClaimDailyLogin}
+          onRedeemCode={handleRedeemCode}
+          onSwitchAccount={(id) => setStore((p) => ({ ...p, activeId: id }))}
+          onCreateAccount={handleCreateAccount}
+          onEditCharacter={() => setModal('character')}
+          onClose={() => setModal(null)}
+        />
+      )}
+      {modal === 'leaderboard' && <LeaderboardModal store={store} onClose={() => setModal(null)} />}
+      {modal === 'settings' && (
+        <SettingsModal
+          settings={store.settings}
+          onChangeSettings={(patch) =>
+            setStore((p) => ({ ...p, settings: { ...p.settings, ...patch } }))
+          }
+          onClose={() => setModal(null)}
+        />
+      )}
+    </div>
+  );
+}

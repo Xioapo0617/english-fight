@@ -1,0 +1,793 @@
+import React, { useState } from 'react';
+import ChibiHero, { CAPE_COLORS, HAIR_COLORS } from './art/ChibiHero.jsx';
+import { ConsumableIcon, EquipIcon } from './art/EquipIcon.jsx';
+import {
+  CONSUMABLES,
+  EQUIPMENT_LIST,
+  RARITY_META,
+  SHOP_EQUIPMENT,
+} from '../data/equipment.js';
+import { ALL_VOCAB, VOCAB_BANDS, VOCAB_BY_BAND, VOCAB_MAP } from '../data/vocab.js';
+import { computeHeroStats } from '../engine/damage.js';
+import {
+  BOSS_DAILY_FREE,
+  BOSS_GOLD_EXTRA_COST,
+  BOSS_GOLD_EXTRA_LIMIT,
+  ENHANCE_MAX,
+  getEnhanceCost,
+  SEVEN_DAY_REWARDS,
+} from '../engine/economy.js';
+import { getDailyTasksProgress, getTodayStr } from '../storage/saveMigration.js';
+import { speakWord } from '../audio/sfx.js';
+
+function ModalFrame({ title, onClose, children, testId }) {
+  return (
+    <div className="modal-backdrop" onClick={onClose}>
+      <div
+        className="modal-card"
+        onClick={(e) => e.stopPropagation()}
+        data-testid={testId}
+      >
+        <div className="modal-header">
+          <span>{title}</span>
+          <button type="button" className="modal-close" onClick={onClose} aria-label="關閉">
+            ✕
+          </button>
+        </div>
+        <div className="modal-body">{children}</div>
+      </div>
+    </div>
+  );
+}
+
+export function CharacterModal({ account, onSave, onClose, isFirstTime }) {
+  const [name, setName] = useState(account.name || '見習勇者');
+  const [gender, setGender] = useState(account.gender || 'male');
+  const [hairColor, setHairColor] = useState(account.hairColor || HAIR_COLORS[0].hex);
+  const [capeColor, setCapeColor] = useState(account.capeColor || CAPE_COLORS[0].hex);
+
+  return (
+    <ModalFrame
+      title={isFirstTime ? '✨ 歡迎來到單字勇者！建立角色' : '🎨 編輯勇者外觀'}
+      onClose={isFirstTime ? undefined : onClose}
+      testId="character-modal"
+    >
+      <div style={{ display: 'flex', justifyContent: 'center', background: '#e0f2fe', borderRadius: 14, padding: 10, border: '2px solid #1e1b18' }}>
+        <ChibiHero
+          gender={gender}
+          hairColor={hairColor}
+          capeColor={capeColor}
+          equipped={account.equipped}
+          size={130}
+        />
+      </div>
+
+      <div>
+        <div style={{ fontSize: 12, fontWeight: 800, marginBottom: 4 }}>勇者名稱</div>
+        <input
+          type="text"
+          maxLength={14}
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          data-testid="input-hero-name"
+          style={{ width: '100%', padding: '8px 10px', borderRadius: 10, border: '2px solid #1e1b18', fontWeight: 800 }}
+        />
+      </div>
+
+      <div className="tab-bar">
+        <button
+          type="button"
+          className={`tab-btn ${gender === 'male' ? 'active' : ''}`}
+          onClick={() => setGender('male')}
+          data-testid="btn-gender-male"
+        >
+          👦 男勇者
+        </button>
+        <button
+          type="button"
+          className={`tab-btn ${gender === 'female' ? 'active' : ''}`}
+          onClick={() => setGender('female')}
+          data-testid="btn-gender-female"
+        >
+          👧 女勇者
+        </button>
+      </div>
+
+      <div>
+        <div style={{ fontSize: 12, fontWeight: 800, marginBottom: 4 }}>髮色（臉部自動保護不染色）</div>
+        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+          {HAIR_COLORS.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              onClick={() => setHairColor(c.hex)}
+              title={c.label}
+              style={{
+                width: 28,
+                height: 28,
+                borderRadius: '50%',
+                background: c.hex,
+                border: hairColor === c.hex ? '3px solid #f97316' : '2px solid #1e1b18',
+                cursor: 'pointer',
+              }}
+            />
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <div style={{ fontSize: 12, fontWeight: 800, marginBottom: 4 }}>披風配色</div>
+        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+          {CAPE_COLORS.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              onClick={() => setCapeColor(c.hex)}
+              title={c.label}
+              style={{
+                width: 28,
+                height: 28,
+                borderRadius: '50%',
+                background: c.hex,
+                border: capeColor === c.hex ? '3px solid #f97316' : '2px solid #1e1b18',
+                cursor: 'pointer',
+              }}
+            />
+          ))}
+        </div>
+      </div>
+
+      <button
+        type="button"
+        className="btn-primary"
+        onClick={() => onSave({ name: name.trim() || '見習勇者', gender, hairColor, capeColor })}
+        data-testid="btn-save-character"
+      >
+        {isFirstTime ? '出發冒險！' : '儲存變更'}
+      </button>
+    </ModalFrame>
+  );
+}
+
+export function EquipmentModal({
+  account,
+  initialSlot = 'weapon',
+  onEquip,
+  onEnhance,
+  onCraftLegendary,
+  onClose,
+}) {
+  const [slot, setSlot] = useState(initialSlot);
+  const stats = computeHeroStats(account);
+  const owned = new Set(account.inventory || []);
+  const items = EQUIPMENT_LIST.filter((e) => e.slot === slot);
+
+  return (
+    <ModalFrame title="🛡️ 裝備與強化" onClose={onClose} testId="equipment-modal">
+      {/* Fixed Full-Body Hero Preview at top */}
+      <div
+        style={{
+          flexShrink: 0,
+          display: 'flex',
+          alignItems: 'center',
+          gap: 12,
+          background: 'linear-gradient(180deg, #bae6fd, #dcfce7)',
+          border: '2px solid #1e1b18',
+          borderRadius: 14,
+          padding: '8px 12px',
+        }}
+      >
+        <ChibiHero
+          gender={account.gender}
+          hairColor={account.hairColor}
+          capeColor={account.capeColor}
+          equipped={account.equipped}
+          size={104}
+        />
+        <div style={{ fontSize: 12, fontWeight: 800, display: 'flex', flexDirection: 'column', gap: 3 }}>
+          <div>❤️ 最大 HP：{stats.maxHp}</div>
+          <div>⚔️ 攻擊力：{stats.atk}</div>
+          <div>🛡️ 面板減傷：{Math.round(stats.rawDR * 100)}%（實效 {Math.round(stats.effectiveDR * 100)}%）</div>
+          <div>🔮 王核碎片：{account.shards || 0} · 💎 強化石：{account.stones || 0}</div>
+        </div>
+      </div>
+
+      <div className="tab-bar">
+        {[
+          { id: 'weapon', label: '⚔️ 武器' },
+          { id: 'armor', label: '🛡️ 防具' },
+          { id: 'accessory', label: '💎 飾品' },
+        ].map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            className={`tab-btn ${slot === t.id ? 'active' : ''}`}
+            onClick={() => setSlot(t.id)}
+            data-testid={`equip-tab-${t.id}`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 8 }}>
+        {items.map((item) => {
+          const isOwned = owned.has(item.id);
+          const isEquipped = account.equipped?.[slot] === item.id;
+          const enh = account.enhancements?.[item.id] || 0;
+          const enhCost = getEnhanceCost(item.id, enh);
+          const rarity = RARITY_META[item.rarity];
+
+          return (
+            <div key={item.id} className="list-card" style={{ background: rarity.bg }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <EquipIcon itemId={item.id} size={40} silhouette={!isOwned} />
+                <div>
+                  <div style={{ fontWeight: 900, fontSize: 13 }}>
+                    {item.name} {enh > 0 ? `+${enh}` : ''}
+                    <span style={{ fontSize: 10, color: rarity.color, marginLeft: 4 }}>[{rarity.label}]</span>
+                  </div>
+                  <div style={{ fontSize: 11, color: '#475569', fontWeight: 700 }}>
+                    {item.atk > 0 ? `攻+${item.atk} ` : ''}
+                    {item.hp > 0 ? `血+${item.hp} ` : ''}
+                    {item.dr > 0 ? `減傷+${Math.round(item.dr * 100)}% ` : ''}
+                    {item.goldBonus > 0 ? `金幣+${Math.round(item.goldBonus * 100)}%` : ''}
+                  </div>
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                {isOwned ? (
+                  <>
+                    <button
+                      type="button"
+                      className={`small-btn ${isEquipped ? 'secondary' : ''}`}
+                      disabled={isEquipped}
+                      onClick={() => onEquip(slot, item.id)}
+                      data-testid={`btn-equip-${item.id}`}
+                    >
+                      {isEquipped ? '已裝備' : '裝備'}
+                    </button>
+                    {enh < ENHANCE_MAX && enhCost && (
+                      <button
+                        type="button"
+                        className="small-btn gold"
+                        disabled={account.gold < enhCost.gold || (account.stones || 0) < enhCost.stones}
+                        onClick={() => onEnhance(item.id)}
+                        data-testid={`btn-enhance-${item.id}`}
+                      >
+                        強化({enhCost.gold}G+{enhCost.stones}石)
+                      </button>
+                    )}
+                  </>
+                ) : item.rarity === 'legendary' ? (
+                  <button
+                    type="button"
+                    className="small-btn gold"
+                    disabled={(account.shards || 0) < 30 || account.gold < 4500}
+                    onClick={() => onCraftLegendary(item.id)}
+                    data-testid={`btn-craft-${item.id}`}
+                  >
+                    合成(30碎+4500G)
+                  </button>
+                ) : (
+                  <span style={{ fontSize: 10, color: '#64748b', fontWeight: 800 }}>未擁有</span>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </ModalFrame>
+  );
+}
+
+export function ShopModal({ account, onBuyEquip, onBuyItem, onClose }) {
+  const [tab, setTab] = useState('equip');
+  const owned = new Set(account.inventory || []);
+
+  return (
+    <ModalFrame title={`🛒 冒險商店（🪙 ${account.gold}）`} onClose={onClose} testId="shop-modal">
+      <div className="tab-bar">
+        <button type="button" className={`tab-btn ${tab === 'equip' ? 'active' : ''}`} onClick={() => setTab('equip')}>
+          裝備（27 件）
+        </button>
+        <button type="button" className={`tab-btn ${tab === 'consumable' ? 'active' : ''}`} onClick={() => setTab('consumable')}>
+          戰鬥道具
+        </button>
+      </div>
+
+      {tab === 'equip' ? (
+        SHOP_EQUIPMENT.map((item) => {
+          const isOwned = owned.has(item.id);
+          const rarity = RARITY_META[item.rarity];
+          return (
+            <div key={item.id} className="list-card" style={{ background: rarity.bg }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <EquipIcon itemId={item.id} size={38} />
+                <div>
+                  <div style={{ fontWeight: 900, fontSize: 13 }}>
+                    {item.name} <span style={{ fontSize: 10, color: rarity.color }}>[{rarity.label}]</span>
+                  </div>
+                  <div style={{ fontSize: 11, color: '#475569', fontWeight: 700 }}>
+                    {item.atk > 0 ? `攻+${item.atk} ` : ''}
+                    {item.hp > 0 ? `血+${item.hp} ` : ''}
+                    {item.dr > 0 ? `減傷+${Math.round(item.dr * 100)}% ` : ''}
+                  </div>
+                </div>
+              </div>
+              <button
+                type="button"
+                className={`small-btn ${isOwned ? 'secondary' : ''}`}
+                disabled={isOwned || account.gold < item.price}
+                onClick={() => onBuyEquip(item.id)}
+                data-testid={`btn-buy-${item.id}`}
+              >
+                {isOwned ? '已擁有' : `${item.price} G`}
+              </button>
+            </div>
+          );
+        })
+      ) : (
+        CONSUMABLES.map((c) => (
+          <div key={c.id} className="list-card">
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <ConsumableIcon id={c.id} size={30} />
+              <div>
+                <div style={{ fontWeight: 900, fontSize: 13 }}>
+                  {c.name}（持有 {account.items?.[c.id] || 0}）
+                </div>
+                <div style={{ fontSize: 11, color: '#475569' }}>{c.desc}</div>
+              </div>
+            </div>
+            <button
+              type="button"
+              className="small-btn"
+              disabled={account.gold < c.price}
+              onClick={() => onBuyItem(c.id)}
+              data-testid={`btn-buy-item-${c.id}`}
+            >
+              {c.price} G
+            </button>
+          </div>
+        ))
+      )}
+    </ModalFrame>
+  );
+}
+
+export function CodexModal({ account, onClose }) {
+  const [tab, setTab] = useState('vocab');
+  const [filter, setFilter] = useState('all');
+
+  const learnedMap = account.learned || {};
+  const learnedCount = Object.keys(learnedMap).filter((k) => learnedMap[k]?.seen > 0).length;
+  const ownedSet = new Set(account.inventory || []);
+
+  const filteredVocab = ALL_VOCAB.filter((w) => {
+    const rec = learnedMap[w.id];
+    if (filter === 'learned') return rec && rec.seen > 0;
+    if (filter === 'unlearned') return !rec || rec.seen === 0;
+    if (filter === 'mastered') return rec && rec.correct >= 3;
+    return true;
+  }).slice(0, 120);
+
+  return (
+    <ModalFrame title="📖 冒險圖鑑" onClose={onClose} testId="codex-modal">
+      <div className="tab-bar">
+        <button type="button" className={`tab-btn ${tab === 'vocab' ? 'active' : ''}`} onClick={() => setTab('vocab')}>
+          單字圖鑑 ({learnedCount}/{ALL_VOCAB.length})
+        </button>
+        <button type="button" className={`tab-btn ${tab === 'equip' ? 'active' : ''}`} onClick={() => setTab('equip')}>
+          裝備圖鑑 ({ownedSet.size}/{EQUIPMENT_LIST.length})
+        </button>
+      </div>
+
+      {tab === 'vocab' ? (
+        <>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
+            {Object.values(VOCAB_BANDS).map((b) => {
+              const total = VOCAB_BY_BAND[b.id].length;
+              const got = VOCAB_BY_BAND[b.id].filter((w) => learnedMap[w.id]?.seen > 0).length;
+              return (
+                <div key={b.id} className="list-card" style={{ padding: '5px 8px', fontSize: 11, fontWeight: 800 }}>
+                  <span>{b.label}</span>
+                  <span>{got}/{total}</span>
+                </div>
+              );
+            })}
+          </div>
+          <div className="tab-bar">
+            {[
+              { id: 'all', label: '全部' },
+              { id: 'learned', label: '已學' },
+              { id: 'mastered', label: '精熟' },
+              { id: 'unlearned', label: '未學' },
+            ].map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                className={`tab-btn ${filter === f.id ? 'active' : ''}`}
+                onClick={() => setFilter(f.id)}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+          {filteredVocab.map((w) => {
+            const rec = learnedMap[w.id];
+            const isSeen = rec && rec.seen > 0;
+            return (
+              <div
+                key={w.id}
+                className="list-card"
+                style={{ opacity: isSeen ? 1 : 0.5, background: isSeen ? '#fff' : '#f1f5f9' }}
+              >
+                <div>
+                  <div style={{ fontWeight: 900, fontSize: 13 }}>{isSeen ? w.word : '???（未解鎖）'}</div>
+                  <div style={{ fontSize: 11, color: '#475569' }}>{isSeen ? w.zh : VOCAB_BANDS[w.band].label}</div>
+                </div>
+                <span style={{ fontSize: 11, fontWeight: 800 }}>
+                  {isSeen ? `對 ${rec.correct}/${rec.seen}` : '未學'}
+                </span>
+              </div>
+            );
+          })}
+        </>
+      ) : (
+        EQUIPMENT_LIST.map((item) => {
+          const isOwned = ownedSet.has(item.id);
+          return (
+            <div key={item.id} className="list-card" style={{ opacity: isOwned ? 1 : 0.65 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <EquipIcon itemId={item.id} size={38} silhouette={!isOwned} />
+                <div>
+                  <div style={{ fontWeight: 900, fontSize: 13 }}>{isOwned ? item.name : '？？？'}</div>
+                  <div style={{ fontSize: 11, color: '#64748b' }}>{item.obtainDesc}</div>
+                </div>
+              </div>
+              <span style={{ fontSize: 11, fontWeight: 900 }}>{isOwned ? '✓ 已收錄' : '未獲得'}</span>
+            </div>
+          );
+        })
+      )}
+    </ModalFrame>
+  );
+}
+
+export function WrongPoolModal({ account, onClose }) {
+  const entries = Object.entries(account.wrongPool || {});
+  return (
+    <ModalFrame title={`📝 錯題池（${entries.length} 字）`} onClose={onClose} testId="wrong-pool-modal">
+      <div style={{ fontSize: 12, color: '#475569', fontWeight: 700 }}>
+        錯題會自動混入關卡複習，累計答對 3 次自動放行！
+      </div>
+      {entries.length === 0 ? (
+        <div className="list-card">目前沒有錯題，繼續保持！</div>
+      ) : (
+        entries.map(([id, info]) => {
+          const w = VOCAB_MAP.get(id);
+          if (!w) return null;
+          return (
+            <div key={id} className="list-card">
+              <div>
+                <div style={{ fontWeight: 900 }}>{w.word}</div>
+                <div style={{ fontSize: 12, color: '#475569' }}>{w.zh}</div>
+              </div>
+              <span style={{ fontSize: 11, fontWeight: 800, color: '#ea580c' }}>
+                放行進度 {info.streak || 0}/3
+              </span>
+            </div>
+          );
+        })
+      )}
+    </ModalFrame>
+  );
+}
+
+export function BossModal({ account, onStartBoss, onAddAttemptTicket, onAddAttemptGold, onClose }) {
+  const freeLeft = Math.max(0, BOSS_DAILY_FREE - (account.daily?.bossFreeUsed || 0));
+  const goldExtraUsed = account.daily?.bossGoldExtraUsed || 0;
+
+  return (
+    <ModalFrame title="🐉 Boss 討伐挑戰" onClose={onClose} testId="boss-modal">
+      <div className="list-card">
+        <span>今日免費挑戰剩餘</span>
+        <b>{freeLeft} / {BOSS_DAILY_FREE}</b>
+      </div>
+      <div className="list-card">
+        <span>持有挑戰券（每日任務 30 題送）</span>
+        <b>{account.tickets || 0} 張</b>
+      </div>
+      <div className="list-card">
+        <span>必掉獎勵</span>
+        <b>王核碎片 + 強化石 · 16%+ 掉裝</b>
+      </div>
+
+      <button
+        type="button"
+        className="btn-primary"
+        disabled={freeLeft <= 0}
+        onClick={onStartBoss}
+        data-testid="btn-boss-fight-free"
+      >
+        {freeLeft > 0 ? `立即挑戰 Boss（免費 ${freeLeft} 次）` : '今日免費次數已用完'}
+      </button>
+
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+        <button
+          type="button"
+          className="small-btn gold"
+          disabled={(account.tickets || 0) <= 0}
+          onClick={onAddAttemptTicket}
+          data-testid="btn-boss-use-ticket"
+        >
+          🎫 挑戰券加次 ({account.tickets || 0})
+        </button>
+        <button
+          type="button"
+          className="small-btn"
+          disabled={goldExtraUsed >= BOSS_GOLD_EXTRA_LIMIT || account.gold < BOSS_GOLD_EXTRA_COST}
+          onClick={onAddAttemptGold}
+          data-testid="btn-boss-buy-attempt"
+        >
+          🪙 {BOSS_GOLD_EXTRA_COST}G 加次 ({goldExtraUsed}/{BOSS_GOLD_EXTRA_LIMIT})
+        </button>
+      </div>
+    </ModalFrame>
+  );
+}
+
+export function DailyTasksModal({ account, onClaimTask, onClose }) {
+  const tasks = getDailyTasksProgress(account.daily);
+  return (
+    <ModalFrame title="📅 每日任務（隔日重置）" onClose={onClose} testId="daily-modal">
+      {tasks.map((t) => (
+        <div key={t.id} className="list-card">
+          <div>
+            <div style={{ fontWeight: 900, fontSize: 13 }}>{t.title}</div>
+            <div style={{ fontSize: 11, color: '#475569' }}>
+              進度 {t.current}/{t.target} · 獎勵 {t.reward.gold}G
+              {t.reward.stones ? ` + ${t.reward.stones}石` : ''}
+              {t.reward.shards ? ` + ${t.reward.shards}碎` : ''}
+              {t.reward.tickets ? ` + ${t.reward.tickets}券` : ''}
+            </div>
+          </div>
+          <button
+            type="button"
+            className={`small-btn ${t.claimed ? 'secondary' : 'gold'}`}
+            disabled={!t.completed || t.claimed}
+            onClick={() => onClaimTask(t.id)}
+            data-testid={`btn-claim-task-${t.id}`}
+          >
+            {t.claimed ? '已領取' : t.completed ? '領獎' : '未完成'}
+          </button>
+        </div>
+      ))}
+    </ModalFrame>
+  );
+}
+
+export function LoginShareModal({
+  store,
+  account,
+  onClaimDailyLogin,
+  onRedeemCode,
+  onSwitchAccount,
+  onCreateAccount,
+  onEditCharacter,
+  onClose,
+}) {
+  const [codeInput, setCodeInput] = useState('');
+  const [newAccName, setNewAccName] = useState('');
+  const [msg, setMsg] = useState('');
+  const today = getTodayStr();
+  const canClaimToday = account.login?.lastClaimDate !== today;
+  const streak = account.login?.streak || 0;
+
+  return (
+    <ModalFrame title="🎁 登入獎勵、分享與帳號" onClose={onClose} testId="login-share-modal">
+      {/* 7-day login */}
+      <div style={{ fontWeight: 900, fontSize: 13 }}>
+        七日連續登入（目前連簽 {streak} 天 · 掉率 +{Math.min(10, Math.max(0, streak - 1))}%）
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 5 }}>
+        {SEVEN_DAY_REWARDS.map((r) => {
+          const claimed = (account.login?.claimedDays || []).includes(r.day);
+          return (
+            <div
+              key={r.day}
+              style={{
+                border: '2px solid #1e1b18',
+                borderRadius: 8,
+                padding: 4,
+                textAlign: 'center',
+                fontSize: 10,
+                fontWeight: 800,
+                background: claimed ? '#bbf7d0' : '#fff',
+              }}
+            >
+              <div>第{r.day}天</div>
+              <div>{r.gold}G</div>
+            </div>
+          );
+        })}
+      </div>
+      <button
+        type="button"
+        className="btn-primary"
+        disabled={!canClaimToday}
+        onClick={onClaimDailyLogin}
+        data-testid="btn-claim-login"
+      >
+        {canClaimToday ? '領取今日登入獎勵' : '今日已領取'}
+      </button>
+
+      {/* Share Code */}
+      <div className="list-card" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <span style={{ fontWeight: 900, fontSize: 13 }}>我的分享代碼：{account.shareCode}</span>
+          <button
+            type="button"
+            className="small-btn secondary"
+            onClick={() => {
+              navigator.clipboard?.writeText(account.shareCode).catch(() => {});
+              setMsg('已複製分享代碼！');
+            }}
+          >
+            複製
+          </button>
+        </div>
+        <div style={{ display: 'flex', gap: 6 }}>
+          <input
+            type="text"
+            placeholder="輸入朋友代碼領 100 金幣"
+            value={codeInput}
+            onChange={(e) => setCodeInput(e.target.value)}
+            data-testid="input-friend-code"
+            style={{ flex: 1, padding: '6px 8px', borderRadius: 8, border: '2px solid #1e1b18', fontSize: 12 }}
+          />
+          <button
+            type="button"
+            className="small-btn gold"
+            onClick={() => {
+              const res = onRedeemCode(codeInput);
+              setMsg(res.ok ? res.message : res.error);
+            }}
+            data-testid="btn-redeem-code"
+          >
+            領取 100G
+          </button>
+        </div>
+        {msg && <div style={{ fontSize: 11, fontWeight: 800, color: '#ea580c' }} data-testid="share-msg">{msg}</div>}
+      </div>
+
+      {/* Multi-account & edit */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <span style={{ fontWeight: 900, fontSize: 13 }}>本機帳號切換</span>
+        <button type="button" className="small-btn" onClick={onEditCharacter}>
+          編輯外觀
+        </button>
+      </div>
+      {store.accounts.map((a) => (
+        <div key={a.id} className="list-card">
+          <span style={{ fontWeight: 800, fontSize: 12 }}>
+            {a.name}（第 {a.stage} 關 · 🪙{a.gold}）
+          </span>
+          <button
+            type="button"
+            className={`small-btn ${a.id === account.id ? 'secondary' : ''}`}
+            disabled={a.id === account.id}
+            onClick={() => onSwitchAccount(a.id)}
+          >
+            {a.id === account.id ? '使用中' : '切換'}
+          </button>
+        </div>
+      ))}
+      <div style={{ display: 'flex', gap: 6 }}>
+        <input
+          type="text"
+          placeholder="新帳號暱稱"
+          value={newAccName}
+          onChange={(e) => setNewAccName(e.target.value)}
+          data-testid="input-new-account"
+          style={{ flex: 1, padding: '6px 8px', borderRadius: 8, border: '2px solid #1e1b18', fontSize: 12 }}
+        />
+        <button
+          type="button"
+          className="small-btn"
+          onClick={() => {
+            if (!newAccName.trim()) return;
+            onCreateAccount(newAccName.trim());
+            setNewAccName('');
+          }}
+          data-testid="btn-create-account"
+        >
+          新增帳號
+        </button>
+      </div>
+    </ModalFrame>
+  );
+}
+
+export function LeaderboardModal({ store, onClose }) {
+  const sorted = [...store.accounts].sort((a, b) => (b.maxStage || 1) - (a.maxStage || 1) || (b.stars || 0) - (a.stars || 0));
+  return (
+    <ModalFrame title="🏆 勇者排行榜（本機）" onClose={onClose} testId="leaderboard-modal">
+      {sorted.map((a, i) => (
+        <div key={a.id} className="list-card">
+          <span style={{ fontWeight: 900 }}>
+            #{i + 1} {a.name}
+          </span>
+          <span style={{ fontSize: 12, fontWeight: 800 }}>
+            第 {a.maxStage || 1} 關 · ⭐{a.stars || 0}
+          </span>
+        </div>
+      ))}
+    </ModalFrame>
+  );
+}
+
+export function SettingsModal({ settings, onChangeSettings, onClose }) {
+  const [showGuide, setShowGuide] = useState(false);
+  return (
+    <ModalFrame title="⚙️ 遊戲設定" onClose={onClose} testId="settings-modal">
+      <label className="list-card">
+        <span style={{ fontWeight: 800 }}>🔊 遊戲音效</span>
+        <input
+          type="checkbox"
+          checked={settings.sfxEnabled}
+          onChange={(e) => onChangeSettings({ sfxEnabled: e.target.checked })}
+          data-testid="toggle-sfx"
+        />
+      </label>
+      <label className="list-card">
+        <span style={{ fontWeight: 800 }}>🗣️ 聽力題語音合成</span>
+        <input
+          type="checkbox"
+          checked={settings.ttsEnabled}
+          onChange={(e) => onChangeSettings({ ttsEnabled: e.target.checked })}
+          data-testid="toggle-tts"
+        />
+      </label>
+      <div className="list-card">
+        <span style={{ fontWeight: 800 }}>🎚️ 語音音量</span>
+        <input
+          type="range"
+          min="0"
+          max="1"
+          step="0.1"
+          value={settings.ttsVolume}
+          onChange={(e) => onChangeSettings({ ttsVolume: parseFloat(e.target.value) })}
+        />
+        <button
+          type="button"
+          className="small-btn"
+          onClick={() => speakWord('adventure', { enabled: true, volume: settings.ttsVolume })}
+        >
+          試聽
+        </button>
+      </div>
+      <label className="list-card">
+        <span style={{ fontWeight: 800 }}>📳 手機震動</span>
+        <input
+          type="checkbox"
+          checked={settings.vibrationEnabled}
+          onChange={(e) => onChangeSettings({ vibrationEnabled: e.target.checked })}
+          data-testid="toggle-vibration"
+        />
+      </label>
+      <button type="button" className="small-btn secondary" onClick={() => setShowGuide((g) => !g)}>
+        {showGuide ? '收起玩法說明' : '📖 查看玩法說明'}
+      </button>
+      {showGuide && (
+        <div style={{ fontSize: 12, lineHeight: 1.5, background: '#f8fafc', padding: 10, borderRadius: 10, border: '1.5px solid #cbd5e1' }}>
+          1. 每關三波怪物，五種英文題型輪替挑戰。<br />
+          2. 連連看需 5 組全部連完才結算，連錯扣 3 秒並挨打。<br />
+          3. 聽力題可點「跳過換題」，不扣分且保留連擊。<br />
+          4. 錯題答對 3 次放行；Boss 掉落王核碎片可合成傳說裝備。
+        </div>
+      )}
+    </ModalFrame>
+  );
+}
