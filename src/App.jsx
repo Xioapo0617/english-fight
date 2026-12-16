@@ -9,11 +9,23 @@ import {
   DailyTasksModal,
   EquipmentModal,
   LeaderboardModal,
+  LegacyCompModal,
+  LevelUpModal,
   LoginShareModal,
   SettingsModal,
   ShopModal,
   WrongPoolModal,
 } from './components/Modals.jsx';
+import {
+  applyExpGain,
+  canEquipRarity,
+  computeLegacyMilestoneCompensation,
+  getExpThreshold,
+  getHeroTitle,
+  isEnhanceHighUnlocked,
+  isJumpTenUnlocked,
+  isLegendaryCraftUnlocked,
+} from './engine/level.js';
 import { CONSUMABLES, EQUIPMENT_MAP } from './data/equipment.js';
 import {
   BOSS_DAILY_FREE,
@@ -40,6 +52,8 @@ export default function App() {
   const [battle, setBattle] = useState(null); // null | { stage, isBossChallenge }
   const [modal, setModal] = useState(null); // null | 'character' | 'equip' | 'shop' | 'codex' | 'wrongPool' | 'boss' | 'daily' | 'loginShare' | 'leaderboard' | 'settings'
   const [equipInitialSlot, setEquipInitialSlot] = useState('weapon');
+  const [levelUpData, setLevelUpData] = useState(null);
+  const [legacyComp, setLegacyComp] = useState(null);
 
   useEffect(() => {
     saveStore(store);
@@ -48,6 +62,24 @@ export default function App() {
   useEffect(() => {
     if (!account.characterCreated) {
       setModal('character');
+    } else if (account.pendingMilestoneCompensation) {
+      const comp = computeLegacyMilestoneCompensation(account.level || 1);
+      setStore((prev) => ({
+        ...prev,
+        accounts: prev.accounts.map((a) =>
+          a.id === prev.activeId
+            ? {
+                ...a,
+                gold: a.gold + (comp?.gold || 0),
+                stones: (a.stones || 0) + (comp?.stones || 0),
+                tickets: (a.tickets || 0) + (comp?.tickets || 0),
+                milestoneCompensationClaimed: true,
+                pendingMilestoneCompensation: false,
+              }
+            : a
+        ),
+      }));
+      if (comp) setLegacyComp(comp);
     }
   }, [account.id]);
 
@@ -71,6 +103,8 @@ export default function App() {
   };
 
   const handleEquip = (slot, itemId) => {
+    const item = EQUIPMENT_MAP.get(itemId);
+    if (!item || !canEquipRarity(account.level || 1, item.rarity)) return;
     playSfx('click', store.settings.sfxEnabled);
     updateActiveAccount((a) => ({
       ...a,
@@ -81,6 +115,7 @@ export default function App() {
   const handleEnhance = (itemId) => {
     updateActiveAccount((a) => {
       const curLv = a.enhancements?.[itemId] || 0;
+      if (!isEnhanceHighUnlocked(a.level || 1, curLv + 1)) return a;
       const cost = getEnhanceCost(itemId, curLv);
       if (!cost || a.gold < cost.gold || (a.stones || 0) < cost.stones) return a;
       playSfx('coin', store.settings.sfxEnabled);
@@ -96,6 +131,7 @@ export default function App() {
   const handleCraftLegendary = (itemId) => {
     const item = EQUIPMENT_MAP.get(itemId);
     if (!item || item.rarity !== 'legendary') return;
+    if (!isLegendaryCraftUnlocked(account.level || 1)) return;
     updateActiveAccount((a) => {
       if ((a.shards || 0) < 30 || a.gold < 4500 || a.inventory.includes(itemId)) return a;
       playSfx('victory', store.settings.sfxEnabled);
@@ -115,11 +151,12 @@ export default function App() {
     updateActiveAccount((a) => {
       if (a.gold < item.price || a.inventory.includes(itemId)) return a;
       playSfx('coin', store.settings.sfxEnabled);
+      const canAutoEquip = canEquipRarity(a.level || 1, item.rarity);
       return {
         ...a,
         gold: a.gold - item.price,
         inventory: [...a.inventory, itemId],
-        equipped: { ...a.equipped, [item.slot]: itemId },
+        equipped: canAutoEquip ? { ...a.equipped, [item.slot]: itemId } : a.equipped,
       };
     });
   };
@@ -164,19 +201,25 @@ export default function App() {
           : a.stage;
       const nextMaxStage = Math.max(a.maxStage || 1, nextStage);
 
-      const newExp = (a.exp || 0) + (res.victory ? 40 : 12);
-      const levelUp = newExp >= a.level * 100;
+      const expResult = applyExpGain(a.level || 1, a.exp || 0, res.totalExp || 0);
+      const lvGold = expResult.rewards.reduce((s, r) => s + r.gold, 0);
+      const lvStones = expResult.rewards.reduce((s, r) => s + r.stones, 0);
+      const lvTickets = expResult.rewards.reduce((s, r) => s + r.tickets, 0);
+      if (expResult.rewards.length > 0) {
+        setLevelUpData({ newLevel: expResult.level, rewards: expResult.rewards });
+      }
 
       return {
         ...a,
-        gold: a.gold + res.gold,
+        gold: a.gold + res.gold + lvGold,
         stars: (a.stars || 0) + res.stars,
         shards: (a.shards || 0) + res.shards,
-        stones: (a.stones || 0) + res.stones,
+        stones: (a.stones || 0) + res.stones + lvStones,
+        tickets: (a.tickets || 0) + lvTickets,
         stage: nextStage,
         maxStage: nextMaxStage,
-        level: levelUp ? a.level + 1 : a.level,
-        exp: levelUp ? newExp - a.level * 100 : newExp,
+        level: expResult.level,
+        exp: expResult.exp,
         inventory: nextInventory,
         learned: nextLearned,
         wrongPool: nextWrong,
@@ -264,12 +307,21 @@ export default function App() {
     playSfx('coin', store.settings.sfxEnabled);
     updateActiveAccount((a) => {
       if ((a.daily?.claimedTaskIds || []).includes(taskId)) return a;
+      const expResult = applyExpGain(a.level || 1, a.exp || 0, 20);
+      const lvGold = expResult.rewards.reduce((s, r) => s + r.gold, 0);
+      const lvStones = expResult.rewards.reduce((s, r) => s + r.stones, 0);
+      const lvTickets = expResult.rewards.reduce((s, r) => s + r.tickets, 0);
+      if (expResult.rewards.length > 0) {
+        setLevelUpData({ newLevel: expResult.level, rewards: expResult.rewards });
+      }
       return {
         ...a,
-        gold: a.gold + (task.reward.gold || 0),
-        stones: (a.stones || 0) + (task.reward.stones || 0),
+        gold: a.gold + (task.reward.gold || 0) + lvGold,
+        stones: (a.stones || 0) + (task.reward.stones || 0) + lvStones,
         shards: (a.shards || 0) + (task.reward.shards || 0),
-        tickets: (a.tickets || 0) + (task.reward.tickets || 0),
+        tickets: (a.tickets || 0) + (task.reward.tickets || 0) + lvTickets,
+        level: expResult.level,
+        exp: expResult.exp,
         daily: {
           ...a.daily,
           claimedTaskIds: [...(a.daily?.claimedTaskIds || []), taskId],
@@ -297,9 +349,14 @@ export default function App() {
   };
 
   const handleJumpTen = () => {
+    if (!isJumpTenUnlocked(account.level || 1)) return;
     const target = account.stage + 10;
     setBattle({ stage: target, isBossChallenge: false });
   };
+
+  const expThreshold = getExpThreshold(account.level || 1);
+  const expRemain = Math.max(0, expThreshold - (account.exp || 0));
+  const expPct = Math.min(100, Math.round(((account.exp || 0) / expThreshold) * 100));
 
   return (
     <div className="app-shell">
@@ -316,11 +373,22 @@ export default function App() {
             hairColor={account.hairColor}
             capeColor={account.capeColor}
             equipped={account.equipped}
-            size={28}
+            size={30}
             bustOnly
           />
-          <span className="hero-pill-name">{account.name}</span>
-          <span className="hero-pill-lv">Lv.{account.level}</span>
+          <div className="hero-pill-meta">
+            <div className="hero-pill-row">
+              <span className="hero-pill-name">{account.name}</span>
+              <span className="hero-pill-lv">Lv.{account.level}</span>
+              <span className="hero-pill-title">{getHeroTitle(account.level)}</span>
+            </div>
+            <div className="hero-exp-wrap">
+              <div className="hero-exp-track">
+                <div className="hero-exp-fill" style={{ width: `${expPct}%` }} />
+              </div>
+              <span className="hero-exp-text">差{expRemain}</span>
+            </div>
+          </div>
         </button>
 
         <div className="currency-group">
@@ -430,6 +498,12 @@ export default function App() {
           }
           onClose={() => setModal(null)}
         />
+      )}
+      {levelUpData && (
+        <LevelUpModal data={levelUpData} onClose={() => setLevelUpData(null)} />
+      )}
+      {legacyComp && (
+        <LegacyCompModal comp={legacyComp} onClose={() => setLegacyComp(null)} />
       )}
     </div>
   );

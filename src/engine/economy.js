@@ -1,4 +1,5 @@
 import { EQUIPMENT_MAP, SHOP_EQUIPMENT } from '../data/equipment.js';
+import { isBossUnlockedByLevelOrStage } from './level.js';
 
 export const SHOP_TOTAL_PRICE = SHOP_EQUIPMENT.reduce((acc, item) => acc + item.price, 0);
 
@@ -10,7 +11,7 @@ export const BOSS_GOLD_EXTRA_LIMIT = 2;
 export const ENHANCE_MAX = 5;
 
 export function isBossUnlocked(account) {
-  return (account?.maxStage || 1) > BOSS_UNLOCK_CLEARED_STAGE;
+  return isBossUnlockedByLevelOrStage(account);
 }
 
 export function getEnhanceCost(itemId, currentLevel) {

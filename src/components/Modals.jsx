@@ -18,6 +18,13 @@ import {
   isBossUnlocked,
   SEVEN_DAY_REWARDS,
 } from '../engine/economy.js';
+import {
+  canEquipRarity,
+  EQUIP_REQ_LEVEL,
+  getHeroTitle,
+  isEnhanceHighUnlocked,
+  isLegendaryCraftUnlocked,
+} from '../engine/level.js';
 import { getDailyTasksProgress, getTodayStr } from '../storage/saveMigration.js';
 import { speakWord } from '../audio/sfx.js';
 
@@ -240,39 +247,59 @@ export function EquipmentModal({
               <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                 {isOwned ? (
                   <>
-                    <button
-                      type="button"
-                      className={`small-btn ${isEquipped ? 'secondary' : ''}`}
-                      disabled={isEquipped}
-                      onClick={() => onEquip(slot, item.id)}
-                      data-testid={`btn-equip-${item.id}`}
-                    >
-                      {isEquipped ? '已裝備' : '裝備'}
-                    </button>
-                    {enh < ENHANCE_MAX && enhCost && (
+                    {!isEquipped && !canEquipRarity(account.level || 1, item.rarity) ? (
+                      <button type="button" className="small-btn secondary" disabled data-testid={`btn-equip-${item.id}`}>
+                        🔒 Lv.{EQUIP_REQ_LEVEL[item.rarity]}
+                      </button>
+                    ) : (
                       <button
                         type="button"
-                        className="small-btn gold"
-                        disabled={account.gold < enhCost.gold || (account.stones || 0) < enhCost.stones}
-                        onClick={() => onEnhance(item.id)}
-                        data-testid={`btn-enhance-${item.id}`}
+                        className={`small-btn ${isEquipped ? 'secondary' : ''}`}
+                        disabled={isEquipped}
+                        onClick={() => onEquip(slot, item.id)}
+                        data-testid={`btn-equip-${item.id}`}
                       >
-                        強化({enhCost.gold}G+{enhCost.stones}石)
+                        {isEquipped ? '已裝備' : '裝備'}
                       </button>
+                    )}
+                    {enh < ENHANCE_MAX && enhCost && (
+                      !isEnhanceHighUnlocked(account.level || 1, enh + 1) ? (
+                        <button type="button" className="small-btn secondary" disabled data-testid={`btn-enhance-${item.id}`}>
+                          🔒 Lv.8 (+{enh + 1})
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          className="small-btn gold"
+                          disabled={account.gold < enhCost.gold || (account.stones || 0) < enhCost.stones}
+                          onClick={() => onEnhance(item.id)}
+                          data-testid={`btn-enhance-${item.id}`}
+                        >
+                          強化({enhCost.gold}G+{enhCost.stones}石)
+                        </button>
+                      )
                     )}
                   </>
                 ) : item.rarity === 'legendary' ? (
-                  <button
-                    type="button"
-                    className="small-btn gold"
-                    disabled={(account.shards || 0) < 30 || account.gold < 4500}
-                    onClick={() => onCraftLegendary(item.id)}
-                    data-testid={`btn-craft-${item.id}`}
-                  >
-                    合成(30碎+4500G)
-                  </button>
+                  !isLegendaryCraftUnlocked(account.level || 1) ? (
+                    <button type="button" className="small-btn secondary" disabled data-testid={`btn-craft-${item.id}`}>
+                      🔒 Lv.12 解鎖合成
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      className="small-btn gold"
+                      disabled={(account.shards || 0) < 30 || account.gold < 4500}
+                      onClick={() => onCraftLegendary(item.id)}
+                      data-testid={`btn-craft-${item.id}`}
+                    >
+                      合成(30碎+4500G)
+                    </button>
+                  )
                 ) : (
-                  <span style={{ fontSize: 10, color: '#64748b', fontWeight: 800 }}>未擁有</span>
+                  <span style={{ fontSize: 10, color: '#64748b', fontWeight: 800 }}>
+                    未擁有{EQUIP_REQ_LEVEL[item.rarity] > 1 ? ` · Lv.${EQUIP_REQ_LEVEL[item.rarity]}` : ''}
+                  </span>
                 )}
               </div>
             </div>
@@ -500,7 +527,7 @@ export function BossModal({ account, onStartBoss, onAddAttemptTicket, onAddAttem
           style={{ background: '#fef2f2', borderColor: '#dc2626', color: '#991b1b', fontWeight: 900 }}
           data-testid="boss-lock-banner"
         >
-          <span>🔒 通關第 5 關後解鎖（目前進度：已過 {clearedStages}/5 關）</span>
+          <span>🔒 通關第 5 關或達 Lv.5 解鎖（目前：已過 {clearedStages}/5 關 · Lv.{account.level || 1}）</span>
         </div>
       )}
       <div className="list-card">
@@ -563,7 +590,7 @@ export function DailyTasksModal({ account, onClaimTask, onClose }) {
           <div>
             <div style={{ fontWeight: 900, fontSize: 13 }}>{t.title}</div>
             <div style={{ fontSize: 11, color: '#475569' }}>
-              進度 {t.current}/{t.target} · 獎勵 {t.reward.gold}G
+              進度 {t.current}/{t.target} · 獎勵 {t.reward.gold}G + 20 EXP
               {t.reward.stones ? ` + ${t.reward.stones}石` : ''}
               {t.reward.shards ? ` + ${t.reward.shards}碎` : ''}
               {t.reward.tickets ? ` + ${t.reward.tickets}券` : ''}
@@ -733,10 +760,10 @@ export function LeaderboardModal({ store, onClose }) {
       {sorted.map((a, i) => (
         <div key={a.id} className="list-card">
           <span style={{ fontWeight: 900 }}>
-            #{i + 1} {a.name}
+            #{i + 1} {a.name} <span style={{ fontSize: 11, color: '#ea580c' }}>[{getHeroTitle(a.level || 1)}]</span>
           </span>
           <span style={{ fontSize: 12, fontWeight: 800 }}>
-            第 {a.maxStage || 1} 關 · ⭐{a.stars || 0}
+            Lv.{a.level || 1} · 第 {a.maxStage || 1} 關 · ⭐{a.stars || 0}
           </span>
         </div>
       ))}
@@ -804,6 +831,75 @@ export function SettingsModal({ settings, onChangeSettings, onClose }) {
           4. 錯題答對 3 次放行；Boss 掉落王核碎片可合成傳說裝備。
         </div>
       )}
+    </ModalFrame>
+  );
+}
+
+export function LevelUpModal({ data, onClose }) {
+  if (!data) return null;
+  const totalGold = data.rewards.reduce((s, r) => s + r.gold, 0);
+  const totalStones = data.rewards.reduce((s, r) => s + r.stones, 0);
+  const totalTickets = data.rewards.reduce((s, r) => s + r.tickets, 0);
+  const newTitles = data.rewards.map((r) => r.newTitle).filter(Boolean);
+
+  return (
+    <ModalFrame title="🎉 等級提升！" onClose={onClose} testId="level-up-modal">
+      <div style={{ textAlign: 'center', fontWeight: 900, fontSize: 18, color: '#ea580c' }}>
+        升級至 Lv.{data.newLevel}（{getHeroTitle(data.newLevel)}）
+      </div>
+      <div className="list-card">
+        <span>❤️ 生命狀態</span>
+        <b>HP 全滿回復！</b>
+      </div>
+      <div className="list-card">
+        <span>🪙 升級金幣</span>
+        <b>+{totalGold}</b>
+      </div>
+      <div className="list-card">
+        <span>💎 強化石</span>
+        <b>+{totalStones}</b>
+      </div>
+      {totalTickets > 0 && (
+        <div className="list-card" style={{ background: '#fffbeb' }}>
+          <span>🎫 里程碑挑戰券</span>
+          <b>+{totalTickets}</b>
+        </div>
+      )}
+      {newTitles.length > 0 && (
+        <div className="list-card" style={{ background: '#eff6ff' }}>
+          <span>🏅 獲得新稱號</span>
+          <b>{newTitles.join('、')}</b>
+        </div>
+      )}
+      <button type="button" className="btn-primary" onClick={onClose} data-testid="btn-levelup-ok">
+        太棒了！
+      </button>
+    </ModalFrame>
+  );
+}
+
+export function LegacyCompModal({ comp, onClose }) {
+  if (!comp) return null;
+  return (
+    <ModalFrame title="🎁 舊玩家等級里程碑補發" onClose={onClose} testId="legacy-comp-modal">
+      <div style={{ fontSize: 13, fontWeight: 700, lineHeight: 1.5 }}>
+        歡迎回來！系統已為您補發已達成的 5 級里程碑（Lv.{comp.milestones.join('、')}）一次性獎勵，目前稱號為「{comp.title}」：
+      </div>
+      <div className="list-card">
+        <span>🪙 補發金幣</span>
+        <b>+{comp.gold}</b>
+      </div>
+      <div className="list-card">
+        <span>💎 強化石</span>
+        <b>+{comp.stones}</b>
+      </div>
+      <div className="list-card">
+        <span>🎫 Boss 挑戰券</span>
+        <b>+{comp.tickets}</b>
+      </div>
+      <button type="button" className="btn-primary" onClick={onClose} data-testid="btn-legacy-comp-ok">
+        收下獎勵
+      </button>
     </ModalFrame>
   );
 }

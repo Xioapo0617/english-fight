@@ -116,6 +116,9 @@ export default function BattleScreen({
   const [wrongCount, setWrongCount] = useState(0);
   const [learnedUpdates, setLearnedUpdates] = useState({});
   const [wrongUpdates, setWrongUpdates] = useState({});
+  const [expStats, setExpStats] = useState({ correct: 0, newWord: 0, combo: 0 });
+  const newlyAwardedRef = useRef(new Set());
+  const comboAwardedRef = useRef(new Set());
   const [battleResult, setBattleResult] = useState(null); // null | { victory, ... }
 
   const currentMonster = waves[waveIdx];
@@ -233,7 +236,16 @@ export default function BattleScreen({
     });
   };
 
-  const finishBattle = (victory, finalCorrect, finalMaxCombo, finalLearned, finalWrong) => {
+  const finishBattle = (victory, finalCorrect, finalMaxCombo, finalLearned, finalWrong, finalExpStats) => {
+    const clearExp = victory ? (isBossChallenge ? 60 : 40) : 12;
+    const expBreakdown = {
+      correct: finalExpStats.correct,
+      newWord: finalExpStats.newWord,
+      combo: finalExpStats.combo,
+      clear: clearExp,
+    };
+    const totalExp = expBreakdown.correct + expBreakdown.newWord + expBreakdown.combo + expBreakdown.clear;
+
     if (victory) {
       playSfx('victory', settings.sfxEnabled);
       const gold = isBossChallenge
@@ -256,6 +268,8 @@ export default function BattleScreen({
         maxCombo: finalMaxCombo,
         learnedUpdates: finalLearned,
         wrongUpdates: finalWrong,
+        expBreakdown,
+        totalExp,
       });
     } else {
       setBattleResult({
@@ -269,6 +283,8 @@ export default function BattleScreen({
         maxCombo: finalMaxCombo,
         learnedUpdates: finalLearned,
         wrongUpdates: finalWrong,
+        expBreakdown,
+        totalExp,
       });
     }
   };
@@ -290,11 +306,29 @@ export default function BattleScreen({
     setWrongStreak(0);
     setCorrectCount(newCorrect);
 
-    if (isMatchingFinisher) {
-      question.pairs.forEach((p) => recordWordResult(p.id, true));
-    } else {
-      recordWordResult(wordObj.id, true);
+    const answeredWords = isMatchingFinisher ? question.pairs : [wordObj];
+    let addNewExp = 0;
+    for (const w of answeredWords) {
+      recordWordResult(w.id, true);
+      if (!account.learned?.[w.id]?.seen && !newlyAwardedRef.current.has(w.id)) {
+        newlyAwardedRef.current.add(w.id);
+        addNewExp += 5;
+      }
     }
+    const addCorrectExp = answeredWords.length * 2;
+    let addComboExp = 0;
+    for (const [m, bonus] of [[5, 5], [10, 10], [20, 20]]) {
+      if (newCombo >= m && !comboAwardedRef.current.has(m)) {
+        comboAwardedRef.current.add(m);
+        addComboExp += bonus;
+      }
+    }
+    const nextExpStats = {
+      correct: expStats.correct + addCorrectExp,
+      newWord: expStats.newWord + addNewExp,
+      combo: expStats.combo + addComboExp,
+    };
+    setExpStats(nextExpStats);
 
     const speedRatio = timeLeft / question.timeLimit;
     const dmg = calcHeroDamage({
@@ -317,7 +351,7 @@ export default function BattleScreen({
         setMonsterHp(0);
         // Clear heal 30%
         setHeroHp((h) => Math.min(stats.maxHp, h + Math.round(stats.maxHp * 0.3)));
-        finishBattle(true, newCorrect, newMaxCombo, learnedUpdates, wrongUpdates);
+        finishBattle(true, newCorrect, newMaxCombo, learnedUpdates, wrongUpdates, nextExpStats);
       }
     } else {
       setMonsterHp(nextMonsterHp);
@@ -360,7 +394,7 @@ export default function BattleScreen({
 
     if (nextHp <= 0) {
       setHeroHp(0);
-      finishBattle(false, correctCount, maxCombo, learnedUpdates, wrongUpdates);
+      finishBattle(false, correctCount, maxCombo, learnedUpdates, wrongUpdates, expStats);
       return;
     }
     setHeroHp(nextHp);
@@ -820,6 +854,15 @@ export default function BattleScreen({
               <div className="list-card">
                 <span>🪙 獲得金幣</span>
                 <b>+{battleResult.gold}</b>
+              </div>
+              <div className="list-card" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 3 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 900 }}>
+                  <span>✨ 獲得經驗值</span>
+                  <span>+{battleResult.totalExp} EXP</span>
+                </div>
+                <div style={{ fontSize: 11, color: '#475569', textAlign: 'left' }}>
+                  答對 +{battleResult.expBreakdown?.correct || 0} · 新字首答 +{battleResult.expBreakdown?.newWord || 0} · 連擊 +{battleResult.expBreakdown?.combo || 0} · 結算 +{battleResult.expBreakdown?.clear || 0}
+                </div>
               </div>
               {battleResult.shards > 0 && (
                 <div className="list-card">

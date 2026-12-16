@@ -78,6 +78,8 @@ export function createDefaultAccountData(overrides = {}) {
     shareCode: overrides.shareCode || createShareCode(overrides.name || 'HERO'),
     redeemedFriendCode: null,
     shareHistory: [],
+    milestoneCompensationClaimed: true,
+    pendingMilestoneCompensation: false,
     ...overrides,
   };
 }
@@ -101,6 +103,10 @@ export function migrateSaveData(raw, todayStr = getTodayStr()) {
     ])
   );
 
+  const migratedLevel = Math.max(1, Number(raw.level) || 1);
+  const needsLegacyComp =
+    migratedLevel >= 5 && raw.milestoneCompensationClaimed !== true;
+
   // Preserve old stage, gold, inventory, equipped, learned, wrongPool
   const migrated = {
     ...base,
@@ -113,8 +119,10 @@ export function migrateSaveData(raw, todayStr = getTodayStr()) {
     shards: Math.max(0, Number(raw.shards) || 0),
     stones: Math.max(0, Number(raw.stones) || 0),
     tickets: Math.max(0, Number(raw.tickets) || 0),
-    level: Math.max(1, Number(raw.level) || 1),
+    level: migratedLevel,
     exp: Math.max(0, Number(raw.exp) || 0),
+    milestoneCompensationClaimed: !needsLegacyComp,
+    pendingMilestoneCompensation: needsLegacyComp,
     inventory: mergedInventory,
     equipped: {
       weapon: raw.equipped?.weapon ?? (mergedInventory.includes('w_wood_sword') ? 'w_wood_sword' : null),

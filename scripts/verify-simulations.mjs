@@ -18,6 +18,15 @@ import {
 } from '../src/engine/economy.js';
 import { selectStageWords } from '../src/engine/vocabSelector.js';
 import { ALL_VOCAB } from '../src/data/vocab.js';
+import {
+  applyExpGain,
+  canEquipRarity,
+  computeLegacyMilestoneCompensation,
+  getHeroTitle,
+  isEnhanceHighUnlocked,
+  isJumpTenUnlocked,
+  isLegendaryCraftUnlocked,
+} from '../src/engine/level.js';
 import { createDefaultAccountData, migrateSaveData } from '../src/storage/saveMigration.js';
 
 console.log('=== 1. 傷害數字驗證 (Lv.3, 120 HP, 龍鱗鎧 46% 減傷, 第5關) ===');
@@ -189,3 +198,54 @@ const migrated = migrateSaveData(legacySave, '2026-12-16');
 console.log('保留關卡:', migrated.stage === 18, '保留金幣:', migrated.gold === 4250);
 console.log('保留龍鱗鎧:', migrated.inventory.includes('a_dragon_scale'), '保留錯題:', migrated.wrongPool.abandon?.streak === 1);
 console.log('自動補齊新欄位:', Array.isArray(migrated.daily.claimedTaskIds) && typeof migrated.shards === 'number');
+
+console.log('\n=== 5. 等級系統、稱號、解鎖與升級獎勵計入經濟試算 ===');
+assert.equal(getHeroTitle(1), '新手勇者');
+assert.equal(getHeroTitle(5), '單字學徒');
+assert.equal(getHeroTitle(10), '詞彙獵手');
+assert.equal(getHeroTitle(15), '英檢挑戰者');
+assert.equal(getHeroTitle(20), '單字騎士');
+assert.equal(getHeroTitle(30), '詞彙大師');
+assert.equal(getHeroTitle(40), '傳說勇者');
+
+assert.equal(isJumpTenUnlocked(2), false);
+assert.equal(isJumpTenUnlocked(3), true);
+assert.equal(isEnhanceHighUnlocked(7, 4), false);
+assert.equal(isEnhanceHighUnlocked(8, 4), true);
+assert.equal(isLegendaryCraftUnlocked(11), false);
+assert.equal(isLegendaryCraftUnlocked(12), true);
+assert.equal(canEquipRarity(2, 'rare'), false);
+assert.equal(canEquipRarity(3, 'rare'), true);
+assert.equal(canEquipRarity(7, 'epic'), false);
+assert.equal(canEquipRarity(8, 'epic'), true);
+assert.equal(canEquipRarity(11, 'legendary'), false);
+assert.equal(canEquipRarity(12, 'legendary'), true);
+
+// Legacy equipped item at Lv.1 is preserved without forced unequip
+const legacyWithEpic = migrateSaveData({ level: 1, inventory: ['a_dragon_scale'], equipped: { armor: 'a_dragon_scale' } });
+assert.equal(legacyWithEpic.equipped.armor, 'a_dragon_scale', '已穿戴舊裝備不強制卸下');
+
+// Legacy milestone compensation check
+const legacyLv12 = migrateSaveData({ level: 12, stage: 20 });
+assert.equal(legacyLv12.pendingMilestoneCompensation, true);
+const comp12 = computeLegacyMilestoneCompensation(12);
+assert.equal(comp12.gold, (30 + 50) + (30 + 100)); // Lv.5 + Lv.10 = 80 + 130 = 210
+assert.equal(comp12.tickets, 2);
+
+// 25-day economy including level-up gold (~850 EXP/day: 5 stages + 3 boss + 5 daily tasks)
+let simLv = 1;
+let simExp = 0;
+let levelUpGoldTotal = 0;
+for (let d = 1; d <= 25; d++) {
+  const dailyExp = 5 * (40 + 24 + 25) + 3 * (60 + 20) + 5 * 20; // ~785 EXP/day
+  const res = applyExpGain(simLv, simExp, dailyExp);
+  simLv = res.level;
+  simExp = res.exp;
+  levelUpGoldTotal += res.rewards.reduce((s, r) => s + r.gold, 0);
+}
+const avgLevelGoldPerDay = levelUpGoldTotal / 25;
+const totalDailyWithLevel = plateauDailyGold + avgLevelGoldPerDay;
+const estDaysWithLevel = (SHOP_TOTAL_PRICE * 0.85) / totalDailyWithLevel;
+console.log(`25天預估升至 Lv.${simLv}，升級金幣合計 ${levelUpGoldTotal} G (平均 +${avgLevelGoldPerDay.toFixed(1)} G/天)`);
+console.log(`計入升級獎勵後總日均收入 ${totalDailyWithLevel.toFixed(1)} G/天，集滿商店預估約 ${estDaysWithLevel.toFixed(1)} 天`);
+assert.ok(estDaysWithLevel >= 22.0 && estDaysWithLevel <= 26.5, `計入升級獎勵後應維持 25 天上下，實際 ${estDaysWithLevel.toFixed(1)}`);

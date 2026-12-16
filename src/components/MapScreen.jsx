@@ -5,6 +5,7 @@ import { EquipIcon } from './art/EquipIcon.jsx';
 import { EQUIPMENT_MAP } from '../data/equipment.js';
 import { getStageNodeBoss } from '../data/monsters.js';
 import { BOSS_DAILY_FREE, isBossUnlocked } from '../engine/economy.js';
+import { isJumpTenUnlocked } from '../engine/level.js';
 
 const NODE_STEP_Y = 76;
 
@@ -67,6 +68,7 @@ export default function MapScreen({
 
   const bossFreeLeft = Math.max(0, BOSS_DAILY_FREE - (account.daily?.bossFreeUsed || 0));
   const bossUnlocked = isBossUnlocked(account);
+  const jumpUnlocked = isJumpTenUnlocked(account.level || 1);
   const wrongCount = Object.keys(account.wrongPool || {}).length;
 
   return (
@@ -169,9 +171,16 @@ export default function MapScreen({
           <span className="emoji-ico">🎁</span>
           <span>登入分享</span>
         </button>
-        <button type="button" className="rail-btn" onClick={onJumpTen} data-testid="btn-jump-10">
-          <span className="emoji-ico">⚡</span>
-          <span>跳+10關</span>
+        <button
+          type="button"
+          className="rail-btn"
+          disabled={!jumpUnlocked}
+          onClick={onJumpTen}
+          style={!jumpUnlocked ? { opacity: 0.55, cursor: 'not-allowed' } : undefined}
+          data-testid="btn-jump-10"
+        >
+          <span className="emoji-ico">{jumpUnlocked ? '⚡' : '🔒'}</span>
+          <span>{jumpUnlocked ? '跳+10關' : 'Lv.3跳關'}</span>
         </button>
         <button type="button" className="rail-btn" onClick={() => onOpenModal('friends')} data-testid="btn-friends">
           <span className="emoji-ico">🤝</span>
@@ -227,7 +236,7 @@ export default function MapScreen({
             <span style={{ fontSize: 10, opacity: 0.92 }}>
               {bossUnlocked
                 ? `免費 ${bossFreeLeft}/3 · 券 ${account.tickets || 0}`
-                : '通關第 5 關解鎖'}
+                : '過5關/Lv.5解鎖'}
             </span>
           </button>
         </div>

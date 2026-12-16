@@ -139,11 +139,19 @@ async function run() {
     await page.screenshot({ path: resolve(SCREENSHOT_DIR, 'equip-390x844.png') });
     await page.locator('.modal-close').click();
 
-    // 4. Boss lock check before stage 5, plus Codex, WrongPool, Daily, Settings
+    // 4. Boss lock & Jump+10 lock check at Lv.1, plus Codex, WrongPool, Daily, Leaderboard, Settings
+    const jumpDisabled = await page.getByTestId('btn-jump-10').isDisabled();
+    if (!jumpDisabled) throw new Error('Jump+10 should be locked before Lv.3');
+
     await page.getByTestId('btn-boss-entry').click();
     await page.getByTestId('boss-lock-banner').waitFor();
     const bossDisabled = await page.getByTestId('btn-boss-fight-free').isDisabled();
-    if (!bossDisabled) throw new Error('Boss should be locked before clearing stage 5');
+    if (!bossDisabled) throw new Error('Boss should be locked before clearing stage 5 or Lv.5');
+    await page.locator('.modal-close').click();
+
+    await page.getByTestId('btn-leaderboard').click();
+    const lbText = await page.getByTestId('leaderboard-modal').textContent();
+    if (!lbText.includes('新手勇者')) throw new Error('Leaderboard should display hero title');
     await page.locator('.modal-close').click();
 
     for (const btnId of ['btn-codex', 'btn-wrong-pool', 'btn-daily', 'btn-settings']) {
