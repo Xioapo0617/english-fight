@@ -479,7 +479,7 @@ export default function BattleScreen({
             hairColor={account.hairColor}
             capeColor={account.capeColor}
             equipped={account.equipped}
-            size="clamp(112px, 21dvh, 156px)"
+            size="clamp(124px, 24dvh, 178px)"
             pose={heroPose}
           />
           <div className="combatant-name">
@@ -503,7 +503,7 @@ export default function BattleScreen({
               {monsterFloat.text}
             </span>
           )}
-          <ChibiMonster monsterId={currentMonster.id} size="clamp(110px, 20.5dvh, 152px)" pose={monsterPose} />
+          <ChibiMonster monsterId={currentMonster.id} size="clamp(120px, 23dvh, 172px)" pose={monsterPose} />
           <div className="combatant-name">{currentMonster.name}</div>
           <div className="hp-bar-wrap">
             <div
@@ -585,7 +585,25 @@ export default function BattleScreen({
         {question.type === 'vocab' && (
           <>
             <div className="q-prompt-area">
-              <div className="q-main-word">{question.wordObj.word}</div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <div className="q-main-word">{question.wordObj.word}</div>
+                <button
+                  type="button"
+                  className="small-btn secondary"
+                  onClick={() =>
+                    speakWord(question.wordObj.word, {
+                      enabled: settings.ttsEnabled,
+                      volume: settings.ttsVolume,
+                    })
+                  }
+                  aria-label="發音"
+                >
+                  🔊 發音
+                </button>
+              </div>
+              <div className="q-sentence" style={{ color: '#334155', fontSize: 'clamp(13px, 3.5vw, 15px)' }}>
+                {question.wordObj.sentence}
+              </div>
               <div className="q-sub-zh">請選出正確的中文意思</div>
             </div>
             <div className="options-grid">

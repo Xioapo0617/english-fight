@@ -61,6 +61,11 @@ body,
   40% { transform: translateX(26px) scale(1.08); }
   100% { transform: translateX(0) scale(1); }
 }
+@keyframes weaponSlash {
+  0% { transform: rotate(var(--weapon-rot, -52deg)); }
+  35% { transform: rotate(calc(var(--weapon-rot, -52deg) + 52deg)) scale(1.12); }
+  100% { transform: rotate(var(--weapon-rot, -52deg)); }
+}
 @keyframes chibiMonsterAttack {
   0% { transform: translateX(0) scale(1); }
   40% { transform: translateX(-26px) scale(1.08); }
@@ -82,6 +87,7 @@ body,
 
 .chibi-idle { animation: chibiBob 1.8s ease-in-out infinite; }
 .chibi-attack { animation: chibiAttack 0.35s ease-out; }
+.chibi-weapon-slash { animation: weaponSlash 0.35s ease-out; }
 .chibi-monster-attack { animation: chibiMonsterAttack 0.35s ease-out; }
 .chibi-hit { animation: chibiHit 0.35s ease-out; }
 .chibi-float-acc,
@@ -415,7 +421,7 @@ body,
 
 .battle-stage {
   flex-shrink: 0;
-  height: clamp(178px, 31dvh, 236px);
+  height: clamp(196px, 35dvh, 276px);
   background-size: cover;
   background-position: center bottom;
   background-repeat: no-repeat;

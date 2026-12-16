@@ -76,9 +76,10 @@ async function assertOneScreen(page, label, w, h) {
 async function run() {
   mkdirSync(SCREENSHOT_DIR, { recursive: true });
   const server = await startPreview();
-  const browser = await chromium.launch({ headless: true, channel: 'msedge' }).catch(() =>
-    chromium.launch({ headless: true, channel: 'chrome' })
-  );
+  const browser = await chromium
+    .launch({ headless: true, channel: 'msedge' })
+    .catch(() => chromium.launch({ headless: true, channel: 'chrome' }))
+    .catch(() => chromium.launch({ headless: true }));
   const errors = [];
 
   try {

@@ -21,6 +21,27 @@ export const CAPE_COLORS = [
   { id: 'teal', label: '碧海青', hex: '#14b8a6' },
 ];
 
+// Fist center in normalized hero image coordinates (x, y) and fist overlay clip box
+const FIST_ANCHOR = {
+  male: { x: 29.5, y: 58.5, clip: 'polygon(18% 51%, 36% 51%, 36% 66%, 18% 66%)' },
+  female: { x: 26.5, y: 59.5, clip: 'polygon(16% 52%, 34% 52%, 34% 67%, 16% 67%)' },
+};
+
+// Per-weapon grip point (gx%, gy%) inside weapon 256x256 PNG so the fist covers the handle middle
+// and the pommel peeks out below the fist.
+const WEAPON_GRIPS = {
+  w_wood_sword: { gx: 26, gy: 74, rot: -52, scale: 0.48 },
+  w_iron_blade: { gx: 26, gy: 74, rot: -52, scale: 0.48 },
+  w_hunter_bow: { gx: 52, gy: 52, rot: -22, scale: 0.48 },
+  w_steel_katana: { gx: 24, gy: 76, rot: -50, scale: 0.50 },
+  w_emerald_staff: { gx: 36, gy: 64, rot: -48, scale: 0.52 },
+  w_frost_lance: { gx: 28, gy: 72, rot: -52, scale: 0.50 },
+  w_crimson_axe: { gx: 34, gy: 66, rot: -48, scale: 0.50 },
+  w_thunder_blade: { gx: 26, gy: 74, rot: -52, scale: 0.50 },
+  w_starlight_wand: { gx: 35, gy: 65, rot: -48, scale: 0.50 },
+  w_excalibur: { gx: 26, gy: 74, rot: -52, scale: 0.52 },
+};
+
 function hexToRgb(hex) {
   const clean = hex.replace('#', '');
   const n = parseInt(clean, 16);
@@ -64,7 +85,6 @@ function recolorHeroImage(img, gender, hairColor, capeColor, armorColor) {
       const g = data[idx + 1];
       const b = data[idx + 2];
 
-      // Skip dark outlines and pure highlights
       const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
       if (lum < 0.14 || lum > 0.95) continue;
 
@@ -74,7 +94,6 @@ function recolorHeroImage(img, gender, hairColor, capeColor, armorColor) {
       const inFaceProtection = fx * fx + fy * fy < 1.0 && r > 180 && g > 130 && b > 95;
       if (inFaceProtection) continue;
 
-      // 1. Hair region (brownish pixels in upper/back head area)
       if (!isDefaultHair && ny < 0.62 && r > g + 12 && g >= b + 8 && lum < 0.72) {
         const factor = Math.min(1.35, lum / 0.38);
         data[idx] = Math.min(255, Math.round(hr * factor));
@@ -83,7 +102,6 @@ function recolorHeroImage(img, gender, hairColor, capeColor, armorColor) {
         continue;
       }
 
-      // 2. Cape region (reddish pixels in lower body)
       if (!isDefaultCape && ny > 0.48 && r > 125 && r > g * 1.45 && r > b * 1.45) {
         const factor = Math.min(1.35, lum / 0.36);
         data[idx] = Math.min(255, Math.round(cr * factor));
@@ -92,7 +110,6 @@ function recolorHeroImage(img, gender, hairColor, capeColor, armorColor) {
         continue;
       }
 
-      // 3. Tunic/Armor region (bluish pixels in torso)
       if (!isDefaultArmor && ny > 0.50 && ny < 0.84 && b > r + 24 && b > g + 10) {
         const factor = Math.min(1.35, lum / 0.42);
         data[idx] = Math.min(255, Math.round(ar * factor));
@@ -194,6 +211,9 @@ export default function ChibiHero({
     );
   }
 
+  const anchor = FIST_ANCHOR[gender] || FIST_ANCHOR.male;
+  const grip = weapon ? WEAPON_GRIPS[weapon.id] || { gx: 26, gy: 74, rot: -52, scale: 0.48 } : null;
+
   return (
     <div
       className={`chibi-hero-wrap ${poseClass} ${className}`}
@@ -206,28 +226,7 @@ export default function ChibiHero({
       }}
       aria-label="Q版勇者"
     >
-      {/* Equipped Weapon in Hero's Raised Fist (left-side extended fist) */}
-      {weapon && (
-        <img
-          src={`./assets/equip/${weapon.id}.png`}
-          alt={weapon.name}
-          style={{
-            position: 'absolute',
-            left: '-6%',
-            top: '22%',
-            width: '44%',
-            height: '44%',
-            objectFit: 'contain',
-            transform: 'rotate(-26deg)',
-            transformOrigin: '68% 72%',
-            zIndex: 3,
-            pointerEvents: 'none',
-            filter: 'drop-shadow(0 2px 2px rgba(0,0,0,0.25))',
-          }}
-        />
-      )}
-
-      {/* Main Recolored Chibi Hero Sprite */}
+      {/* Layer 1: Base Recolored Chibi Hero Sprite */}
       <img
         src={heroSrc}
         alt="Q版勇者"
@@ -236,11 +235,53 @@ export default function ChibiHero({
           height: '100%',
           objectFit: 'contain',
           position: 'relative',
-          zIndex: 2,
+          zIndex: 1,
           display: 'block',
           filter: 'drop-shadow(0 3px 3px rgba(0,0,0,0.22))',
         }}
       />
+
+      {/* Layer 2: Equipped Weapon anchored so grip center = hero fist center */}
+      {weapon && grip && (
+        <img
+          src={`./assets/equip/${weapon.id}.png`}
+          alt={weapon.name}
+          className={pose === 'attack' ? 'chibi-weapon-slash' : ''}
+          style={{
+            position: 'absolute',
+            left: `${anchor.x - grip.gx * grip.scale}%`,
+            top: `${anchor.y - grip.gy * grip.scale}%`,
+            width: `${grip.scale * 100}%`,
+            height: `${grip.scale * 100}%`,
+            objectFit: 'contain',
+            transform: `rotate(${grip.rot}deg)`,
+            transformOrigin: `${grip.gx}% ${grip.gy}%`,
+            '--weapon-rot': `${grip.rot}deg`,
+            zIndex: 2,
+            pointerEvents: 'none',
+            filter: 'drop-shadow(0 2px 2px rgba(0,0,0,0.22))',
+          }}
+        />
+      )}
+
+      {/* Layer 3: Extracted Fist Overlay covering middle of weapon grip (pommel peeks out below!) */}
+      {weapon && (
+        <img
+          src={heroSrc}
+          alt=""
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            inset: 0,
+            width: '100%',
+            height: '100%',
+            objectFit: 'contain',
+            clipPath: anchor.clip,
+            zIndex: 3,
+            pointerEvents: 'none',
+          }}
+        />
+      )}
 
       {/* Equipped Armor Chest Emblem Badge (for visual tier distinction) */}
       {armor && armor.rarity !== 'common' && (
@@ -261,7 +302,7 @@ export default function ChibiHero({
         />
       )}
 
-      {/* Equipped Accessory Floating Beside Shoulder (unique real image per item!) */}
+      {/* Equipped Accessory Floating Beside Shoulder */}
       {accessory && (
         <img
           src={`./assets/equip/${accessory.id}.png`}
