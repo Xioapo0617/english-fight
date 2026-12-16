@@ -27,6 +27,7 @@ import {
 } from '../engine/level.js';
 import { getDailyTasksProgress, getTodayStr } from '../storage/saveMigration.js';
 import { speakWord } from '../audio/sfx.js';
+import { BGM_TRACKS } from '../audio/bgm.js';
 
 function ModalFrame({ title, onClose, children, testId }) {
   return (
@@ -776,6 +777,30 @@ export function SettingsModal({ settings, onChangeSettings, onClose }) {
   return (
     <ModalFrame title="⚙️ 遊戲設定" onClose={onClose} testId="settings-modal">
       <label className="list-card">
+        <span style={{ fontWeight: 800 }}>🎵 背景音樂</span>
+        <input
+          type="checkbox"
+          checked={settings.bgmEnabled ?? true}
+          onChange={(e) => onChangeSettings({ bgmEnabled: e.target.checked })}
+          data-testid="toggle-bgm"
+        />
+      </label>
+      <div className="list-card">
+        <span style={{ fontWeight: 800 }}>🎼 音樂音量</span>
+        <input
+          type="range"
+          min="0"
+          max="1"
+          step="0.05"
+          value={settings.bgmVolume ?? 0.45}
+          onChange={(e) => onChangeSettings({ bgmVolume: parseFloat(e.target.value) })}
+          data-testid="slider-bgm-volume"
+        />
+        <span style={{ fontSize: 11, fontWeight: 800, minWidth: 34, textAlign: 'right' }}>
+          {Math.round((settings.bgmVolume ?? 0.45) * 100)}%
+        </span>
+      </div>
+      <label className="list-card">
         <span style={{ fontWeight: 800 }}>🔊 遊戲音效</span>
         <input
           type="checkbox"
@@ -820,15 +845,23 @@ export function SettingsModal({ settings, onChangeSettings, onClose }) {
           data-testid="toggle-vibration"
         />
       </label>
-      <button type="button" className="small-btn secondary" onClick={() => setShowGuide((g) => !g)}>
-        {showGuide ? '收起玩法說明' : '📖 查看玩法說明'}
+      <button type="button" className="small-btn secondary" onClick={() => setShowGuide((g) => !g)} data-testid="btn-toggle-guide">
+        {showGuide ? '收起玩法說明與音樂授權' : '📖 查看玩法說明與音樂授權'}
       </button>
       {showGuide && (
-        <div style={{ fontSize: 12, lineHeight: 1.5, background: '#f8fafc', padding: 10, borderRadius: 10, border: '1.5px solid #cbd5e1' }}>
+        <div style={{ fontSize: 12, lineHeight: 1.5, background: '#f8fafc', padding: 10, borderRadius: 10, border: '1.5px solid #cbd5e1' }} data-testid="guide-content">
+          <b>玩法說明：</b><br />
           1. 每關三波怪物，五種英文題型輪替挑戰。<br />
           2. 連連看需 5 組全部連完才結算，連錯扣 3 秒並挨打。<br />
           3. 聽力題可點「跳過換題」，不扣分且保留連擊。<br />
-          4. 錯題答對 3 次放行；Boss 掉落王核碎片可合成傳說裝備。
+          4. 錯題答對 3 次放行；Boss 掉落王核碎片可合成傳說裝備。<br />
+          <hr style={{ margin: '8px 0', borderColor: '#cbd5e1' }} />
+          <b>背景音樂授權標示（OpenGameArt CC0）：</b><br />
+          {Object.values(BGM_TRACKS).map((t) => (
+            <div key={t.id} style={{ fontSize: 11, marginTop: 2 }}>
+              • {t.title} — {t.author}（{t.license}）
+            </div>
+          ))}
         </div>
       )}
     </ModalFrame>

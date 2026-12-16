@@ -4,6 +4,8 @@ const STORAGE_KEY = 'toeic_rpg_v2_store';
 const LEGACY_KEYS = ['toeic_rpg_save', 'dan_zi_yong_zhe_save', 'english_fight_save'];
 
 const DEFAULT_SETTINGS = {
+  bgmEnabled: true,
+  bgmVolume: 0.45,
   sfxEnabled: true,
   ttsEnabled: true,
   ttsVolume: 0.85,

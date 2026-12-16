@@ -1,4 +1,7 @@
+import { bgmManager } from './bgm.js';
+
 let audioCtx = null;
+let duckFallbackTimer = null;
 
 function getCtx() {
   if (typeof window === 'undefined') return null;
@@ -80,13 +83,27 @@ export function speakWord(text, { enabled = true, volume = 0.85 } = {}) {
   if (!enabled || typeof window === 'undefined' || !window.speechSynthesis) return false;
   try {
     window.speechSynthesis.cancel();
+    bgmManager.setDucking(true);
+    if (duckFallbackTimer) clearTimeout(duckFallbackTimer);
+    const restore = () => {
+      if (duckFallbackTimer) {
+        clearTimeout(duckFallbackTimer);
+        duckFallbackTimer = null;
+      }
+      bgmManager.setDucking(false);
+    };
+    duckFallbackTimer = setTimeout(restore, Math.max(1600, String(text).length * 160));
+
     const utter = new SpeechSynthesisUtterance(text);
     utter.lang = 'en-US';
     utter.rate = 0.92;
     utter.volume = Math.max(0, Math.min(1, volume));
+    utter.onend = restore;
+    utter.onerror = restore;
     window.speechSynthesis.speak(utter);
     return true;
   } catch {
+    bgmManager.setDucking(false);
     return false;
   }
 }

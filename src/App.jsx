@@ -44,6 +44,7 @@ import {
 } from './storage/account.js';
 import { createDefaultAccountData, getDayDiff, getTodayStr } from './storage/saveMigration.js';
 import { playSfx } from './audio/sfx.js';
+import { bgmManager } from './audio/bgm.js';
 
 export default function App() {
   const [store, setStore] = useState(() => loadStore());
@@ -58,6 +59,39 @@ export default function App() {
   useEffect(() => {
     saveStore(store);
   }, [store]);
+
+  // Unlock BGM on first user gesture (mobile autoplay policy safe)
+  useEffect(() => {
+    const unlockOnce = () => {
+      bgmManager.unlock();
+      window.removeEventListener('pointerdown', unlockOnce);
+      window.removeEventListener('keydown', unlockOnce);
+    };
+    window.addEventListener('pointerdown', unlockOnce, { passive: true });
+    window.addEventListener('keydown', unlockOnce, { passive: true });
+    return () => {
+      window.removeEventListener('pointerdown', unlockOnce);
+      window.removeEventListener('keydown', unlockOnce);
+    };
+  }, []);
+
+  // Sync BGM settings & active screen track
+  useEffect(() => {
+    bgmManager.updateSettings({
+      enabled: store.settings.bgmEnabled ?? true,
+      volume: store.settings.bgmVolume ?? 0.45,
+    });
+  }, [store.settings.bgmEnabled, store.settings.bgmVolume]);
+
+  useEffect(() => {
+    if (!battle) {
+      bgmManager.setTrack('village');
+    } else if (battle.isBossChallenge || battle.stage % 5 === 0) {
+      bgmManager.setTrack('boss');
+    } else {
+      bgmManager.setTrack('battle');
+    }
+  }, [battle]);
 
   useEffect(() => {
     if (!account.characterCreated) {

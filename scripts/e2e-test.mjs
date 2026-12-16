@@ -92,7 +92,11 @@ async function run() {
 
     await page.goto(URL, { waitUntil: 'networkidle' });
 
-    // 1. Character Creation
+    // 0. Before first interaction: BGM must stay locked (no mobile autoplay error)
+    const preUnlock = await page.evaluate(() => window.__bgmManager.getDebugState());
+    if (preUnlock.unlocked) throw new Error('BGM should not be unlocked before user gesture');
+
+    // 1. Character Creation (first click unlocks BGM on village track)
     await page.getByTestId('character-modal').waitFor();
     await page.getByTestId('input-hero-name').fill('測試勇者');
     await page.getByTestId('btn-gender-female').click();
@@ -154,15 +158,57 @@ async function run() {
     if (!lbText.includes('新手勇者')) throw new Error('Leaderboard should display hero title');
     await page.locator('.modal-close').click();
 
-    for (const btnId of ['btn-codex', 'btn-wrong-pool', 'btn-daily', 'btn-settings']) {
+    for (const btnId of ['btn-codex', 'btn-wrong-pool', 'btn-daily']) {
       await page.getByTestId(btnId).click();
       await page.locator('.modal-close').click();
     }
 
-    // 5. Battle at 390x844 first (capture screenshot)
+    // 4b. Settings Modal: test BGM toggle, volume slider, license credits, and capture screenshot
+    await page.getByTestId('btn-settings').click();
+    await page.getByTestId('settings-modal').waitFor();
+    const bgmAfterUnlock = await page.evaluate(() => window.__bgmManager.getDebugState());
+    if (!bgmAfterUnlock.unlocked || bgmAfterUnlock.activeTrack !== 'village') {
+      throw new Error(`Expected village BGM unlocked, got ${JSON.stringify(bgmAfterUnlock)}`);
+    }
+    await page.getByTestId('toggle-bgm').uncheck();
+    await page.waitForTimeout(100);
+    const bgmMuted = await page.evaluate(() => window.__bgmManager.getDebugState());
+    if (bgmMuted.enabled !== false) throw new Error('BGM toggle off failed');
+    await page.getByTestId('toggle-bgm').check();
+    await page.getByTestId('slider-bgm-volume').fill('0.6');
+    await page.getByTestId('slider-bgm-volume').dispatchEvent('change');
+    await page.getByTestId('btn-toggle-guide').click();
+    const guideText = await page.getByTestId('guide-content').textContent();
+    if (!guideText.includes('OpenGameArt CC0')) throw new Error('Missing BGM license credits in guide');
+    await page.waitForTimeout(200);
+    await page.screenshot({ path: resolve(SCREENSHOT_DIR, 'settings-bgm-390x844.png') });
+    await page.locator('.modal-close').click();
+
+    // 5. Battle at 390x844 first (verify track switches to 'battle' and TTS ducks BGM!)
     await page.getByTestId('btn-start-adventure').click();
     await page.getByTestId('battle-screen').waitFor();
     await page.waitForTimeout(300);
+    const battleBgm = await page.evaluate(() => window.__bgmManager.getDebugState());
+    if (battleBgm.activeTrack !== 'battle') throw new Error(`Expected battle BGM, got ${battleBgm.activeTrack}`);
+
+    // Verify TTS ducking reduces BGM target volume and restores after speech
+    await page.getByRole('button', { name: '發音' }).click();
+    await page.waitForTimeout(80);
+    const duckedBgm = await page.evaluate(() => window.__bgmManager.getDebugState());
+    if (!duckedBgm.ducked || duckedBgm.targetVolume >= duckedBgm.volume) {
+      throw new Error(`Expected BGM ducking during TTS, got ${JSON.stringify(duckedBgm)}`);
+    }
+    await page.waitForTimeout(2200);
+    const restoredBgm = await page.evaluate(() => window.__bgmManager.getDebugState());
+    if (restoredBgm.ducked) throw new Error('BGM ducking did not restore after TTS');
+
+    // Verify Boss BGM track transition
+    await page.evaluate(() => window.__bgmManager.setTrack('boss'));
+    await page.waitForTimeout(150);
+    const bossBgm = await page.evaluate(() => window.__bgmManager.getDebugState());
+    if (bossBgm.activeTrack !== 'boss') throw new Error(`Expected boss BGM, got ${bossBgm.activeTrack}`);
+    await page.evaluate(() => window.__bgmManager.setTrack('battle'));
+
     await assertOneScreen(page, 'Battle Vocab 390x844', 390, 844);
     await page.screenshot({ path: resolve(SCREENSHOT_DIR, 'battle-390x844.png') });
 
