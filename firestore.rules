@@ -24,7 +24,9 @@ service cloud.firestore {
     // 雙方分享獎勵紀錄：每對帳號限一次，防自己輸入自己
     match /shareRedemptions/{pairId} {
       allow read: if request.auth != null
-        && (resource == null || request.auth.uid in resource.data.pair);
+        && (resource == null
+            || request.auth.uid == resource.data.toUid
+            || request.auth.uid in resource.data.pair);
       allow create: if request.auth != null
         && request.auth.uid == request.resource.data.fromUid
         && request.auth.uid in request.resource.data.pair

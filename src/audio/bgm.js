@@ -34,7 +34,65 @@ class BgmManager {
     this.enabled = true;
     this.volume = 0.45;
     this.ducked = false;
+    this.isBackground = typeof document !== 'undefined' ? Boolean(document.hidden) : false;
     this.fadeTimers = new Map();
+    this._onVisibilityChange = null;
+    this._onPageHide = null;
+    this._onPageShow = null;
+    this.initLifecycleListeners();
+  }
+
+  initLifecycleListeners() {
+    if (typeof document !== 'undefined' && !this._onVisibilityChange) {
+      this._onVisibilityChange = () => {
+        if (document.hidden) {
+          this.handleBackground(false);
+        } else {
+          this.handleForeground();
+        }
+      };
+      document.addEventListener('visibilitychange', this._onVisibilityChange);
+    }
+    if (typeof window !== 'undefined' && !this._onPageHide) {
+      this._onPageHide = () => {
+        this.handleBackground(true);
+      };
+      this._onPageShow = () => {
+        if (typeof document === 'undefined' || !document.hidden) {
+          this.handleForeground();
+        }
+      };
+      window.addEventListener('pagehide', this._onPageHide);
+      window.addEventListener('pageshow', this._onPageShow);
+    }
+  }
+
+  handleBackground(immediate = false) {
+    this.isBackground = true;
+    if (!this.activeTrack) return;
+    const trackId = this.activeTrack;
+    this.activeTrack = null;
+
+    if (immediate) {
+      if (this.fadeTimers.has(trackId)) {
+        clearInterval(this.fadeTimers.get(trackId));
+        this.fadeTimers.delete(trackId);
+      }
+      const audio = this.players.get(trackId);
+      if (audio) {
+        audio.volume = 0;
+        audio.pause();
+      }
+      return;
+    }
+
+    this.fadeTo(trackId, 0, 220, true);
+  }
+
+  handleForeground() {
+    if (!this.isBackground) return;
+    this.isBackground = false;
+    this.syncPlayback();
   }
 
   getTargetVolume() {
@@ -114,14 +172,14 @@ class BgmManager {
   setDucking(isDucked) {
     if (this.ducked === isDucked) return;
     this.ducked = isDucked;
-    if (this.unlocked && this.enabled && this.activeTrack) {
+    if (this.unlocked && this.enabled && !this.isBackground && this.activeTrack) {
       this.fadeTo(this.activeTrack, this.getTargetVolume(), 140, false);
     }
   }
 
   syncPlayback() {
     if (!this.unlocked) return;
-    if (!this.enabled) {
+    if (!this.enabled || this.isBackground) {
       if (this.activeTrack) {
         this.fadeTo(this.activeTrack, 0, 280, true);
         this.activeTrack = null;
@@ -157,6 +215,8 @@ class BgmManager {
       enabled: this.enabled,
       volume: this.volume,
       ducked: this.ducked,
+      isBackground: this.isBackground,
+      paused: activeAudio ? activeAudio.paused : true,
       targetVolume: this.getTargetVolume(),
       audioVolume: activeAudio ? +activeAudio.volume.toFixed(3) : 0,
     };

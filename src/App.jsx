@@ -48,9 +48,10 @@ import { playSfx } from './audio/sfx.js';
 import { bgmManager } from './audio/bgm.js';
 import { isFirebaseConfigured } from './services/firebase.js';
 import {
-  claimIncomingShareRewards,
+  applyIncomingShareRewardsSafe,
   detectSaveConflict,
   fetchCloudSave,
+  formatSyncError,
   lookupFriendByShareCode,
   redeemShareCodeCloud,
   signInWithGoogle,
@@ -75,6 +76,7 @@ export default function App() {
   const [syncStatus, setSyncStatus] = useState(() =>
     typeof navigator !== 'undefined' && !navigator.onLine ? 'offline' : 'local'
   );
+  const [syncError, setSyncError] = useState(null);
   const [conflictCloudAccount, setConflictCloudAccount] = useState(null);
   const syncingRef = useRef(false);
   const accountRef = useRef(account);
@@ -167,34 +169,35 @@ export default function App() {
   const syncNow = useCallback(async (uid, targetAccount) => {
     if (!uid || !targetAccount || syncingRef.current) return;
     if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      setSyncError(null);
       setSyncStatus('offline');
       return;
     }
     syncingRef.current = true;
+    setSyncError(null);
     setSyncStatus('syncing');
     try {
-      const incoming = await claimIncomingShareRewards(uid);
-      const accToUpload =
-        incoming.gold > 0
-          ? {
-              ...targetAccount,
-              gold: (targetAccount.gold || 0) + incoming.gold,
-              shareHistory: [...incoming.items, ...(targetAccount.shareHistory || [])],
-            }
-          : targetAccount;
-
-      const uploaded = await uploadCloudSave(uid, accToUpload);
+      // 上傳存檔優先，領取分享獎勵分開處理且失敗不阻斷上傳
+      const uploaded = await uploadCloudSave(uid, targetAccount);
+      const finalSaved = await applyIncomingShareRewardsSafe(uid, uploaded);
       setStore((prev) => ({
         ...prev,
         accounts: prev.accounts.map((a) =>
           a.id === prev.activeId
-            ? { ...uploaded, id: a.id, dirty: false, cloudUpdatedAt: uploaded.updatedAt }
+            ? { ...finalSaved, id: a.id, dirty: false, cloudUpdatedAt: finalSaved.updatedAt }
             : a
         ),
       }));
+      setSyncError(null);
       setSyncStatus('synced');
-    } catch {
-      setSyncStatus(typeof navigator !== 'undefined' && !navigator.onLine ? 'offline' : 'error');
+    } catch (err) {
+      if (typeof navigator !== 'undefined' && !navigator.onLine) {
+        setSyncError(null);
+        setSyncStatus('offline');
+      } else {
+        setSyncError(formatSyncError(err));
+        setSyncStatus('error');
+      }
     } finally {
       syncingRef.current = false;
     }
@@ -228,13 +231,16 @@ export default function App() {
       setCloudUser(user || null);
       if (!user) {
         setConflictCloudAccount(null);
+        setSyncError(null);
         setSyncStatus(typeof navigator !== 'undefined' && !navigator.onLine ? 'offline' : 'local');
         return;
       }
       if (typeof navigator !== 'undefined' && !navigator.onLine) {
+        setSyncError(null);
         setSyncStatus('offline');
         return;
       }
+      setSyncError(null);
       setSyncStatus('syncing');
       try {
         const cloudAcc = await fetchCloudSave(user.uid);
@@ -243,24 +249,16 @@ export default function App() {
           await syncNow(user.uid, currentLocal);
         } else if (detectSaveConflict(currentLocal, cloudAcc)) {
           setConflictCloudAccount(cloudAcc);
+          setSyncError(null);
           setSyncStatus('conflict');
         } else {
-          const incoming = await claimIncomingShareRewards(user.uid);
-          const merged =
-            incoming.gold > 0
-              ? {
-                  ...cloudAcc,
-                  gold: (cloudAcc.gold || 0) + incoming.gold,
-                  shareHistory: [...incoming.items, ...(cloudAcc.shareHistory || [])],
-                }
-              : cloudAcc;
-          if (incoming.gold > 0) {
-            await uploadCloudSave(user.uid, merged);
-          }
+          const merged = await applyIncomingShareRewardsSafe(user.uid, cloudAcc);
           replaceActiveAccountFromCloud(merged);
+          setSyncError(null);
           setSyncStatus('synced');
         }
-      } catch {
+      } catch (err) {
+        setSyncError(formatSyncError(err));
         setSyncStatus('error');
       }
     });
@@ -565,23 +563,15 @@ export default function App() {
     if (!conflictCloudAccount || !cloudUser) return;
     const cloudAcc = conflictCloudAccount;
     setConflictCloudAccount(null);
+    setSyncError(null);
     setSyncStatus('syncing');
     try {
-      const incoming = await claimIncomingShareRewards(cloudUser.uid);
-      const merged =
-        incoming.gold > 0
-          ? {
-              ...cloudAcc,
-              gold: (cloudAcc.gold || 0) + incoming.gold,
-              shareHistory: [...incoming.items, ...(cloudAcc.shareHistory || [])],
-            }
-          : cloudAcc;
-      if (incoming.gold > 0) {
-        await uploadCloudSave(cloudUser.uid, merged);
-      }
+      const merged = await applyIncomingShareRewardsSafe(cloudUser.uid, cloudAcc);
       replaceActiveAccountFromCloud(merged);
+      setSyncError(null);
       setSyncStatus('synced');
-    } catch {
+    } catch (err) {
+      setSyncError(formatSyncError(err));
       setSyncStatus('error');
     }
   };
@@ -649,12 +639,16 @@ export default function App() {
             type="button"
             className="capsule sync-pill"
             onClick={() => setModal('loginShare')}
-            title="雲端同步狀態"
+            title={syncStatus === 'error' && syncError ? `雲端同步失敗：${syncError}` : '雲端同步狀態'}
             data-testid="sync-status-pill"
             style={{
               fontSize: 10,
               padding: '2px 6px',
               cursor: 'pointer',
+              maxWidth: 135,
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              whiteSpace: 'nowrap',
               background:
                 syncStatus === 'synced'
                   ? '#dcfce7'
@@ -674,7 +668,7 @@ export default function App() {
               : syncStatus === 'conflict'
               ? '⚠️衝突'
               : syncStatus === 'error'
-              ? '⚠️重試'
+              ? `⚠️${syncError || '重試'}`
               : '💾本機'}
           </button>
           <div className="capsule" data-testid="hud-gold">🪙 {account.gold}</div>
@@ -768,6 +762,7 @@ export default function App() {
           account={account}
           cloudUser={cloudUser}
           syncStatus={syncStatus}
+          syncError={syncError}
           isOnline={isOnline}
           firebaseReady={firebaseReady}
           onGoogleLogin={signInWithGoogle}

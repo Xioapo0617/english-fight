@@ -222,6 +222,45 @@ async function run() {
     if (bossBgm.activeTrack !== 'boss') throw new Error(`Expected boss BGM, got ${bossBgm.activeTrack}`);
     await page.evaluate(() => window.__bgmManager.setTrack('battle'));
 
+    // Verify BGM pauses on visibilitychange hidden and resumes on visible
+    await page.evaluate(() => {
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    await page.waitForTimeout(300);
+    const hiddenBgm = await page.evaluate(() => window.__bgmManager.getDebugState());
+    if (!hiddenBgm.isBackground || hiddenBgm.activeTrack !== null || !hiddenBgm.paused) {
+      throw new Error(`Expected BGM paused in background, got ${JSON.stringify(hiddenBgm)}`);
+    }
+    await page.evaluate(() => {
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => false });
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    await page.waitForTimeout(200);
+    const resumedBgm = await page.evaluate(() => window.__bgmManager.getDebugState());
+    if (resumedBgm.isBackground || resumedBgm.activeTrack !== 'battle') {
+      throw new Error(`Expected BGM resumed in foreground, got ${JSON.stringify(resumedBgm)}`);
+    }
+
+    // Verify BGM pauses immediately on pagehide and does not auto-resume if manually disabled
+    await page.evaluate(() => {
+      window.dispatchEvent(new Event('pagehide'));
+    });
+    const pageHideBgm = await page.evaluate(() => window.__bgmManager.getDebugState());
+    if (!pageHideBgm.isBackground || pageHideBgm.activeTrack !== null || !pageHideBgm.paused) {
+      throw new Error(`Expected BGM paused on pagehide, got ${JSON.stringify(pageHideBgm)}`);
+    }
+    await page.evaluate(() => {
+      window.__bgmManager.updateSettings({ enabled: false });
+      window.dispatchEvent(new Event('pageshow'));
+    });
+    await page.waitForTimeout(150);
+    const manualOffBgm = await page.evaluate(() => window.__bgmManager.getDebugState());
+    if (manualOffBgm.enabled || manualOffBgm.activeTrack !== null) {
+      throw new Error(`BGM should NOT auto-resume when manually disabled, got ${JSON.stringify(manualOffBgm)}`);
+    }
+    await page.evaluate(() => window.__bgmManager.updateSettings({ enabled: true }));
+
     await assertOneScreen(page, 'Battle Vocab 390x844', 390, 844);
     await page.screenshot({ path: resolve(SCREENSHOT_DIR, 'battle-390x844.png') });
 

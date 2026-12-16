@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
+  applyIncomingShareRewardsSafe,
   buildLeaderboardEntry,
   detectSaveConflict,
+  formatSyncError,
   sortLeaderboardEntries,
 } from '../src/services/cloudSync.js';
+import { bgmManager } from '../src/audio/bgm.js';
 import { redeemFriendShareCode } from '../src/storage/account.js';
 import {
   calcHeroDamage,
@@ -322,6 +325,34 @@ const rulesText = readFileSync(new URL('../firestore.rules', import.meta.url), '
 assert.ok(rulesText.includes('match /users/{uid}') && rulesText.includes('request.auth.uid == uid'));
 assert.ok(rulesText.includes('match /leaderboard/{uid}') && rulesText.includes('allow read: if true'));
 assert.ok(rulesText.includes('fromUid != request.resource.data.toUid'));
+assert.ok(
+  rulesText.includes('request.auth.uid == resource.data.toUid'),
+  'shareRedemptions read 規則應包含 request.auth.uid == resource.data.toUid'
+);
+
+assert.equal(
+  formatSyncError({ code: 'permission-denied', message: 'Missing or insufficient permissions.' }),
+  'permission-denied'
+);
+assert.equal(formatSyncError({ message: 'Network timeout' }), 'Network timeout');
+assert.equal(formatSyncError(null), 'unknown');
+
+const safeAcc = await applyIncomingShareRewardsSafe('uid_1', cloudExisting);
+assert.deepEqual(safeAcc, cloudExisting, '領取分享獎勵失敗或未連線時不應阻斷並回傳原存檔');
+
+// BGM 背景/前景與手動關閉不自動恢復驗證
+bgmManager.unlock();
+bgmManager.setTrack('village');
+bgmManager.handleBackground(true);
+assert.equal(bgmManager.getDebugState().isBackground, true);
+assert.equal(bgmManager.getDebugState().activeTrack, null);
+bgmManager.handleForeground();
+assert.equal(bgmManager.getDebugState().isBackground, false);
+bgmManager.updateSettings({ enabled: false });
+bgmManager.handleBackground(true);
+bgmManager.handleForeground();
+assert.equal(bgmManager.getDebugState().enabled, false);
+assert.equal(bgmManager.getDebugState().activeTrack, null);
 
 console.log('\n=== 6. 跨裝置同步、衝突偵測、分享代碼與 Firestore 規則驗證 ===');
-console.log('衝突偵測: true, 排行榜排序: true, 分享代碼防呆: true, 安全規則檢查: true');
+console.log('衝突偵測: true, 排行榜排序: true, 分享代碼防呆: true, 安全規則與錯誤碼檢查: true');

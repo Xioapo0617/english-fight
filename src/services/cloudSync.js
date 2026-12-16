@@ -243,6 +243,31 @@ export async function claimIncomingShareRewards(uid) {
   return { gold: totalGold, items };
 }
 
+export function formatSyncError(err) {
+  if (!err) return 'unknown';
+  const code = typeof err.code === 'string' && err.code.trim() ? err.code.trim() : '';
+  if (code) return code;
+  const msg = typeof err.message === 'string' && err.message.trim() ? err.message.trim() : '';
+  return msg ? msg.slice(0, 48) : 'unknown';
+}
+
+export async function applyIncomingShareRewardsSafe(uid, account) {
+  if (!account) return account;
+  try {
+    const incoming = await claimIncomingShareRewards(uid);
+    if (incoming.gold <= 0) return account;
+    const withRewards = {
+      ...account,
+      gold: (account.gold || 0) + incoming.gold,
+      shareHistory: [...incoming.items, ...(account.shareHistory || [])],
+    };
+    return await uploadCloudSave(uid, withRewards);
+  } catch (err) {
+    console.warn('[cloudSync] claimIncomingShareRewards failed:', err);
+    return account;
+  }
+}
+
 export async function lookupFriendByShareCode(uid, myShareCode, inputCode) {
   if (!db) return { ok: false, error: '尚未連線至雲端資料庫' };
   const code = String(inputCode || '').trim().toUpperCase();

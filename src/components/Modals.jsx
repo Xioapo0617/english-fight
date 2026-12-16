@@ -622,6 +622,7 @@ export function LoginShareModal({
   account,
   cloudUser,
   syncStatus,
+  syncError,
   isOnline,
   firebaseReady,
   onGoogleLogin,
@@ -649,7 +650,7 @@ export function LoginShareModal({
     syncing: '雲端同步中...',
     synced: '已與雲端同步',
     conflict: '發現存檔衝突，請選擇保留版本',
-    error: '雲端同步失敗（稍後自動重試）',
+    error: syncError ? `雲端同步失敗（${syncError}）` : '雲端同步失敗（稍後自動重試）',
   };
 
   return (
