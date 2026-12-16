@@ -126,6 +126,9 @@ async function run() {
     await page.getByTestId('btn-redeem-code').click();
     const shareMsg = await page.getByTestId('share-msg').textContent();
     console.log('Share redeem msg:', shareMsg);
+    await page.getByTestId('btn-google-login').waitFor();
+    await page.waitForTimeout(200);
+    await page.screenshot({ path: resolve(SCREENSHOT_DIR, 'login-share-390x844.png') });
     await page.locator('.modal-close').click();
 
     // 3. Shop (verify 70G cannot buy 80G cheapest equip) & Equipment enhance
@@ -156,7 +159,17 @@ async function run() {
     await page.getByTestId('btn-leaderboard').click();
     const lbText = await page.getByTestId('leaderboard-modal').textContent();
     if (!lbText.includes('新手勇者')) throw new Error('Leaderboard should display hero title');
+    if (!lbText.includes('已學單字')) throw new Error('Leaderboard should display learned word count');
+    await page.getByTestId('input-add-friend-code').waitFor();
+    await page.waitForTimeout(200);
+    await page.screenshot({ path: resolve(SCREENSHOT_DIR, 'leaderboard-390x844.png') });
+    await page.getByTestId('tab-global-lb').click();
+    await page.waitForTimeout(250);
     await page.locator('.modal-close').click();
+
+    // 4a. Sync status pill initial state
+    const syncTextOnline = await page.getByTestId('sync-status-pill').textContent();
+    if (!syncTextOnline.includes('本機')) throw new Error(`Expected local sync pill, got: ${syncTextOnline}`);
 
     for (const btnId of ['btn-codex', 'btn-wrong-pool', 'btn-daily']) {
       await page.getByTestId(btnId).click();
@@ -243,6 +256,16 @@ async function run() {
     );
     if (brokenImgs > 0) throw new Error(`Found ${brokenImgs} broken images`);
     if (errors.length > 0) throw new Error(`Console/Page errors: ${errors.join('; ')}`);
+
+    // Verify offline/online transition updates sync-status-pill
+    await context.setOffline(true);
+    await page.waitForTimeout(200);
+    const syncTextOffline = await page.getByTestId('sync-status-pill').textContent();
+    if (!syncTextOffline.includes('離線')) throw new Error(`Expected offline sync pill, got: ${syncTextOffline}`);
+    await context.setOffline(false);
+    await page.waitForTimeout(200);
+    const syncTextBack = await page.getByTestId('sync-status-pill').textContent();
+    if (!syncTextBack.includes('本機')) throw new Error(`Expected local sync pill after reconnect, got: ${syncTextBack}`);
 
     console.log('ALL E2E CHECKS PASSED!');
   } finally {

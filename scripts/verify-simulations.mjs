@@ -1,4 +1,11 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import {
+  buildLeaderboardEntry,
+  detectSaveConflict,
+  sortLeaderboardEntries,
+} from '../src/services/cloudSync.js';
+import { redeemFriendShareCode } from '../src/storage/account.js';
 import {
   calcHeroDamage,
   calcMonsterDamage,
@@ -249,3 +256,72 @@ const estDaysWithLevel = (SHOP_TOTAL_PRICE * 0.85) / totalDailyWithLevel;
 console.log(`25天預估升至 Lv.${simLv}，升級金幣合計 ${levelUpGoldTotal} G (平均 +${avgLevelGoldPerDay.toFixed(1)} G/天)`);
 console.log(`計入升級獎勵後總日均收入 ${totalDailyWithLevel.toFixed(1)} G/天，集滿商店預估約 ${estDaysWithLevel.toFixed(1)} 天`);
 assert.ok(estDaysWithLevel >= 22.0 && estDaysWithLevel <= 26.5, `計入升級獎勵後應維持 25 天上下，實際 ${estDaysWithLevel.toFixed(1)}`);
+
+// ==========================================
+// 6. 跨裝置雲端同步、衝突偵測、分享代碼與安全規則驗證
+// ==========================================
+const freshLocal = createDefaultAccountData({ name: '見習勇者', characterCreated: false });
+const cloudExisting = createDefaultAccountData({
+  name: '雲端勇者',
+  characterCreated: true,
+  level: 5,
+  maxStage: 12,
+  gold: 500,
+  learned: { w1: true, w2: true },
+  updatedAt: 1700000000000,
+});
+assert.equal(detectSaveConflict(freshLocal, cloudExisting), false, '全新未創角本機存檔不應觸發衝突');
+assert.equal(
+  detectSaveConflict(
+    { ...cloudExisting, dirty: false, cloudUpdatedAt: cloudExisting.updatedAt },
+    cloudExisting
+  ),
+  false,
+  '已同步相同時間戳不應觸發衝突'
+);
+const divergentLocal = createDefaultAccountData({
+  name: '本機勇者',
+  characterCreated: true,
+  level: 3,
+  maxStage: 4,
+  gold: 120,
+  dirty: true,
+});
+assert.equal(detectSaveConflict(divergentLocal, cloudExisting), true, '雙方皆有進度且不同應觸發衝突讓玩家選');
+
+const lbEntry = buildLeaderboardEntry('uid_1', cloudExisting);
+assert.equal(lbEntry.name, '雲端勇者');
+assert.equal(lbEntry.learnedCount, 2);
+assert.equal(lbEntry.maxStage, 12);
+assert.ok(lbEntry.title, '排行榜應包含稱號');
+
+const sortedLb = sortLeaderboardEntries([
+  { uid: 'a', maxStage: 5, level: 3, learnedCount: 20, stars: 10 },
+  { uid: 'b', maxStage: 12, level: 4, learnedCount: 10, stars: 5 },
+  { uid: 'c', maxStage: 12, level: 5, learnedCount: 8, stars: 1 },
+]);
+assert.deepEqual(
+  sortedLb.map((x) => x.uid),
+  ['c', 'b', 'a'],
+  '排行榜應依最高關卡、等級、單字數排序'
+);
+
+// 分享代碼驗證（防自己輸入自己、查無代碼不發獎、每對限一次）
+const accA = createDefaultAccountData({ id: 'acc_a', name: '玩家A', shareCode: 'AAAA-1111' });
+const accB = createDefaultAccountData({ id: 'acc_b', name: '玩家B', shareCode: 'BBBB-2222' });
+const mockStore = { activeId: 'acc_a', accounts: [accA, accB] };
+assert.equal(redeemFriendShareCode(mockStore, 'AAAA-1111').ok, false, '不可輸入自己的代碼');
+assert.equal(redeemFriendShareCode(mockStore, 'NOPE-9999').ok, false, '查無代碼不可發獎');
+const redeemOk = redeemFriendShareCode(mockStore, 'bbbb-2222');
+assert.equal(redeemOk.ok, true);
+assert.equal(redeemOk.store.accounts[0].gold, 60);
+assert.equal(redeemOk.store.accounts[1].gold, 60);
+assert.equal(redeemFriendShareCode(redeemOk.store, 'BBBB-2222').ok, false, '同一帳號不可重複領取');
+
+const rulesText = readFileSync(new URL('../firestore.rules', import.meta.url), 'utf8');
+assert.ok(rulesText.includes('match /users/{uid}') && rulesText.includes('request.auth.uid == uid'));
+assert.ok(rulesText.includes('match /leaderboard/{uid}') && rulesText.includes('allow read: if true'));
+assert.ok(rulesText.includes('fromUid != request.resource.data.toUid'));
+
+console.log('\n=== 6. 跨裝置同步、衝突偵測、分享代碼與 Firestore 規則驗證 ===');
+console.log('衝突偵測: true, 排行榜排序: true, 分享代碼防呆: true, 安全規則檢查: true');

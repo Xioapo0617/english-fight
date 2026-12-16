@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import ChibiHero, { CAPE_COLORS, HAIR_COLORS } from './art/ChibiHero.jsx';
 import { ConsumableIcon, EquipIcon } from './art/EquipIcon.jsx';
 import {
@@ -28,6 +28,11 @@ import {
 import { getDailyTasksProgress, getTodayStr } from '../storage/saveMigration.js';
 import { speakWord } from '../audio/sfx.js';
 import { BGM_TRACKS } from '../audio/bgm.js';
+import {
+  buildLeaderboardEntry,
+  fetchFriendLeaderboard,
+  fetchGlobalLeaderboard,
+} from '../services/cloudSync.js';
 
 function ModalFrame({ title, onClose, children, testId }) {
   return (
@@ -615,6 +620,13 @@ export function DailyTasksModal({ account, onClaimTask, onClose }) {
 export function LoginShareModal({
   store,
   account,
+  cloudUser,
+  syncStatus,
+  isOnline,
+  firebaseReady,
+  onGoogleLogin,
+  onGoogleLogout,
+  onSyncNow,
   onClaimDailyLogin,
   onRedeemCode,
   onSwitchAccount,
@@ -625,12 +637,81 @@ export function LoginShareModal({
   const [codeInput, setCodeInput] = useState('');
   const [newAccName, setNewAccName] = useState('');
   const [msg, setMsg] = useState('');
+  const [authMsg, setAuthMsg] = useState('');
+  const [busy, setBusy] = useState(false);
   const today = getTodayStr();
   const canClaimToday = account.login?.lastClaimDate !== today;
   const streak = account.login?.streak || 0;
 
+  const syncLabelMap = {
+    local: '本機遊玩中（未登入）',
+    offline: '離線模式（待連線自動同步）',
+    syncing: '雲端同步中...',
+    synced: '已與雲端同步',
+    conflict: '發現存檔衝突，請選擇保留版本',
+    error: '雲端同步失敗（稍後自動重試）',
+  };
+
   return (
-    <ModalFrame title="🎁 登入獎勵、分享與帳號" onClose={onClose} testId="login-share-modal">
+    <ModalFrame title="🎁 登入獎勵、分享與雲端帳號" onClose={onClose} testId="login-share-modal">
+      {/* Cloud Account */}
+      <div className="list-card" style={{ flexDirection: 'column', alignItems: 'stretch', background: '#eff6ff' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <span style={{ fontWeight: 900, fontSize: 13 }}>☁️ 跨裝置雲端存檔</span>
+          <span style={{ fontSize: 11, fontWeight: 800, color: isOnline ? '#15803d' : '#b45309' }}>
+            {isOnline ? '線上' : '離線'} · {syncLabelMap[syncStatus] || syncStatus}
+          </span>
+        </div>
+        {cloudUser ? (
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+            <span style={{ fontSize: 12, fontWeight: 800 }}>
+              已登入：{cloudUser.displayName || cloudUser.email || cloudUser.uid.slice(0, 8)}
+            </span>
+            <div style={{ display: 'flex', gap: 6 }}>
+              <button
+                type="button"
+                className="small-btn"
+                disabled={!isOnline || syncStatus === 'syncing'}
+                onClick={() => onSyncNow?.()}
+                data-testid="btn-sync-now"
+              >
+                立即同步
+              </button>
+              <button
+                type="button"
+                className="small-btn secondary"
+                onClick={() => onGoogleLogout?.()}
+                data-testid="btn-google-logout"
+              >
+                登出
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <div style={{ fontSize: 11, color: '#475569', fontWeight: 700 }}>
+              未登入也可繼續本機遊玩；登入 Google 後可跨裝置同步、使用真實分享代碼與好友排行榜。
+            </div>
+            <button
+              type="button"
+              className="btn-primary"
+              disabled={!firebaseReady || !isOnline || busy}
+              onClick={async () => {
+                setBusy(true);
+                setAuthMsg('');
+                const res = await onGoogleLogin?.();
+                setBusy(false);
+                if (res && !res.ok && res.error) setAuthMsg(res.error);
+              }}
+              data-testid="btn-google-login"
+            >
+              {firebaseReady ? (busy ? '登入中...' : '🔵 Google 帳號登入並同步') : '尚未設定 Firebase 環境變數'}
+            </button>
+            {authMsg && <div style={{ fontSize: 11, fontWeight: 800, color: '#dc2626' }}>{authMsg}</div>}
+          </div>
+        )}
+      </div>
+
       {/* 7-day login */}
       <div style={{ fontWeight: 900, fontSize: 13 }}>
         七日連續登入（目前連簽 {streak} 天 · 掉率 +{Math.min(10, Math.max(0, streak - 1))}%）
@@ -694,8 +775,11 @@ export function LoginShareModal({
           <button
             type="button"
             className="small-btn gold"
-            onClick={() => {
-              const res = onRedeemCode(codeInput);
+            disabled={busy}
+            onClick={async () => {
+              setBusy(true);
+              const res = await onRedeemCode(codeInput);
+              setBusy(false);
               setMsg(res.ok ? res.message : res.error);
             }}
             data-testid="btn-redeem-code"
@@ -754,20 +838,200 @@ export function LoginShareModal({
   );
 }
 
-export function LeaderboardModal({ store, onClose }) {
-  const sorted = [...store.accounts].sort((a, b) => (b.maxStage || 1) - (a.maxStage || 1) || (b.stars || 0) - (a.stars || 0));
+export function LeaderboardModal({
+  store,
+  account,
+  cloudUser,
+  isOnline,
+  firebaseReady,
+  onAddFriendByCode,
+  onClose,
+}) {
+  const [tab, setTab] = useState('friends'); // 'friends' | 'global'
+  const [friendCodeInput, setFriendCodeInput] = useState('');
+  const [friendMsg, setFriendMsg] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [friendRows, setFriendRows] = useState([]);
+  const [globalRows, setGlobalRows] = useState([]);
+
+  const loadFriends = async () => {
+    setLoading(true);
+    try {
+      if (firebaseReady && isOnline) {
+        const list = await fetchFriendLeaderboard(
+          cloudUser?.uid || null,
+          account,
+          account.friends || []
+        );
+        setFriendRows(list);
+      } else {
+        const localRows = store.accounts.map((a) => ({
+          ...buildLeaderboardEntry(a.uid || a.id, a),
+          isSelf: a.id === account.id,
+        }));
+        setFriendRows(
+          localRows.sort(
+            (a, b) =>
+              (b.maxStage || 1) - (a.maxStage || 1) ||
+              (b.level || 1) - (a.level || 1) ||
+              (b.learnedCount || 0) - (a.learnedCount || 0)
+          )
+        );
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const loadGlobal = async () => {
+    setLoading(true);
+    try {
+      if (firebaseReady && isOnline) {
+        const list = await fetchGlobalLeaderboard(50);
+        setGlobalRows(list);
+      } else {
+        setGlobalRows([]);
+      }
+    } catch {
+      setGlobalRows([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (tab === 'friends') {
+      loadFriends();
+    } else {
+      loadGlobal();
+    }
+  }, [tab, account.friends?.length, cloudUser?.uid, isOnline]);
+
+  const rows = tab === 'friends' ? friendRows : globalRows;
+
   return (
-    <ModalFrame title="🏆 勇者排行榜（本機）" onClose={onClose} testId="leaderboard-modal">
-      {sorted.map((a, i) => (
-        <div key={a.id} className="list-card">
-          <span style={{ fontWeight: 900 }}>
-            #{i + 1} {a.name} <span style={{ fontSize: 11, color: '#ea580c' }}>[{getHeroTitle(a.level || 1)}]</span>
-          </span>
-          <span style={{ fontSize: 12, fontWeight: 800 }}>
-            Lv.{a.level || 1} · 第 {a.maxStage || 1} 關 · ⭐{a.stars || 0}
-          </span>
+    <ModalFrame title="🏆 勇者排行榜" onClose={onClose} testId="leaderboard-modal">
+      <div style={{ display: 'flex', gap: 6 }}>
+        <button
+          type="button"
+          className={`small-btn ${tab === 'friends' ? '' : 'secondary'}`}
+          style={{ flex: 1 }}
+          onClick={() => setTab('friends')}
+          data-testid="tab-friends-lb"
+        >
+          👥 朋友排行
+        </button>
+        <button
+          type="button"
+          className={`small-btn ${tab === 'global' ? '' : 'secondary'}`}
+          style={{ flex: 1 }}
+          onClick={() => setTab('global')}
+          data-testid="tab-global-lb"
+        >
+          🌍 全服前 50
+        </button>
+      </div>
+
+      {tab === 'friends' && (
+        <div className="list-card" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
+          <div style={{ display: 'flex', gap: 6 }}>
+            <input
+              type="text"
+              placeholder="輸入朋友代碼加好友"
+              value={friendCodeInput}
+              onChange={(e) => setFriendCodeInput(e.target.value)}
+              data-testid="input-add-friend-code"
+              style={{ flex: 1, padding: '6px 8px', borderRadius: 8, border: '2px solid #1e1b18', fontSize: 12 }}
+            />
+            <button
+              type="button"
+              className="small-btn"
+              onClick={async () => {
+                const res = await onAddFriendByCode?.(friendCodeInput);
+                if (res) {
+                  setFriendMsg(res.ok ? res.message : res.error);
+                  if (res.ok) setFriendCodeInput('');
+                }
+              }}
+              data-testid="btn-add-friend"
+            >
+              加好友
+            </button>
+          </div>
+          {friendMsg && (
+            <div style={{ fontSize: 11, fontWeight: 800, color: '#ea580c' }} data-testid="friend-lb-msg">
+              {friendMsg}
+            </div>
+          )}
         </div>
-      ))}
+      )}
+
+      {loading && <div style={{ fontSize: 12, textAlign: 'center', fontWeight: 800 }}>載入排行榜中...</div>}
+
+      {!loading && tab === 'global' && (!firebaseReady || !isOnline) && (
+        <div className="list-card" style={{ justifyContent: 'center', fontSize: 12, fontWeight: 800, color: '#64748b' }}>
+          {isOnline ? '尚未設定 Firebase 雲端連線，無法載入全服排行。' : '目前為離線狀態，連線後即可查看全服前 50 名。'}
+        </div>
+      )}
+
+      {!loading && tab === 'global' && firebaseReady && isOnline && rows.length === 0 && (
+        <div className="list-card" style={{ justifyContent: 'center', fontSize: 12, fontWeight: 800, color: '#64748b' }}>
+          目前尚無全服排行榜資料，登入後即可搶先上榜！
+        </div>
+      )}
+
+      {!loading &&
+        rows.map((a, i) => (
+          <div
+            key={a.uid || a.id || i}
+            className="list-card"
+            style={a.isSelf || (cloudUser && a.uid === cloudUser.uid) ? { background: '#fef3c7' } : undefined}
+          >
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+              <span style={{ fontWeight: 900, fontSize: 13 }}>
+                #{i + 1} {a.name}{' '}
+                <span style={{ fontSize: 11, color: '#ea580c' }}>[{a.title || getHeroTitle(a.level || 1)}]</span>
+              </span>
+              <span style={{ fontSize: 11, fontWeight: 700, color: '#475569' }}>
+                已學單字：{a.learnedCount ?? Object.keys(a.learned || {}).length} 字
+              </span>
+            </div>
+            <span style={{ fontSize: 12, fontWeight: 800, whiteSpace: 'nowrap' }}>
+              Lv.{a.level || 1} · 第 {a.maxStage || 1} 關
+            </span>
+          </div>
+        ))}
+    </ModalFrame>
+  );
+}
+
+export function CloudConflictModal({ localAccount, cloudAccount, onChooseCloud, onChooseLocal }) {
+  const localLearned = Object.keys(localAccount?.learned || {}).length;
+  const cloudLearned = Object.keys(cloudAccount?.learned || {}).length;
+
+  return (
+    <ModalFrame title="⚠️ 偵測到雲端與本機存檔不同" onClose={onChooseCloud} testId="cloud-conflict-modal">
+      <div style={{ fontSize: 12, fontWeight: 800, color: '#475569' }}>
+        為避免覆蓋您的進度，請選擇要保留哪一份存檔：
+      </div>
+      <div className="list-card" style={{ flexDirection: 'column', alignItems: 'stretch', background: '#eff6ff' }}>
+        <div style={{ fontWeight: 900, fontSize: 13 }}>☁️ 雲端存檔</div>
+        <div style={{ fontSize: 12, fontWeight: 700 }}>
+          {cloudAccount?.name} · Lv.{cloudAccount?.level || 1} · 最高第 {cloudAccount?.maxStage || 1} 關 · 🪙{cloudAccount?.gold ?? 0} · 已學 {cloudLearned} 字
+        </div>
+        <button type="button" className="btn-primary" onClick={onChooseCloud} data-testid="btn-keep-cloud">
+          保留雲端存檔
+        </button>
+      </div>
+      <div className="list-card" style={{ flexDirection: 'column', alignItems: 'stretch', background: '#fef3c7' }}>
+        <div style={{ fontWeight: 900, fontSize: 13 }}>📱 本機存檔</div>
+        <div style={{ fontSize: 12, fontWeight: 700 }}>
+          {localAccount?.name} · Lv.{localAccount?.level || 1} · 最高第 {localAccount?.maxStage || 1} 關 · 🪙{localAccount?.gold ?? 0} · 已學 {localLearned} 字
+        </div>
+        <button type="button" className="btn-primary" style={{ background: '#ea580c' }} onClick={onChooseLocal} data-testid="btn-keep-local">
+          保留本機存檔（覆蓋雲端）
+        </button>
+      </div>
     </ModalFrame>
   );
 }

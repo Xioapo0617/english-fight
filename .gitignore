@@ -4,3 +4,9 @@ dist
 *.log
 test-results
 playwright-report
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+*serviceAccount*

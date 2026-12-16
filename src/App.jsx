@@ -1,10 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import ChibiHero from './components/art/ChibiHero.jsx';
 import MapScreen from './components/MapScreen.jsx';
 import BattleScreen from './components/BattleScreen.jsx';
 import {
   BossModal,
   CharacterModal,
+  CloudConflictModal,
   CodexModal,
   DailyTasksModal,
   EquipmentModal,
@@ -45,16 +46,39 @@ import {
 import { createDefaultAccountData, getDayDiff, getTodayStr } from './storage/saveMigration.js';
 import { playSfx } from './audio/sfx.js';
 import { bgmManager } from './audio/bgm.js';
+import { isFirebaseConfigured } from './services/firebase.js';
+import {
+  claimIncomingShareRewards,
+  detectSaveConflict,
+  fetchCloudSave,
+  lookupFriendByShareCode,
+  redeemShareCodeCloud,
+  signInWithGoogle,
+  signOutGoogle,
+  subscribeAuth,
+  uploadCloudSave,
+} from './services/cloudSync.js';
 
 export default function App() {
   const [store, setStore] = useState(() => loadStore());
   const account = getActiveAccount(store);
+  const firebaseReady = isFirebaseConfigured();
 
   const [battle, setBattle] = useState(null); // null | { stage, isBossChallenge }
   const [modal, setModal] = useState(null); // null | 'character' | 'equip' | 'shop' | 'codex' | 'wrongPool' | 'boss' | 'daily' | 'loginShare' | 'leaderboard' | 'settings'
   const [equipInitialSlot, setEquipInitialSlot] = useState('weapon');
   const [levelUpData, setLevelUpData] = useState(null);
   const [legacyComp, setLegacyComp] = useState(null);
+
+  const [cloudUser, setCloudUser] = useState(null);
+  const [isOnline, setIsOnline] = useState(() => (typeof navigator !== 'undefined' ? navigator.onLine : true));
+  const [syncStatus, setSyncStatus] = useState(() =>
+    typeof navigator !== 'undefined' && !navigator.onLine ? 'offline' : 'local'
+  );
+  const [conflictCloudAccount, setConflictCloudAccount] = useState(null);
+  const syncingRef = useRef(false);
+  const accountRef = useRef(account);
+  accountRef.current = account;
 
   useEffect(() => {
     saveStore(store);
@@ -117,12 +141,140 @@ export default function App() {
     }
   }, [account.id]);
 
-  const updateActiveAccount = (updater) => {
+  const updateActiveAccount = useCallback((updater) => {
     setStore((prev) => ({
       ...prev,
-      accounts: prev.accounts.map((a) => (a.id === prev.activeId ? updater(a) : a)),
+      accounts: prev.accounts.map((a) => {
+        if (a.id !== prev.activeId) return a;
+        const next = updater(a);
+        if (next === a) return a;
+        return { ...next, dirty: true, updatedAt: Date.now() };
+      }),
     }));
-  };
+  }, []);
+
+  const replaceActiveAccountFromCloud = useCallback((cloudAcc) => {
+    setStore((prev) => ({
+      ...prev,
+      accounts: prev.accounts.map((a) =>
+        a.id === prev.activeId
+          ? { ...cloudAcc, id: a.id, dirty: false, cloudUpdatedAt: cloudAcc.updatedAt || Date.now() }
+          : a
+      ),
+    }));
+  }, []);
+
+  const syncNow = useCallback(async (uid, targetAccount) => {
+    if (!uid || !targetAccount || syncingRef.current) return;
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      setSyncStatus('offline');
+      return;
+    }
+    syncingRef.current = true;
+    setSyncStatus('syncing');
+    try {
+      const incoming = await claimIncomingShareRewards(uid);
+      const accToUpload =
+        incoming.gold > 0
+          ? {
+              ...targetAccount,
+              gold: (targetAccount.gold || 0) + incoming.gold,
+              shareHistory: [...incoming.items, ...(targetAccount.shareHistory || [])],
+            }
+          : targetAccount;
+
+      const uploaded = await uploadCloudSave(uid, accToUpload);
+      setStore((prev) => ({
+        ...prev,
+        accounts: prev.accounts.map((a) =>
+          a.id === prev.activeId
+            ? { ...uploaded, id: a.id, dirty: false, cloudUpdatedAt: uploaded.updatedAt }
+            : a
+        ),
+      }));
+      setSyncStatus('synced');
+    } catch {
+      setSyncStatus(typeof navigator !== 'undefined' && !navigator.onLine ? 'offline' : 'error');
+    } finally {
+      syncingRef.current = false;
+    }
+  }, []);
+
+  // Online/offline listeners + auto-sync on reconnect
+  useEffect(() => {
+    const handleOnline = () => {
+      setIsOnline(true);
+      if (cloudUser && !conflictCloudAccount) {
+        syncNow(cloudUser.uid, accountRef.current);
+      } else if (!cloudUser) {
+        setSyncStatus('local');
+      }
+    };
+    const handleOffline = () => {
+      setIsOnline(false);
+      setSyncStatus('offline');
+    };
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, [cloudUser, conflictCloudAccount, syncNow]);
+
+  // Firebase Auth listener
+  useEffect(() => {
+    const unsub = subscribeAuth(async (user) => {
+      setCloudUser(user || null);
+      if (!user) {
+        setConflictCloudAccount(null);
+        setSyncStatus(typeof navigator !== 'undefined' && !navigator.onLine ? 'offline' : 'local');
+        return;
+      }
+      if (typeof navigator !== 'undefined' && !navigator.onLine) {
+        setSyncStatus('offline');
+        return;
+      }
+      setSyncStatus('syncing');
+      try {
+        const cloudAcc = await fetchCloudSave(user.uid);
+        const currentLocal = accountRef.current;
+        if (!cloudAcc) {
+          await syncNow(user.uid, currentLocal);
+        } else if (detectSaveConflict(currentLocal, cloudAcc)) {
+          setConflictCloudAccount(cloudAcc);
+          setSyncStatus('conflict');
+        } else {
+          const incoming = await claimIncomingShareRewards(user.uid);
+          const merged =
+            incoming.gold > 0
+              ? {
+                  ...cloudAcc,
+                  gold: (cloudAcc.gold || 0) + incoming.gold,
+                  shareHistory: [...incoming.items, ...(cloudAcc.shareHistory || [])],
+                }
+              : cloudAcc;
+          if (incoming.gold > 0) {
+            await uploadCloudSave(user.uid, merged);
+          }
+          replaceActiveAccountFromCloud(merged);
+          setSyncStatus('synced');
+        }
+      } catch {
+        setSyncStatus('error');
+      }
+    });
+    return () => unsub();
+  }, [replaceActiveAccountFromCloud, syncNow]);
+
+  // Debounced auto-sync when local account changes while signed in & online
+  useEffect(() => {
+    if (!cloudUser || !isOnline || conflictCloudAccount || !account.dirty) return;
+    const timer = setTimeout(() => {
+      syncNow(cloudUser.uid, accountRef.current);
+    }, 1200);
+    return () => clearTimeout(timer);
+  }, [account.dirty, account.updatedAt, cloudUser, isOnline, conflictCloudAccount, syncNow]);
 
   const handleSaveCharacter = ({ name, gender, hairColor, capeColor }) => {
     updateActiveAccount((a) => ({
@@ -364,13 +516,80 @@ export default function App() {
     });
   };
 
-  const handleRedeemCode = (code) => {
+  const handleRedeemCode = async (code) => {
+    if (cloudUser && isOnline && firebaseReady) {
+      const res = await redeemShareCodeCloud(cloudUser.uid, account, code);
+      if (res.ok) {
+        playSfx('coin', store.settings.sfxEnabled);
+        const nowStr = new Date().toLocaleDateString('zh-TW');
+        updateActiveAccount((a) => ({
+          ...a,
+          gold: (a.gold || 0) + res.gold,
+          redeemedFriendCode: res.code,
+          friends: Array.from(new Set([...(a.friends || []), res.targetUid])),
+          shareHistory: [
+            { type: 'redeem', code: res.code, gold: res.gold, date: nowStr },
+            ...(a.shareHistory || []),
+          ],
+        }));
+      }
+      return res;
+    }
+
     const res = redeemFriendShareCode(store, code);
     if (res.ok) {
       playSfx('coin', store.settings.sfxEnabled);
       setStore(res.store);
     }
     return res;
+  };
+
+  const handleAddFriendByCode = async (code) => {
+    if (!isOnline || !firebaseReady) {
+      return { ok: false, error: '需連線至雲端資料庫才能搜尋好友代碼' };
+    }
+    const res = await lookupFriendByShareCode(cloudUser?.uid || null, account.shareCode, code);
+    if (!res.ok) return res;
+    const friendUid = res.friend.uid;
+    if ((account.friends || []).includes(friendUid)) {
+      return { ok: false, error: `「${res.friend.name}」已經在好友名單中了` };
+    }
+    updateActiveAccount((a) => ({
+      ...a,
+      friends: [...(a.friends || []), friendUid],
+    }));
+    return { ok: true, message: `已將「${res.friend.name}」加入好友排行榜！` };
+  };
+
+  const handleChooseCloudSave = async () => {
+    if (!conflictCloudAccount || !cloudUser) return;
+    const cloudAcc = conflictCloudAccount;
+    setConflictCloudAccount(null);
+    setSyncStatus('syncing');
+    try {
+      const incoming = await claimIncomingShareRewards(cloudUser.uid);
+      const merged =
+        incoming.gold > 0
+          ? {
+              ...cloudAcc,
+              gold: (cloudAcc.gold || 0) + incoming.gold,
+              shareHistory: [...incoming.items, ...(cloudAcc.shareHistory || [])],
+            }
+          : cloudAcc;
+      if (incoming.gold > 0) {
+        await uploadCloudSave(cloudUser.uid, merged);
+      }
+      replaceActiveAccountFromCloud(merged);
+      setSyncStatus('synced');
+    } catch {
+      setSyncStatus('error');
+    }
+  };
+
+  const handleChooseLocalSave = async () => {
+    if (!cloudUser) return;
+    setConflictCloudAccount(null);
+    await syncNow(cloudUser.uid, accountRef.current);
   };
 
   const handleCreateAccount = (nickname) => {
@@ -426,6 +645,38 @@ export default function App() {
         </button>
 
         <div className="currency-group">
+          <button
+            type="button"
+            className="capsule sync-pill"
+            onClick={() => setModal('loginShare')}
+            title="雲端同步狀態"
+            data-testid="sync-status-pill"
+            style={{
+              fontSize: 10,
+              padding: '2px 6px',
+              cursor: 'pointer',
+              background:
+                syncStatus === 'synced'
+                  ? '#dcfce7'
+                  : syncStatus === 'conflict' || syncStatus === 'error'
+                  ? '#fee2e2'
+                  : syncStatus === 'offline'
+                  ? '#fef3c7'
+                  : '#f1f5f9',
+            }}
+          >
+            {syncStatus === 'synced'
+              ? '☁️同步'
+              : syncStatus === 'syncing'
+              ? '🔄同步中'
+              : syncStatus === 'offline'
+              ? '📡離線'
+              : syncStatus === 'conflict'
+              ? '⚠️衝突'
+              : syncStatus === 'error'
+              ? '⚠️重試'
+              : '💾本機'}
+          </button>
           <div className="capsule" data-testid="hud-gold">🪙 {account.gold}</div>
           <div className="capsule" data-testid="hud-stars">⭐ {account.stars || 0}</div>
           <button
@@ -515,6 +766,13 @@ export default function App() {
         <LoginShareModal
           store={store}
           account={account}
+          cloudUser={cloudUser}
+          syncStatus={syncStatus}
+          isOnline={isOnline}
+          firebaseReady={firebaseReady}
+          onGoogleLogin={signInWithGoogle}
+          onGoogleLogout={signOutGoogle}
+          onSyncNow={() => cloudUser && syncNow(cloudUser.uid, account)}
           onClaimDailyLogin={handleClaimDailyLogin}
           onRedeemCode={handleRedeemCode}
           onSwitchAccount={(id) => setStore((p) => ({ ...p, activeId: id }))}
@@ -523,7 +781,25 @@ export default function App() {
           onClose={() => setModal(null)}
         />
       )}
-      {modal === 'leaderboard' && <LeaderboardModal store={store} onClose={() => setModal(null)} />}
+      {modal === 'leaderboard' && (
+        <LeaderboardModal
+          store={store}
+          account={account}
+          cloudUser={cloudUser}
+          isOnline={isOnline}
+          firebaseReady={firebaseReady}
+          onAddFriendByCode={handleAddFriendByCode}
+          onClose={() => setModal(null)}
+        />
+      )}
+      {conflictCloudAccount && (
+        <CloudConflictModal
+          localAccount={account}
+          cloudAccount={conflictCloudAccount}
+          onChooseCloud={handleChooseCloudSave}
+          onChooseLocal={handleChooseLocalSave}
+        />
+      )}
       {modal === 'settings' && (
         <SettingsModal
           settings={store.settings}

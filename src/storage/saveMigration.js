@@ -78,6 +78,10 @@ export function createDefaultAccountData(overrides = {}) {
     shareCode: overrides.shareCode || createShareCode(overrides.name || 'HERO'),
     redeemedFriendCode: null,
     shareHistory: [],
+    friends: [],
+    dirty: false,
+    cloudUpdatedAt: null,
+    uid: null,
     milestoneCompensationClaimed: true,
     pendingMilestoneCompensation: false,
     ...overrides,
@@ -149,6 +153,10 @@ export function migrateSaveData(raw, todayStr = getTodayStr()) {
         ? { ...base.daily, ...raw.daily }
         : { ...base.daily, date: todayStr },
     shareHistory: Array.isArray(raw.shareHistory) ? raw.shareHistory : [],
+    friends: Array.isArray(raw.friends) ? raw.friends : [],
+    dirty: Boolean(raw.dirty),
+    cloudUpdatedAt: raw.cloudUpdatedAt || null,
+    uid: raw.uid || null,
   };
 
   // Check broken login streak if > 1 day passed since last claim
