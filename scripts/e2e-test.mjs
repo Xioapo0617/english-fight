@@ -289,6 +289,64 @@ async function run() {
     await assertOneScreen(page, 'Home 390x660', 390, 660);
     await page.screenshot({ path: resolve(SCREENSHOT_DIR, 'home-390x660.png') });
 
+    // 7. Verify hero layering & offset when currentStage is right before mini-boss (stage 4 before stage 5)
+    await page.evaluate(() => {
+      const raw = localStorage.getItem('toeic_rpg_v2_store');
+      const store = JSON.parse(raw);
+      store.accounts = store.accounts.map((a) =>
+        a.id === store.activeId ? { ...a, stage: 4, maxStage: 4 } : a
+      );
+      localStorage.setItem('toeic_rpg_v2_store', JSON.stringify(store));
+    });
+    await page.reload({ waitUntil: 'networkidle' });
+    await page.getByTestId('map-hero-anchor').waitFor();
+    await page.waitForTimeout(250);
+
+    const assertHeroClearOfBoss = async (label) => {
+      const info = await page.evaluate(() => {
+        const hero = document.querySelector('[data-testid="map-hero-anchor"]');
+        const bossNode = document.querySelector('[data-testid="stage-node-5"]');
+        const bossWrap = bossNode?.closest('.stage-node-wrap');
+        const mapScroll = document.querySelector('[data-testid="map-scroll"]');
+        const idleEl = hero?.querySelector('.chibi-idle');
+        if (!hero || !bossNode || !bossWrap || !mapScroll) return null;
+        const hRect = hero.getBoundingClientRect();
+        const bRect = bossNode.getBoundingClientRect();
+        const mRect = mapScroll.getBoundingClientRect();
+        const overlapX = Math.max(0, Math.min(hRect.right, bRect.right) - Math.max(hRect.left, bRect.left));
+        const overlapY = Math.max(0, Math.min(hRect.bottom, bRect.bottom) - Math.max(hRect.top, bRect.top));
+        return {
+          heroZ: Number(getComputedStyle(hero).zIndex),
+          wrapZ: Number(getComputedStyle(bossWrap).zIndex),
+          hasFloatAnim: Boolean(idleEl && getComputedStyle(idleEl).animationName !== 'none'),
+          overlapArea: overlapX * overlapY,
+          insideMapX: hRect.left >= mRect.left && hRect.right <= mRect.right,
+          insideMapY: hRect.top >= mRect.top && hRect.bottom <= mRect.bottom,
+        };
+      });
+      if (!info) throw new Error(`${label}: missing hero or stage-node-5`);
+      if (!(info.heroZ > info.wrapZ)) {
+        throw new Error(`${label}: hero z-index (${info.heroZ}) must exceed node wrap z-index (${info.wrapZ})`);
+      }
+      if (!info.hasFloatAnim) {
+        throw new Error(`${label}: hero float animation (.chibi-idle) missing`);
+      }
+      if (info.overlapArea > 0) {
+        throw new Error(`${label}: hero overlaps adjacent mini-boss node (area=${info.overlapArea})`);
+      }
+      if (!info.insideMapX || !info.insideMapY) {
+        throw new Error(`${label}: hero clipped outside map viewport: ${JSON.stringify(info)}`);
+      }
+    };
+
+    await assertHeroClearOfBoss('Pre-miniboss 390x660');
+    await page.screenshot({ path: resolve(SCREENSHOT_DIR, 'home-stage4-390x660.png') });
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForTimeout(250);
+    await assertHeroClearOfBoss('Pre-miniboss 390x844');
+    await page.screenshot({ path: resolve(SCREENSHOT_DIR, 'home-stage4-390x844.png') });
+
     // Check 0 console errors & no broken <img>
     const brokenImgs = await page.evaluate(() =>
       Array.from(document.querySelectorAll('img')).filter((img) => !img.complete || img.naturalWidth === 0).length

@@ -104,18 +104,6 @@ export default function MapScreen({
                 className="stage-node-wrap"
                 style={{ left: `${xPct}%`, top: `${y}px` }}
               >
-                {isCurrent && (
-                  <div className="map-hero-anchor">
-                    <ChibiHero
-                      gender={account.gender}
-                      hairColor={account.hairColor}
-                      capeColor={account.capeColor}
-                      equipped={account.equipped}
-                      size={62}
-                      pose="idle"
-                    />
-                  </div>
-                )}
                 <button
                   type="button"
                   disabled={isLocked}
@@ -138,6 +126,41 @@ export default function MapScreen({
               </div>
             );
           })}
+
+          {(() => {
+            const currentNode = stages.find((s) => s.stage === currentStage);
+            if (!currentNode) return null;
+            const nextNode = stages.find((s) => s.stage === currentStage + 1);
+            let sideDir = 1;
+            if (currentNode.xPct > 65) {
+              sideDir = -1;
+            } else if (currentNode.xPct < 35) {
+              sideDir = 1;
+            } else if (nextNode) {
+              sideDir = nextNode.xPct < currentNode.xPct ? 1 : -1;
+            }
+            const offsetX = sideDir * 44;
+            return (
+              <div
+                className="map-hero-anchor"
+                data-testid="map-hero-anchor"
+                style={{
+                  left: `${currentNode.xPct}%`,
+                  top: `${currentNode.y}px`,
+                  transform: `translate(calc(-50% + ${offsetX}px), calc(-50% - 26px))`,
+                }}
+              >
+                <ChibiHero
+                  gender={account.gender}
+                  hairColor={account.hairColor}
+                  capeColor={account.capeColor}
+                  equipped={account.equipped}
+                  size={62}
+                  pose="idle"
+                />
+              </div>
+            );
+          })()}
         </div>
       </div>
 

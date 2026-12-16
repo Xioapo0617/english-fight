@@ -284,11 +284,8 @@ body,
 }
 .map-hero-anchor {
   position: absolute;
-  top: -54px;
-  left: 50%;
-  transform: translateX(-50%);
   pointer-events: none;
-  z-index: 4;
+  z-index: 6;
 }
 
 /* Floating Side Menu Icons (Mobile game style, no left equip button) */
