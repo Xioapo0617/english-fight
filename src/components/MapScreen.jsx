@@ -69,7 +69,7 @@ export default function MapScreen({
   const wrongCount = Object.keys(account.wrongPool || {}).length;
 
   return (
-    <div className="home-body">
+    <div className="home-body" style={{ backgroundImage: "url('./assets/bg_map.jpg')" }}>
       {/* Winding Map */}
       <div
         ref={scrollRef}

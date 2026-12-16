@@ -80,9 +80,9 @@ export function selectStageWords(stage, learned = {}, wrongPool = {}, rng = Math
 
   const isLearned = (id) => Boolean(learned[id] && learned[id].seen > 0);
 
-  // Target ~10 new words + ~6 review words (so 120 stages cover all 1126 words and 200 stages average ~5.3 exposures)
+  // Target ~10 new words + ~5-6 review words (always filling up to 15 words/stage so 200 stages average ~5.3 exposures)
   const targetNew = 10;
-  const targetReview = 6;
+  const targetTotal = 15;
 
   // 1. Pick new words according to stage band curve
   for (let i = 0; i < targetNew; i++) {
@@ -97,13 +97,14 @@ export function selectStageWords(stage, learned = {}, wrongPool = {}, rng = Math
     chosenIds.add(pick.id);
   }
 
-  // 2. Pick review words (prioritize wrongPool, then low-mastery learned words)
+  // 2. Pick review words to fill up to targetTotal (prioritize wrongPool, then low-mastery learned words)
   const wrongIds = Object.keys(wrongPool).filter((id) => VOCAB_MAP.has(id) && !chosenIds.has(id));
   const learnedPool = Object.keys(learned)
     .filter((id) => VOCAB_MAP.has(id) && !chosenIds.has(id))
     .map((id) => VOCAB_MAP.get(id));
 
-  for (let i = 0; i < targetReview; i++) {
+  const remainingSlots = Math.max(4, targetTotal - chosen.length);
+  for (let i = 0; i < remainingSlots; i++) {
     if (wrongIds.length > 0 && (i < 2 || learnedPool.length === 0)) {
       const idx = Math.floor(rng() * wrongIds.length);
       const id = wrongIds.splice(idx, 1)[0];

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { EQUIPMENT_MAP } from '../../data/equipment.js';
 
 export const HAIR_COLORS = [
@@ -21,91 +21,91 @@ export const CAPE_COLORS = [
   { id: 'teal', label: '碧海青', hex: '#14b8a6' },
 ];
 
-function renderWeaponInHand(weapon) {
-  if (!weapon) return null;
-  const c = weapon.color || '#a16207';
-  const a = weapon.accent || '#fde047';
-  const outline = '#1e1b18';
-
-  // Fist center is at (96, 102)
-  switch (weapon.shape) {
-    case 'bow':
-      return (
-        <g transform="translate(96, 102)">
-          <path d="M2,-26 Q18,0 2,26" fill="none" stroke={c} strokeWidth="5" strokeLinecap="round" />
-          <path d="M2,-26 Q18,0 2,26" fill="none" stroke={outline} strokeWidth="2" />
-          <line x1="2" y1="-24" x2="2" y2="24" stroke="#f8fafc" strokeWidth="1.5" />
-          <line x1="-6" y1="0" x2="18" y2="0" stroke={a} strokeWidth="3" strokeLinecap="round" />
-        </g>
-      );
-    case 'staff':
-      return (
-        <g transform="translate(96, 102) rotate(-18)">
-          <rect x="-3" y="-34" width="6" height="52" rx="3" fill={c} stroke={outline} strokeWidth="2.8" />
-          <circle cx="0" cy="-38" r="9" fill={a} stroke={outline} strokeWidth="2.8" />
-          <circle cx="-2" cy="-40" r="3" fill="#ffffff" opacity="0.8" />
-        </g>
-      );
-    case 'axe':
-      return (
-        <g transform="translate(96, 102) rotate(-20)">
-          <rect x="-2.5" y="-32" width="5" height="46" rx="2.5" fill="#78350f" stroke={outline} strokeWidth="2.5" />
-          <path d="M2,-30 Q18,-36 16,-18 Q8,-14 2,-20 Z" fill={c} stroke={outline} strokeWidth="2.8" />
-          <path d="M12,-30 Q16,-24 14,-19" fill="none" stroke={a} strokeWidth="2" />
-        </g>
-      );
-    case 'lance':
-      return (
-        <g transform="translate(96, 102) rotate(-22)">
-          <rect x="-2.5" y="-26" width="5" height="48" rx="2.5" fill="#94a3b8" stroke={outline} strokeWidth="2.5" />
-          <polygon points="0,-48 -8,-24 8,-24" fill={c} stroke={outline} strokeWidth="2.8" />
-          <polygon points="0,-42 -3,-26 3,-26" fill={a} />
-        </g>
-      );
-    case 'katana':
-      return (
-        <g transform="translate(96, 102) rotate(-28)">
-          <rect x="-2.5" y="-4" width="5" height="16" rx="2" fill="#1e293b" stroke={outline} strokeWidth="2.5" />
-          <rect x="-6" y="-6" width="12" height="4" rx="1.5" fill={a} stroke={outline} strokeWidth="2" />
-          <path d="M-2,-6 Q-4,-28 2,-46 Q6,-28 3,-6 Z" fill={c} stroke={outline} strokeWidth="2.5" />
-          <path d="M1,-40 Q3,-24 1,-8" fill="none" stroke={a} strokeWidth="1.8" />
-        </g>
-      );
-    case 'greatsword':
-      return (
-        <g transform="translate(96, 102) rotate(-25)">
-          <rect x="-3" y="-4" width="6" height="16" rx="2" fill="#78350f" stroke={outline} strokeWidth="2.5" />
-          <rect x="-10" y="-7" width="20" height="5" rx="2" fill={a} stroke={outline} strokeWidth="2.5" />
-          <polygon points="-6,-7 6,-7 5,-40 0,-48 -5,-40" fill={c} stroke={outline} strokeWidth="2.8" />
-          <line x1="0" y1="-10" x2="0" y2="-40" stroke={a} strokeWidth="2.5" />
-        </g>
-      );
-    case 'sword':
-    default:
-      return (
-        <g transform="translate(96, 102) rotate(-24)">
-          <rect x="-2.5" y="-4" width="5" height="14" rx="2" fill="#78350f" stroke={outline} strokeWidth="2.5" />
-          <rect x="-8" y="-6" width="16" height="4.5" rx="2" fill={a} stroke={outline} strokeWidth="2.2" />
-          <polygon points="-4.5,-6 4.5,-6 4,-34 0,-41 -4,-34" fill={c} stroke={outline} strokeWidth="2.6" />
-          <line x1="0" y1="-9" x2="0" y2="-33" stroke={a} strokeWidth="1.8" />
-        </g>
-      );
-  }
+function hexToRgb(hex) {
+  const clean = hex.replace('#', '');
+  const n = parseInt(clean, 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
 
-function renderFloatingAccessory(accessory) {
-  if (!accessory) return null;
-  const c = accessory.color || '#eab308';
-  const a = accessory.accent || '#fef9c3';
-  const outline = '#1e1b18';
+const recolorCache = new Map();
 
-  return (
-    <g className="chibi-float-acc" transform="translate(22, 66)">
-      <circle cx="0" cy="0" r="13" fill={a} opacity="0.45" />
-      <circle cx="0" cy="0" r="9" fill={c} stroke={outline} strokeWidth="2.4" />
-      <circle cx="-2.5" cy="-2.5" r="2.5" fill="#ffffff" opacity="0.85" />
-    </g>
-  );
+function recolorHeroImage(img, gender, hairColor, capeColor, armorColor) {
+  const key = `${gender}|${hairColor}|${capeColor}|${armorColor}`;
+  if (recolorCache.has(key)) return recolorCache.get(key);
+
+  const w = img.naturalWidth || 512;
+  const h = img.naturalHeight || 512;
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(img, 0, 0, w, h);
+
+  const imageData = ctx.getImageData(0, 0, w, h);
+  const data = imageData.data;
+
+  const [hr, hg, hb] = hexToRgb(hairColor);
+  const [cr, cg, cb] = hexToRgb(capeColor);
+  const [ar, ag, ab] = hexToRgb(armorColor);
+
+  const isDefaultHair = hairColor.toLowerCase() === '#7c4a2d';
+  const isDefaultCape = capeColor.toLowerCase() === '#ef4444';
+  const isDefaultArmor = armorColor.toLowerCase() === '#3b82f6';
+
+  for (let y = 0; y < h; y++) {
+    const ny = y / h;
+    for (let x = 0; x < w; x++) {
+      const nx = x / w;
+      const idx = (y * w + x) * 4;
+      const a = data[idx + 3];
+      if (a < 20) continue;
+
+      const r = data[idx];
+      const g = data[idx + 1];
+      const b = data[idx + 2];
+
+      // Skip dark outlines and pure highlights
+      const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+      if (lum < 0.14 || lum > 0.95) continue;
+
+      // Face Protection Zone: oval over center face & eyes (never tint face!)
+      const fx = (nx - 0.5) / 0.19;
+      const fy = (ny - 0.36) / 0.13;
+      const inFaceProtection = fx * fx + fy * fy < 1.0 && r > 180 && g > 130 && b > 95;
+      if (inFaceProtection) continue;
+
+      // 1. Hair region (brownish pixels in upper/back head area)
+      if (!isDefaultHair && ny < 0.62 && r > g + 12 && g >= b + 8 && lum < 0.72) {
+        const factor = Math.min(1.35, lum / 0.38);
+        data[idx] = Math.min(255, Math.round(hr * factor));
+        data[idx + 1] = Math.min(255, Math.round(hg * factor));
+        data[idx + 2] = Math.min(255, Math.round(hb * factor));
+        continue;
+      }
+
+      // 2. Cape region (reddish pixels in lower body)
+      if (!isDefaultCape && ny > 0.48 && r > 125 && r > g * 1.45 && r > b * 1.45) {
+        const factor = Math.min(1.35, lum / 0.36);
+        data[idx] = Math.min(255, Math.round(cr * factor));
+        data[idx + 1] = Math.min(255, Math.round(cg * factor));
+        data[idx + 2] = Math.min(255, Math.round(cb * factor));
+        continue;
+      }
+
+      // 3. Tunic/Armor region (bluish pixels in torso)
+      if (!isDefaultArmor && ny > 0.50 && ny < 0.84 && b > r + 24 && b > g + 10) {
+        const factor = Math.min(1.35, lum / 0.42);
+        data[idx] = Math.min(255, Math.round(ar * factor));
+        data[idx + 1] = Math.min(255, Math.round(ag * factor));
+        data[idx + 2] = Math.min(255, Math.round(ab * factor));
+      }
+    }
+  }
+
+  ctx.putImageData(imageData, 0, 0);
+  const url = canvas.toDataURL('image/png');
+  recolorCache.set(key, url);
+  return url;
 }
 
 export default function ChibiHero({
@@ -118,135 +118,168 @@ export default function ChibiHero({
   bustOnly = false,
   className = '',
 }) {
+  const baseSrc = gender === 'female' ? './assets/hero_female.png' : './assets/hero_male.png';
   const weapon = equipped.weapon ? EQUIPMENT_MAP.get(equipped.weapon) : null;
   const armor = equipped.armor ? EQUIPMENT_MAP.get(equipped.armor) : null;
   const accessory = equipped.accessory ? EQUIPMENT_MAP.get(equipped.accessory) : null;
+  const armorColor = armor?.color || '#3b82f6';
 
-  const armorMain = armor?.color || '#3b82f6';
-  const armorTrim = armor?.accent || '#93c5fd';
-  const outline = '#1e1b18';
-  const skin = '#fde2c4';
-  const blush = '#fda4af';
+  const [heroSrc, setHeroSrc] = useState(baseSrc);
 
-  const viewBox = bustOnly ? '18 8 84 74' : '0 0 128 140';
+  useEffect(() => {
+    let active = true;
+    const isDefault =
+      hairColor.toLowerCase() === '#7c4a2d' &&
+      capeColor.toLowerCase() === '#ef4444' &&
+      armorColor.toLowerCase() === '#3b82f6';
+
+    if (isDefault) {
+      setHeroSrc(baseSrc);
+      return;
+    }
+
+    const cacheKey = `${gender}|${hairColor}|${capeColor}|${armorColor}`;
+    if (recolorCache.has(cacheKey)) {
+      setHeroSrc(recolorCache.get(cacheKey));
+      return;
+    }
+
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      if (!active) return;
+      try {
+        const recolored = recolorHeroImage(img, gender, hairColor, capeColor, armorColor);
+        setHeroSrc(recolored);
+      } catch {
+        setHeroSrc(baseSrc);
+      }
+    };
+    img.src = baseSrc;
+    return () => {
+      active = false;
+    };
+  }, [baseSrc, gender, hairColor, capeColor, armorColor]);
+
   const poseClass =
     pose === 'attack' ? 'chibi-attack' : pose === 'hit' ? 'chibi-hit' : 'chibi-idle';
 
+  if (bustOnly) {
+    return (
+      <div
+        style={{
+          width: size,
+          height: size,
+          borderRadius: '50%',
+          overflow: 'hidden',
+          position: 'relative',
+          background: '#bae6fd',
+          flexShrink: 0,
+        }}
+        className={className}
+      >
+        <img
+          src={heroSrc}
+          alt="勇者頭像"
+          style={{
+            width: '100%',
+            height: '100%',
+            objectFit: 'cover',
+            objectPosition: '50% 10%',
+            transform: 'scale(1.42)',
+            display: 'block',
+          }}
+        />
+      </div>
+    );
+  }
+
   return (
-    <svg
-      viewBox={viewBox}
-      width={size}
-      height={size}
-      className={`chibi-hero-svg ${poseClass} ${className}`}
-      style={{ overflow: 'visible', display: 'block' }}
+    <div
+      className={`chibi-hero-wrap ${poseClass} ${className}`}
+      style={{
+        width: size,
+        height: size,
+        position: 'relative',
+        flexShrink: 0,
+        userSelect: 'none',
+      }}
       aria-label="Q版勇者"
     >
-      {/* Back Cape */}
-      {!bustOnly && (
-        <path
-          d="M36,80 Q24,108 26,124 L94,124 Q96,108 84,80 Z"
-          fill={capeColor}
-          stroke={outline}
-          strokeWidth="3.2"
-          strokeLinejoin="round"
+      {/* Equipped Weapon in Hero's Raised Fist (left-side extended fist) */}
+      {weapon && (
+        <img
+          src={`./assets/equip/${weapon.id}.png`}
+          alt={weapon.name}
+          style={{
+            position: 'absolute',
+            left: '-6%',
+            top: '22%',
+            width: '44%',
+            height: '44%',
+            objectFit: 'contain',
+            transform: 'rotate(-26deg)',
+            transformOrigin: '68% 72%',
+            zIndex: 3,
+            pointerEvents: 'none',
+            filter: 'drop-shadow(0 2px 2px rgba(0,0,0,0.25))',
+          }}
         />
       )}
 
-      {/* Back Hair (female long hair) */}
-      {gender === 'female' && (
-        <path
-          d="M28,44 Q22,74 30,88 L90,88 Q98,74 92,44 Z"
-          fill={hairColor}
-          stroke={outline}
-          strokeWidth="3.2"
-          strokeLinejoin="round"
-        />
-      )}
-
-      {/* Body & Armor */}
-      {!bustOnly && (
-        <g>
-          {/* Legs & Boots */}
-          <rect x="43" y="108" width="12" height="18" rx="5" fill="#475569" stroke={outline} strokeWidth="3" />
-          <rect x="65" y="108" width="12" height="18" rx="5" fill="#475569" stroke={outline} strokeWidth="3" />
-          <path d="M40,122 Q49,122 55,122 L56,128 Q47,130 39,128 Z" fill="#78350f" stroke={outline} strokeWidth="2.8" />
-          <path d="M64,122 Q73,122 79,122 L81,128 Q72,130 64,128 Z" fill="#78350f" stroke={outline} strokeWidth="2.8" />
-
-          {/* Torso Armor */}
-          <path
-            d="M38,80 Q60,74 82,80 L86,110 Q60,114 34,110 Z"
-            fill={armorMain}
-            stroke={outline}
-            strokeWidth="3.2"
-            strokeLinejoin="round"
-          />
-          {/* Armor Texture / Trim */}
-          {armor?.style === 'scale' && (
-            <path d="M44,90 Q52,96 60,90 Q68,96 76,90 M46,100 Q53,105 60,100 Q67,105 74,100" fill="none" stroke={armorTrim} strokeWidth="2.5" strokeLinecap="round" />
-          )}
-          {armor?.style === 'plate' && (
-            <path d="M44,83 L60,95 L76,83" fill="none" stroke={armorTrim} strokeWidth="3" strokeLinecap="round" />
-          )}
-          {armor?.style === 'robe' && (
-            <polygon points="60,82 52,108 68,108" fill={armorTrim} opacity="0.8" />
-          )}
-          {/* Belt */}
-          <rect x="37" y="102" width="46" height="6" rx="2" fill="#451a03" stroke={outline} strokeWidth="2.4" />
-          <rect x="55" y="101" width="10" height="8" rx="2" fill={armorTrim} stroke={outline} strokeWidth="2" />
-
-          {/* Left Arm */}
-          <path d="M38,83 Q26,93 30,103" fill="none" stroke={armorMain} strokeWidth="9" strokeLinecap="round" />
-          <path d="M38,83 Q26,93 30,103" fill="none" stroke={outline} strokeWidth="3" strokeLinecap="round" />
-          <circle cx="30" cy="103" r="6" fill={skin} stroke={outline} strokeWidth="2.6" />
-        </g>
-      )}
-
-      {/* Protected Head & Face Layer (Never tinted by hair/cape/armor!) */}
-      <g>
-        <ellipse cx="60" cy="50" rx="29" ry="27" fill={skin} stroke={outline} strokeWidth="3.4" />
-        {/* Cheeks */}
-        <ellipse cx="42" cy="57" rx="4.5" ry="2.5" fill={blush} opacity="0.7" />
-        <ellipse cx="78" cy="57" rx="4.5" ry="2.5" fill={blush} opacity="0.7" />
-        {/* Eyes */}
-        <circle cx="48" cy="50" r="4.2" fill={outline} />
-        <circle cx="72" cy="50" r="4.2" fill={outline} />
-        <circle cx="46.8" cy="48.5" r="1.5" fill="#ffffff" />
-        <circle cx="70.8" cy="48.5" r="1.5" fill="#ffffff" />
-        {gender === 'female' && (
-          <>
-            <line x1="43" y1="46" x2="45" y2="48" stroke={outline} strokeWidth="2" strokeLinecap="round" />
-            <line x1="77" y1="46" x2="75" y2="48" stroke={outline} strokeWidth="2" strokeLinecap="round" />
-          </>
-        )}
-        {/* Mouth */}
-        <path d="M55,59 Q60,63 65,59" fill="none" stroke={outline} strokeWidth="2.4" strokeLinecap="round" />
-      </g>
-
-      {/* Front Hair Bangs */}
-      <path
-        d={
-          gender === 'female'
-            ? 'M30,45 Q32,20 60,20 Q88,20 90,45 Q78,34 68,42 Q60,30 50,42 Q40,34 30,45 Z'
-            : 'M30,44 Q33,18 60,18 Q87,18 90,44 Q77,32 66,41 Q58,28 48,40 Q38,32 30,44 Z'
-        }
-        fill={hairColor}
-        stroke={outline}
-        strokeWidth="3.2"
-        strokeLinejoin="round"
+      {/* Main Recolored Chibi Hero Sprite */}
+      <img
+        src={heroSrc}
+        alt="Q版勇者"
+        style={{
+          width: '100%',
+          height: '100%',
+          objectFit: 'contain',
+          position: 'relative',
+          zIndex: 2,
+          display: 'block',
+          filter: 'drop-shadow(0 3px 3px rgba(0,0,0,0.22))',
+        }}
       />
 
-      {/* Right Arm + Fist + Weapon (aligned to fist center 96,102) */}
-      {!bustOnly && (
-        <g>
-          <path d="M82,84 Q93,92 96,102" fill="none" stroke={armorMain} strokeWidth="9" strokeLinecap="round" />
-          <path d="M82,84 Q93,92 96,102" fill="none" stroke={outline} strokeWidth="3" strokeLinecap="round" />
-          {renderWeaponInHand(weapon)}
-          <circle cx="96" cy="102" r="6.5" fill={skin} stroke={outline} strokeWidth="2.8" />
-        </g>
+      {/* Equipped Armor Chest Emblem Badge (for visual tier distinction) */}
+      {armor && armor.rarity !== 'common' && (
+        <img
+          src={`./assets/equip/${armor.id}.png`}
+          alt={armor.name}
+          style={{
+            position: 'absolute',
+            left: '40%',
+            top: '59%',
+            width: '22%',
+            height: '22%',
+            objectFit: 'contain',
+            zIndex: 3,
+            pointerEvents: 'none',
+            opacity: 0.92,
+          }}
+        />
       )}
 
-      {/* Floating Shoulder Accessory */}
-      {!bustOnly && renderFloatingAccessory(accessory)}
-    </svg>
+      {/* Equipped Accessory Floating Beside Shoulder (unique real image per item!) */}
+      {accessory && (
+        <img
+          src={`./assets/equip/${accessory.id}.png`}
+          alt={accessory.name}
+          className="chibi-acc-float"
+          style={{
+            position: 'absolute',
+            right: '-4%',
+            top: '26%',
+            width: '32%',
+            height: '32%',
+            objectFit: 'contain',
+            zIndex: 4,
+            pointerEvents: 'none',
+            filter: `drop-shadow(0 0 6px ${accessory.accent || '#fde047'})`,
+          }}
+        />
+      )}
+    </div>
   );
 }

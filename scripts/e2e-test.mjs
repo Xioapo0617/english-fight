@@ -1,26 +1,41 @@
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
+import { mkdirSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const ROOT_DIR = resolve(__dirname, '..');
 const PORT = 4173;
 const URL = `http://localhost:${PORT}/`;
+const SCREENSHOT_DIR = process.env.SCREENSHOT_DIR || resolve(ROOT_DIR, 'test-results', 'screenshots');
 
 function startPreview() {
-  return new Promise((resolve, reject) => {
-    const proc = spawn('npx.cmd', ['vite', 'preview', '--port', String(PORT), '--strictPort'], {
-      stdio: ['ignore', 'pipe', 'pipe'],
-      shell: true,
-    });
-    const timer = setTimeout(() => reject(new Error('Preview server timeout')), 15000);
-    proc.stdout.on('data', (d) => {
-      const s = d.toString();
-      if (s.includes(String(PORT))) {
-        clearTimeout(timer);
-        resolve(proc);
+  const viteBin = resolve(ROOT_DIR, 'node_modules', 'vite', 'bin', 'vite.js');
+  const proc = spawn(process.execPath, [viteBin, 'preview', '--port', String(PORT), '--strictPort'], {
+    cwd: ROOT_DIR,
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  return new Promise((resolvePromise, reject) => {
+    const start = Date.now();
+    const check = async () => {
+      try {
+        const res = await fetch(URL);
+        if (res.ok) {
+          resolvePromise(proc);
+          return;
+        }
+      } catch {
+        // not ready yet
       }
-    });
-    proc.stderr.on('data', (d) => {
-      // ignore non-fatal warnings
-    });
+      if (Date.now() - start > 15000) {
+        proc.kill();
+        reject(new Error('Preview server timeout'));
+        return;
+      }
+      setTimeout(check, 200);
+    };
+    check();
   });
 }
 
@@ -59,6 +74,7 @@ async function assertOneScreen(page, label, w, h) {
 }
 
 async function run() {
+  mkdirSync(SCREENSHOT_DIR, { recursive: true });
   const server = await startPreview();
   const browser = await chromium.launch({ headless: true, channel: 'msedge' }).catch(() =>
     chromium.launch({ headless: true, channel: 'chrome' })
@@ -80,6 +96,7 @@ async function run() {
     await page.getByTestId('input-hero-name').fill('測試勇者');
     await page.getByTestId('btn-gender-female').click();
     await page.getByTestId('btn-save-character').click();
+    await page.waitForTimeout(300);
     await assertOneScreen(page, 'Home 390x844', 390, 844);
 
     // 2. Login & Share Code
@@ -91,14 +108,18 @@ async function run() {
     console.log('Share redeem msg:', shareMsg);
     await page.locator('.modal-close').click();
 
-    // 3. Shop & Equipment
+    // 3. Shop & Equipment (buy accessory so accessory image floats on hero!)
     await page.getByTestId('btn-shop').click();
     await page.getByTestId('btn-buy-x_lucky_clover').click();
     await page.locator('.modal-close').click();
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: resolve(SCREENSHOT_DIR, 'home-390x844.png') });
 
     await page.getByTestId('dock-equip-weapon').click();
     await page.getByTestId('equipment-modal').waitFor();
     await page.getByTestId('btn-enhance-w_wood_sword').click();
+    await page.waitForTimeout(250);
+    await page.screenshot({ path: resolve(SCREENSHOT_DIR, 'equip-390x844.png') });
     await page.locator('.modal-close').click();
 
     // 4. Codex, WrongPool, Boss, Daily, Settings
@@ -107,13 +128,18 @@ async function run() {
       await page.locator('.modal-close').click();
     }
 
-    // 5. Switch to short viewport 390x660 and enter Battle
-    await page.setViewportSize({ width: 390, height: 660 });
-    await assertOneScreen(page, 'Home 390x660', 390, 660);
-
+    // 5. Battle at 390x844 first (capture screenshot)
     await page.getByTestId('btn-start-adventure').click();
     await page.getByTestId('battle-screen').waitFor();
+    await page.waitForTimeout(300);
+    await assertOneScreen(page, 'Battle Vocab 390x844', 390, 844);
+    await page.screenshot({ path: resolve(SCREENSHOT_DIR, 'battle-390x844.png') });
+
+    // 6. Switch to short viewport 390x660 in Battle
+    await page.setViewportSize({ width: 390, height: 660 });
+    await page.waitForTimeout(250);
     await assertOneScreen(page, 'Battle Vocab 390x660', 390, 660);
+    await page.screenshot({ path: resolve(SCREENSHOT_DIR, 'battle-390x660.png') });
 
     // Use item from top-right circular button
     await page.getByTestId('btn-item-fab').click();
@@ -127,9 +153,12 @@ async function run() {
     await page.getByTestId('matching-board').waitFor();
     await assertOneScreen(page, 'Battle Matching 390x660', 390, 660);
 
-    // Retreat back to map
+    // Retreat back to map and verify Home 390x660
     await page.getByTestId('btn-retreat').click();
     await page.getByTestId('map-scroll').waitFor();
+    await page.waitForTimeout(250);
+    await assertOneScreen(page, 'Home 390x660', 390, 660);
+    await page.screenshot({ path: resolve(SCREENSHOT_DIR, 'home-390x660.png') });
 
     // Check 0 console errors & no broken <img>
     const brokenImgs = await page.evaluate(() =>

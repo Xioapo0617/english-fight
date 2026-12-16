@@ -467,7 +467,7 @@ export default function BattleScreen({
       </div>
 
       {/* Battle Stage: Symmetric Hero & Monster with HP bars underneath */}
-      <div className="battle-stage">
+      <div className="battle-stage" style={{ backgroundImage: "url('./assets/bg_battle.jpg')" }}>
         <div className="combatant-col">
           {heroFloat && (
             <span className="float-dmg" style={{ color: heroFloat.color }}>
@@ -479,7 +479,7 @@ export default function BattleScreen({
             hairColor={account.hairColor}
             capeColor={account.capeColor}
             equipped={account.equipped}
-            size={84}
+            size="clamp(112px, 21dvh, 156px)"
             pose={heroPose}
           />
           <div className="combatant-name">
@@ -503,7 +503,7 @@ export default function BattleScreen({
               {monsterFloat.text}
             </span>
           )}
-          <ChibiMonster monsterId={currentMonster.id} size={82} pose={monsterPose} />
+          <ChibiMonster monsterId={currentMonster.id} size="clamp(110px, 20.5dvh, 152px)" pose={monsterPose} />
           <div className="combatant-name">{currentMonster.name}</div>
           <div className="hp-bar-wrap">
             <div
