@@ -747,6 +747,16 @@ async function run() {
     await page.reload();
     await page.getByTestId('welcome-screen').waitFor();
 
+    // Test offline Google login error display on Welcome Screen
+    await context.setOffline(true);
+    await page.getByTestId('btn-welcome-google').click();
+    const offlineAuthErr = await page.getByTestId('welcome-auth-error').textContent();
+    if (!offlineAuthErr?.includes('離線')) {
+      throw new Error(`Expected offline Google login error, got: ${offlineAuthErr}`);
+    }
+    await context.setOffline(false);
+    await page.waitForTimeout(100);
+
     // Guest login after reset -> opens character creation
     await page.getByTestId('btn-welcome-guest').click();
     await page.getByTestId('input-hero-name').waitFor();

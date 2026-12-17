@@ -178,7 +178,9 @@ export function CharacterModal({
                   setAuthError('');
                   setSyncGuide('');
                   const res = await onGoogleLogin?.();
-                  setAuthBusy(false);
+                  if (!res?.redirecting) {
+                    setAuthBusy(false);
+                  }
                   if (res && !res.ok && res.error) setAuthError(res.error);
                 }}
                 data-testid="btn-character-google-login"
@@ -1146,7 +1148,9 @@ export function LoginShareModal({
                 setBusy(true);
                 setAuthMsg('');
                 const res = await onGoogleLogin?.();
-                setBusy(false);
+                if (!res?.redirecting) {
+                  setBusy(false);
+                }
                 if (res && !res.ok && res.error) setAuthMsg(res.error);
               }}
               data-testid="btn-google-login"

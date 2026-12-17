@@ -62,6 +62,7 @@ import {
   formatSyncError,
   lookupFriendByShareCode,
   redeemShareCodeCloud,
+  resolveGoogleRedirectResult,
   signInWithGoogle,
   signOutGoogle,
   submitFeedback,
@@ -263,8 +264,17 @@ export default function App() {
     };
   }, [cloudUser, conflictCloudAccount, syncNow]);
 
-  // Firebase Auth listener
+  // Firebase Auth listener & Google redirect result handler
   useEffect(() => {
+    let active = true;
+    resolveGoogleRedirectResult().then((res) => {
+      if (!active) return;
+      if (res && !res.ok && res.error) {
+        setWelcomeAuthBusy(false);
+        setWelcomeAuthError(res.error);
+      }
+    });
+
     const unsub = subscribeAuth(async (user) => {
       setCloudUser(user || null);
       if (!user) {
@@ -273,6 +283,7 @@ export default function App() {
         setSyncStatus(typeof navigator !== 'undefined' && !navigator.onLine ? 'offline' : 'local');
         return;
       }
+      setWelcomeAuthError('');
       if (typeof navigator !== 'undefined' && !navigator.onLine) {
         setSyncError(null);
         setSyncStatus('offline');
@@ -318,7 +329,10 @@ export default function App() {
         setSyncStatus('error');
       }
     });
-    return () => unsub();
+    return () => {
+      active = false;
+      unsub();
+    };
   }, [replaceActiveAccountFromCloud, syncNow]);
 
   // Debounced auto-sync when local account changes while signed in & online
@@ -786,6 +800,44 @@ export default function App() {
 
   return (
     <div className="app-shell">
+      {!showWelcome && welcomeAuthError && (
+        <div
+          role="alert"
+          data-testid="redirect-auth-error"
+          style={{
+            background: '#fef2f2',
+            border: '2px solid #dc2626',
+            color: '#991b1b',
+            borderRadius: 10,
+            padding: '8px 12px',
+            margin: '6px 8px 0',
+            fontSize: 12,
+            fontWeight: 800,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 8,
+          }}
+        >
+          <span>⚠️ {welcomeAuthError}</span>
+          <button
+            type="button"
+            onClick={() => setWelcomeAuthError('')}
+            aria-label="關閉登入錯誤提示"
+            style={{
+              background: 'transparent',
+              border: 'none',
+              color: '#991b1b',
+              fontWeight: 900,
+              fontSize: 15,
+              cursor: 'pointer',
+              padding: '0 4px',
+            }}
+          >
+            ✕
+          </button>
+        </div>
+      )}
       {/* Top Status Bar */}
       <header className="top-bar">
         <button

@@ -1,6 +1,6 @@
 import {
-  signInWithPopup,
   signInWithRedirect,
+  getRedirectResult,
   signOut,
   onAuthStateChanged,
 } from 'firebase/auth';
@@ -101,22 +101,47 @@ export function subscribeAuth(callback) {
   return onAuthStateChanged(auth, callback);
 }
 
+export function formatAuthError(err) {
+  const code = err?.code || '';
+  if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+    return '已取消 Google 登入';
+  }
+  if (code === 'auth/unauthorized-domain') {
+    return '目前網域尚未加入 Firebase 授權網域（Authorized domains）';
+  }
+  if (code === 'auth/operation-not-allowed') {
+    return '尚未在 Firebase 啟用 Google 登入';
+  }
+  if (code === 'auth/network-request-failed') {
+    return '網路連線失敗，請檢查網路後再試';
+  }
+  if (code === 'auth/web-storage-unsupported' || code === 'auth/missing-initial-state') {
+    return '瀏覽器阻擋了登入狀態存取（常見於 iOS Safari 跨網站追蹤防護），請改用同源 authDomain 或關閉「防止跨網站追蹤」後再試';
+  }
+  return err?.message ? `Google 登入失敗：${err.message}` : 'Google 登入失敗';
+}
+
 export async function signInWithGoogle() {
   if (!isFirebaseConfigured() || !auth || !googleProvider) {
     return { ok: false, error: '尚未設定 Firebase 環境變數，目前僅支援本機模式' };
   }
   try {
-    const result = await signInWithPopup(auth, googleProvider);
-    return { ok: true, user: result.user };
+    await signInWithRedirect(auth, googleProvider);
+    return { ok: true, redirecting: true };
   } catch (err) {
-    if (err?.code === 'auth/popup-blocked') {
-      await signInWithRedirect(auth, googleProvider);
-      return { ok: true, redirecting: true };
-    }
-    if (err?.code === 'auth/popup-closed-by-user' || err?.code === 'auth/cancelled-popup-request') {
-      return { ok: false, error: '已取消 Google 登入' };
-    }
-    return { ok: false, error: err?.message || 'Google 登入失敗' };
+    return { ok: false, error: formatAuthError(err), code: err?.code || null };
+  }
+}
+
+export async function resolveGoogleRedirectResult() {
+  if (!isFirebaseConfigured() || !auth) {
+    return { ok: true, user: null };
+  }
+  try {
+    const result = await getRedirectResult(auth);
+    return { ok: true, user: result?.user || null };
+  } catch (err) {
+    return { ok: false, error: formatAuthError(err), code: err?.code || null };
   }
 }
 
