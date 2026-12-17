@@ -300,7 +300,7 @@ export function CharacterModal({
                 }}
               >
                 <div style={{ fontSize: 12, fontWeight: 800, color: '#991b1b', lineHeight: 1.4 }}>
-                  ⚠️ 確定要重置本機存檔嗎？僅清除本機進度並回到創角畫面，雲端存檔不受影響。
+                  ⚠️ 確定要重置本機存檔嗎？僅清除本機進度並回到歡迎畫面，雲端存檔不受影響。
                 </div>
                 <div style={{ display: 'flex', gap: 6 }}>
                   <button

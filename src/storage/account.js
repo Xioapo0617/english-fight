@@ -37,13 +37,31 @@ function findLegacySave() {
   return null;
 }
 
+function isCompletedSaveAccount(raw) {
+  if (!raw || typeof raw !== 'object') return false;
+  if (typeof raw.characterCreated === 'boolean') {
+    return raw.characterCreated;
+  }
+  return Boolean(
+    (raw.name && raw.gender) ||
+      (Number(raw.stage) || 1) > 1 ||
+      (Number(raw.level) || 1) > 1 ||
+      Object.keys(raw.learned || {}).length > 0
+  );
+}
+
 export function hasExistingLocalSave() {
   try {
     const existing = readRawStorage();
-    if (existing && Array.isArray(existing.accounts) && existing.accounts.length > 0) {
+    if (
+      existing &&
+      Array.isArray(existing.accounts) &&
+      existing.accounts.some((acc) => isCompletedSaveAccount(acc))
+    ) {
       return true;
     }
-    if (findLegacySave()) {
+    const legacy = findLegacySave();
+    if (legacy && isCompletedSaveAccount(legacy)) {
       return true;
     }
   } catch {
@@ -104,7 +122,6 @@ export function resetLocalStore() {
     accounts: [freshAccount],
     settings: { ...DEFAULT_SETTINGS },
   };
-  saveStore(freshStore);
   return freshStore;
 }
 

@@ -707,9 +707,14 @@ export default function App() {
   const handleDevResetLocal = () => {
     setBattle(null);
     setConflictCloudAccount(null);
+    setLevelUpData(null);
+    setLegacyComp(null);
+    setModal(null);
+    setWelcomeAuthBusy(false);
+    setWelcomeAuthError('');
     const freshStore = resetLocalStore();
     setStore(freshStore);
-    setModal('character');
+    setShowWelcome(true);
   };
 
   const handleCreateAccount = (nickname) => {

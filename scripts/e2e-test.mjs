@@ -123,6 +123,13 @@ async function run() {
 
     // 1. Character Creation (first click unlocks BGM on village track) + lock warning
     await page.getByTestId('character-modal').waitFor();
+
+    // 1a. Reloading with incomplete character creation default save must still show Welcome Screen
+    await page.reload();
+    await page.getByTestId('welcome-screen').waitFor();
+    await page.getByTestId('btn-welcome-guest').click();
+    await page.getByTestId('character-modal').waitFor();
+
     await page.getByTestId('input-hero-name').fill('測試勇者');
     await page.getByTestId('btn-gender-female').click();
     await page.getByTestId('btn-save-character').click();
@@ -662,9 +669,32 @@ async function run() {
       throw new Error('Cancel should close reset confirmation box');
     }
 
-    // Confirm local reset -> returns to character creation screen
+    // Seed legacy save keys to verify reset cleans ALL save keys
+    await page.evaluate(() => {
+      localStorage.setItem('toeic_rpg_save', JSON.stringify({ name: 'LegacyHero', stage: 2 }));
+      localStorage.setItem('dan_zi_yong_zhe_save', JSON.stringify({ name: 'LegacyHero2', stage: 3 }));
+      localStorage.setItem('english_fight_save', JSON.stringify({ name: 'LegacyHero3', stage: 4 }));
+    });
+
+    // Confirm local reset -> returns to welcome screen and clears all save keys
     await page.getByTestId('btn-dev-reset-local').click();
     await page.getByTestId('btn-dev-confirm-reset').click();
+    await page.getByTestId('welcome-screen').waitFor();
+
+    const remainingKeys = await page.evaluate(() => {
+      const keys = ['toeic_rpg_v2_store', 'toeic_rpg_save', 'dan_zi_yong_zhe_save', 'english_fight_save'];
+      return keys.filter((k) => localStorage.getItem(k) !== null);
+    });
+    if (remainingKeys.length > 0) {
+      throw new Error(`Expected all save keys cleared after reset, remaining: ${remainingKeys.join(', ')}`);
+    }
+
+    // Reload after reset -> still shows welcome screen
+    await page.reload();
+    await page.getByTestId('welcome-screen').waitFor();
+
+    // Guest login after reset -> opens character creation
+    await page.getByTestId('btn-welcome-guest').click();
     await page.getByTestId('input-hero-name').waitFor();
 
     console.log('ALL E2E CHECKS PASSED!');
