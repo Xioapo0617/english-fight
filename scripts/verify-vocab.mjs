@@ -1,4 +1,4 @@
-import { ALL_VOCAB, VOCAB_BANDS, VOCAB_BY_BAND } from '../src/data/vocab.js';
+import { ALL_VOCAB, VOCAB_BANDS, VOCAB_BY_BAND, VOCAB_TOPICS } from '../src/data/vocab.js';
 
 let errors = 0;
 console.log('Total vocab:', ALL_VOCAB.length, '(expected 1126)');
@@ -11,6 +11,9 @@ for (const [band, meta] of Object.entries(VOCAB_BANDS)) {
   }
 }
 
+const validTopicIds = new Set(VOCAB_TOPICS.map((t) => t.id));
+const topicCounts = Object.fromEntries(VOCAB_TOPICS.map((t) => [t.id, 0]));
+
 const seen = new Map();
 for (const item of ALL_VOCAB) {
   const key = item.word.toLowerCase();
@@ -19,6 +22,20 @@ for (const item of ALL_VOCAB) {
     errors++;
   }
   seen.set(key, item.band);
+
+  if (!Array.isArray(item.topics) || item.topics.length < 1) {
+    console.error(`Missing topic tag for ${item.word} (${item.band})`);
+    errors++;
+  } else {
+    for (const tag of item.topics) {
+      if (!validTopicIds.has(tag)) {
+        console.error(`Invalid topic tag "${tag}" for ${item.word}`);
+        errors++;
+      } else {
+        topicCounts[tag]++;
+      }
+    }
+  }
 
   if (!/^[a-zA-Z]+$/.test(item.word)) {
     console.error(`Non-alpha word: ${item.word} (${item.band})`);
@@ -41,6 +58,16 @@ for (const item of ALL_VOCAB) {
   }
   if (item.sentence.includes('—')) {
     console.error(`Draft note in sentence for ${item.word}: ${item.sentence}`);
+    errors++;
+  }
+}
+
+console.log('Topic counts:');
+for (const t of VOCAB_TOPICS) {
+  const c = topicCounts[t.id];
+  console.log(`  ${t.id} (${t.label}): ${c}`);
+  if (c <= 0) {
+    console.error(`  Topic ${t.id} has 0 words`);
     errors++;
   }
 }

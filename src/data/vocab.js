@@ -2,6 +2,9 @@ import { ELEMENTARY_WORDS } from './vocabElementary.js';
 import { INTERMEDIATE_WORDS } from './vocabIntermediate.js';
 import { UPPER_INTERMEDIATE_WORDS } from './vocabUpperIntermediate.js';
 import { ADVANCED_WORDS } from './vocabAdvanced.js';
+import { VOCAB_TOPICS, VOCAB_TOPIC_MAP } from './vocabTopics.js';
+
+export { VOCAB_TOPICS, VOCAB_TOPIC_MAP };
 
 export const VOCAB_BANDS = {
   elementary: { id: 'elementary', label: '初級', targetCount: 287 },
@@ -15,11 +18,15 @@ export const ALL_VOCAB = [
   ...INTERMEDIATE_WORDS,
   ...UPPER_INTERMEDIATE_WORDS,
   ...ADVANCED_WORDS,
-].map((item, idx) => ({
-  id: item.word.toLowerCase(),
-  index: idx,
-  ...item,
-}));
+].map((item, idx) => {
+  const id = item.word.toLowerCase();
+  return {
+    id,
+    index: idx,
+    ...item,
+    topics: VOCAB_TOPIC_MAP[id] || [],
+  };
+});
 
 export const VOCAB_BY_BAND = {
   elementary: ALL_VOCAB.filter((w) => w.band === 'elementary'),

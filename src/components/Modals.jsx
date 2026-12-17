@@ -7,7 +7,7 @@ import {
   RARITY_META,
   SHOP_EQUIPMENT,
 } from '../data/equipment.js';
-import { ALL_VOCAB, VOCAB_BANDS, VOCAB_BY_BAND, VOCAB_MAP } from '../data/vocab.js';
+import { ALL_VOCAB, VOCAB_BANDS, VOCAB_BY_BAND, VOCAB_MAP, VOCAB_TOPICS } from '../data/vocab.js';
 import { computeHeroStats } from '../engine/damage.js';
 import {
   BOSS_DAILY_FREE,
@@ -1653,6 +1653,130 @@ export function FeedbackModal({ account, onSubmit, onClose }) {
           </button>
         </>
       )}
+    </ModalFrame>
+  );
+}
+
+export function DailyGoalModal({ account, onSave, onClose }) {
+  const prevTopics = Array.isArray(account?.dailyGoal?.topics) ? account.dailyGoal.topics : [];
+  const prevDate = account?.dailyGoal?.date || null;
+  const today = getTodayStr();
+  const isNewDayWithPrev = Boolean(prevDate && prevDate !== today && prevTopics.length > 0);
+  const [selected, setSelected] = useState(prevTopics);
+
+  const toggleTopic = (id) => {
+    setSelected((prev) => (prev.includes(id) ? prev.filter((t) => t !== id) : [...prev, id]));
+  };
+
+  const learned = account?.learned || {};
+  const topicStats = VOCAB_TOPICS.map((t) => {
+    const words = ALL_VOCAB.filter((w) => w.topics?.includes(t.id));
+    const remaining = words.filter((w) => !learned[w.id]?.seen && !learned[w.id]?.autoMastered).length;
+    return { ...t, total: words.length, remaining };
+  });
+
+  const prevLabels = prevTopics
+    .map((id) => VOCAB_TOPICS.find((t) => t.id === id)?.label)
+    .filter(Boolean)
+    .join('、');
+
+  return (
+    <ModalFrame title="🎯 今日學習目的（可複選）" onClose={onClose} testId="daily-goal-modal">
+      <div style={{ fontSize: 12, color: '#475569', fontWeight: 700, lineHeight: 1.5 }}>
+        選擇今天想加強的主題（抽題權重：<b>選定主題新字 70%</b> · 錯題複習 20% · 其他 10%，主題字學完自動補其他）。
+      </div>
+
+      {isNewDayWithPrev && (
+        <div
+          data-testid="daily-goal-reuse-banner"
+          style={{
+            background: '#eff6ff',
+            border: '2px solid #3b82f6',
+            borderRadius: 10,
+            padding: '8px 10px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 8,
+          }}
+        >
+          <div style={{ fontSize: 12, fontWeight: 800, color: '#1e40af' }}>
+            新的一天！上次目的：{prevLabels}
+          </div>
+          <button
+            type="button"
+            className="small-btn"
+            onClick={() => onSave(prevTopics)}
+            data-testid="btn-reuse-daily-goal"
+          >
+            沿用上次
+          </button>
+        </div>
+      )}
+
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+        {topicStats.map((t) => {
+          const active = selected.includes(t.id);
+          return (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => toggleTopic(t.id)}
+              data-testid={`daily-goal-topic-${t.id}`}
+              aria-pressed={active}
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'flex-start',
+                gap: 2,
+                padding: '10px 10px',
+                borderRadius: 12,
+                border: active ? '2px solid #d97706' : '2px solid #cbd5e1',
+                background: active ? '#fef3c7' : '#ffffff',
+                color: '#0f172a',
+                cursor: 'pointer',
+                textAlign: 'left',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
+                <span style={{ fontSize: 14, fontWeight: 900 }}>
+                  {t.icon} {t.label}
+                </span>
+                <span style={{ fontSize: 13, fontWeight: 900, color: active ? '#b45309' : '#94a3b8' }}>
+                  {active ? '✓' : ''}
+                </span>
+              </div>
+              <span style={{ fontSize: 11, fontWeight: 700, color: '#64748b' }}>
+                未學 {t.remaining} / {t.total} 字
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
+        {selected.length > 0 && (
+          <button
+            type="button"
+            className="small-btn secondary"
+            onClick={() => setSelected([])}
+            data-testid="btn-clear-daily-goal"
+          >
+            不限主題
+          </button>
+        )}
+        <button
+          type="button"
+          className="btn-primary"
+          style={{ flex: 1 }}
+          onClick={() => onSave(selected)}
+          data-testid="btn-save-daily-goal"
+        >
+          {selected.length > 0
+            ? `確認今日目的（${selected.length} 項）`
+            : '不限主題（全部混抽）'}
+        </button>
+      </div>
     </ModalFrame>
   );
 }

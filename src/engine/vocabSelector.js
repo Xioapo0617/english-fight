@@ -95,10 +95,27 @@ export function getShiftedBandWeights(stage, vocabStageOffset = 0, dynamicBandSh
   return shifted;
 }
 
+function matchesTopics(word, topicSet) {
+  if (!topicSet || topicSet.size === 0) return true;
+  return Array.isArray(word.topics) && word.topics.some((t) => topicSet.has(t));
+}
+
+function pickByBandWithFallback(weights, predicate, rng = Math.random) {
+  const band = pickBandByWeights(weights, rng);
+  let candidates = VOCAB_BY_BAND[band].filter(predicate);
+  if (candidates.length === 0) {
+    candidates = ALL_VOCAB.filter(predicate);
+  }
+  if (candidates.length === 0) return null;
+  return candidates[Math.floor(rng() * candidates.length)];
+}
+
 /**
  * Select words for a stage (~10 new + ~4 review, or ~8-10 new + ~4 review).
- * Unlearned words have higher weight; wrongPool words are mixed into review.
- * Words marked autoMastered are excluded from both new and review pools.
+ * When dailyTopics is non-empty:
+ *   - ~70% new words from selected topics (respecting stage band weights & autoMastered exclusion)
+ *   - ~20% wrongPool review words
+ *   - ~10% other words (unlearned or low-mastery review), plus automatic rollover when topic words are exhausted.
  */
 export function selectStageWords(
   stage,
@@ -107,24 +124,112 @@ export function selectStageWords(
   rng = Math.random,
   options = {}
 ) {
-  const { vocabStageOffset = 0, dynamicBandShift = 0 } = options;
+  const { vocabStageOffset = 0, dynamicBandShift = 0, dailyTopics = [] } = options;
   const weights = getShiftedBandWeights(stage, vocabStageOffset, dynamicBandShift);
   const chosen = [];
   const chosenIds = new Set();
+  const topicSet = new Set(Array.isArray(dailyTopics) ? dailyTopics : []);
 
   const isLearned = (id) => Boolean(learned[id] && learned[id].seen > 0);
   const isAutoMastered = (id) => Boolean(learned[id]?.autoMastered);
 
-  // Target ~10 new words + ~5-6 review words (always filling up to 15 words/stage so 200 stages average ~5.3 exposures)
-  const targetNew = 10;
+  // Target 15 words/stage so 200 stages average ~5.3 exposures
   const targetTotal = 15;
+
+  if (topicSet.size > 0) {
+    const targetTopicNew = Math.round(targetTotal * 0.7); // 11 slots (~70%)
+    const targetWrong = Math.round(targetTotal * 0.2); // 3 slots (20%)
+
+    // 1. Selected-topic new words (70%, automatically stops & rolls over to "other" if exhausted)
+    for (let i = 0; i < targetTopicNew; i++) {
+      const pick = pickByBandWithFallback(
+        weights,
+        (w) => !isLearned(w.id) && !isAutoMastered(w.id) && !chosenIds.has(w.id) && matchesTopics(w, topicSet),
+        rng
+      );
+      if (!pick) break;
+      chosen.push({ ...pick, isNew: true, isTopicGoal: true });
+      chosenIds.add(pick.id);
+    }
+
+    // 2. Wrong-pool review words (20%)
+    const wrongIds = Object.keys(wrongPool).filter(
+      (id) => VOCAB_MAP.has(id) && !chosenIds.has(id) && !isAutoMastered(id)
+    );
+    for (let i = 0; i < targetWrong && wrongIds.length > 0; i++) {
+      const idx = Math.floor(rng() * wrongIds.length);
+      const id = wrongIds.splice(idx, 1)[0];
+      const w = VOCAB_MAP.get(id);
+      if (w) {
+        chosen.push({ ...w, isNew: false, isWrongReview: true });
+        chosenIds.add(w.id);
+      }
+    }
+
+    // 3. Other words (10% + any unfilled slots from exhausted topic words or empty wrongPool)
+    const learnedPool = Object.keys(learned)
+      .filter((id) => VOCAB_MAP.has(id) && !chosenIds.has(id) && !isAutoMastered(id))
+      .map((id) => VOCAB_MAP.get(id));
+
+    const remainingSlots = Math.max(0, targetTotal - chosen.length);
+    for (let i = 0; i < remainingSlots; i++) {
+      const availLearned = learnedPool.filter((w) => !chosenIds.has(w.id));
+      const preferNew = availLearned.length === 0 || rng() < 0.55;
+      if (preferNew) {
+        const pick = pickByBandWithFallback(
+          weights,
+          (w) => !isLearned(w.id) && !isAutoMastered(w.id) && !chosenIds.has(w.id),
+          rng
+        );
+        if (pick) {
+          chosen.push({ ...pick, isNew: true, isTopicGoal: matchesTopics(pick, topicSet) });
+          chosenIds.add(pick.id);
+          continue;
+        }
+      }
+      if (availLearned.length > 0) {
+        const pick = weightedPick(
+          availLearned,
+          (w) => {
+            const rec = learned[w.id];
+            if (!rec) return 5;
+            const acc = rec.correct / Math.max(1, rec.seen);
+            return (1.2 - acc) * 5 + 1 / Math.max(1, rec.seen);
+          },
+          rng
+        );
+        if (pick) {
+          chosen.push({ ...pick, isNew: false });
+          chosenIds.add(pick.id);
+          continue;
+        }
+      }
+      const fallback = pickByBandWithFallback(
+        weights,
+        (w) => !chosenIds.has(w.id) && !isAutoMastered(w.id),
+        rng
+      );
+      if (fallback) {
+        chosen.push({ ...fallback, isNew: !isLearned(fallback.id) });
+        chosenIds.add(fallback.id);
+      }
+    }
+
+    return chosen;
+  }
+
+  const targetNew = 10;
 
   // 1. Pick new words according to stage band curve
   for (let i = 0; i < targetNew; i++) {
     const band = pickBandByWeights(weights, rng);
-    let candidates = VOCAB_BY_BAND[band].filter((w) => !isLearned(w.id) && !chosenIds.has(w.id));
+    let candidates = VOCAB_BY_BAND[band].filter(
+      (w) => !isLearned(w.id) && !isAutoMastered(w.id) && !chosenIds.has(w.id)
+    );
     if (candidates.length === 0) {
-      candidates = ALL_VOCAB.filter((w) => !isLearned(w.id) && !chosenIds.has(w.id));
+      candidates = ALL_VOCAB.filter(
+        (w) => !isLearned(w.id) && !isAutoMastered(w.id) && !chosenIds.has(w.id)
+      );
     }
     if (candidates.length === 0) break;
     const pick = candidates[Math.floor(rng() * candidates.length)];
@@ -195,14 +300,30 @@ export function pickAdaptiveWord({
   dynamicBandShift = 0,
   learned = {},
   excludeIds = new Set(),
+  dailyTopics = [],
   rng = Math.random,
 }) {
   const weights = getShiftedBandWeights(stage, vocabStageOffset, dynamicBandShift);
   const isAutoMastered = (id) => Boolean(learned[id]?.autoMastered);
+  const topicSet = new Set(Array.isArray(dailyTopics) ? dailyTopics : []);
   const band = pickBandByWeights(weights, rng);
-  let candidates = VOCAB_BY_BAND[band].filter(
-    (w) => !isAutoMastered(w.id) && !excludeIds.has(w.id)
-  );
+
+  let candidates = [];
+  if (topicSet.size > 0) {
+    candidates = VOCAB_BY_BAND[band].filter(
+      (w) => !isAutoMastered(w.id) && !excludeIds.has(w.id) && !learned[w.id]?.seen && matchesTopics(w, topicSet)
+    );
+    if (candidates.length === 0) {
+      candidates = ALL_VOCAB.filter(
+        (w) => !isAutoMastered(w.id) && !excludeIds.has(w.id) && !learned[w.id]?.seen && matchesTopics(w, topicSet)
+      );
+    }
+  }
+  if (candidates.length === 0) {
+    candidates = VOCAB_BY_BAND[band].filter(
+      (w) => !isAutoMastered(w.id) && !excludeIds.has(w.id)
+    );
+  }
   if (candidates.length === 0) {
     candidates = ALL_VOCAB.filter((w) => !isAutoMastered(w.id) && !excludeIds.has(w.id));
   }

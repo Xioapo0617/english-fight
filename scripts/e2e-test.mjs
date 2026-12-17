@@ -119,7 +119,16 @@ async function run() {
     await page.getByTestId('assessment-result-summary').waitFor();
     await page.screenshot({ path: resolve(SCREENSHOT_DIR, 'assessment-result-390x844.png') });
     await page.getByTestId('btn-finish-assessment').click();
+    await page.getByTestId('daily-goal-modal').waitFor();
+    await page.getByTestId('daily-goal-topic-travel').click();
+    await page.getByTestId('daily-goal-topic-tech').click();
+    await page.screenshot({ path: resolve(SCREENSHOT_DIR, 'daily-goal-modal-390x844.png') });
+    await page.getByTestId('btn-save-daily-goal').click();
     await page.waitForTimeout(300);
+    const goalPillText = await page.getByTestId('btn-daily-goal').textContent();
+    if (!goalPillText.includes('旅遊') || !goalPillText.includes('科技')) {
+      throw new Error(`Expected daily goal pill to show 旅遊·科技, got: ${goalPillText}`);
+    }
     await assertOneScreen(page, 'Home 390x844', 390, 844);
 
     // 1c. Verify hero profile is read-only after creation
@@ -388,6 +397,70 @@ async function run() {
       Array.from(document.querySelectorAll('img')).filter((img) => !img.complete || img.naturalWidth === 0).length
     );
     if (brokenImgs > 0) throw new Error(`Found ${brokenImgs} broken images`);
+    // 8. Verify cross-day daily goal reuse banner & battle settlement topic count
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.evaluate(() => {
+      const raw = localStorage.getItem('toeic_rpg_v2_store');
+      const store = JSON.parse(raw);
+      store.accounts = store.accounts.map((a) =>
+        a.id === store.activeId
+          ? {
+              ...a,
+              stage: 1,
+              maxStage: 1,
+              dailyGoal: { ...(a.dailyGoal || {}), date: '2026-12-16', topics: ['travel', 'tech'] },
+            }
+          : a
+      );
+      localStorage.setItem('toeic_rpg_v2_store', JSON.stringify(store));
+    });
+    await page.reload({ waitUntil: 'networkidle' });
+    await page.getByTestId('daily-goal-reuse-banner').waitFor();
+    await page.screenshot({ path: resolve(SCREENSHOT_DIR, 'daily-goal-reuse-390x844.png') });
+    await page.getByTestId('btn-reuse-daily-goal').click();
+    await page.waitForTimeout(200);
+
+    // Run a quick battle to reach settlement modal and verify topic count display
+    await page.getByTestId('btn-start-adventure').click();
+    await page.getByTestId('battle-screen').waitFor();
+    for (let step = 0; step < 80; step++) {
+      const resultVisible = await page.getByTestId('battle-result-modal').isVisible();
+      if (resultVisible) break;
+      const optVisible = await page.locator('.opt-btn:not(.eliminated)').first().isVisible();
+      if (optVisible) {
+        await page.locator('.opt-btn:not(.eliminated)').first().click();
+        await page.waitForTimeout(250);
+        continue;
+      }
+      const matchVisible = await page.getByTestId('matching-board').isVisible();
+      if (matchVisible) {
+        const nextLeft = page.locator('[data-match-left]:not([disabled])').first();
+        if (await nextLeft.isVisible()) {
+          const id = await nextLeft.getAttribute('data-match-left');
+          if (id) {
+            await nextLeft.click();
+            await page.locator(`[data-match-right="${id}"]:not([disabled])`).click();
+          }
+        }
+        await page.waitForTimeout(200);
+        continue;
+      }
+      const spellBtn = page.locator('.spell-tile:not([disabled])').first();
+      if (await spellBtn.isVisible()) {
+        await spellBtn.click();
+        await page.waitForTimeout(120);
+        continue;
+      }
+      await page.waitForTimeout(250);
+    }
+    await page.getByTestId('battle-result-modal').waitFor();
+    const topicResultText = await page.getByTestId('battle-result-topic-count').textContent();
+    if (!topicResultText.includes('今日主題') || !topicResultText.includes('已學')) {
+      throw new Error(`Expected battle result topic count, got: ${topicResultText}`);
+    }
+    await page.screenshot({ path: resolve(SCREENSHOT_DIR, 'battle-result-390x844.png') });
+    await page.getByTestId('btn-battle-finish').click();
+
     if (errors.length > 0) throw new Error(`Console/Page errors: ${errors.join('; ')}`);
 
     // Verify offline/online transition updates sync-status-pill

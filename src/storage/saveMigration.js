@@ -94,6 +94,11 @@ export function createDefaultAccountData(overrides = {}) {
       autoMasteredCount: 0,
       completedAt: null,
     },
+    dailyGoal: {
+      date: null,
+      topics: [],
+      learnedWordIds: [],
+    },
     ...overrides,
   };
 }
@@ -174,6 +179,14 @@ export function migrateSaveData(raw, todayStr = getTodayStr()) {
       raw.daily?.date === todayStr
         ? { ...base.daily, ...raw.daily }
         : { ...base.daily, date: todayStr },
+    dailyGoal: {
+      date: raw.dailyGoal?.date || null,
+      topics: Array.isArray(raw.dailyGoal?.topics) ? raw.dailyGoal.topics : [],
+      learnedWordIds:
+        raw.dailyGoal?.date === todayStr && Array.isArray(raw.dailyGoal?.learnedWordIds)
+          ? raw.dailyGoal.learnedWordIds
+          : [],
+    },
     shareHistory: Array.isArray(raw.shareHistory) ? raw.shareHistory : [],
     friends: Array.isArray(raw.friends) ? raw.friends : [],
     dirty: Boolean(raw.dirty),

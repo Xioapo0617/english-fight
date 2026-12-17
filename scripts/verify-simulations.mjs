@@ -455,3 +455,68 @@ assert.ok(
 
 console.log('\n=== 7. 程度評估、難度即時調整、舊玩家鎖定與 feedback 規則驗證 ===');
 console.log('4x3 測驗與不跳關: true, 自動標已學排除: true, 舊玩家鎖定與重測: true, feedback 規則: true');
+
+// ==========================================
+// 8. 每日學習目的：70/20/10 抽題權重、主題學完自動補其他、跨日沿用
+// ==========================================
+const seededRng = (seed) => {
+  let s = seed >>> 0;
+  return () => {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    return s / 0x100000000;
+  };
+};
+const nonTravelIds = ALL_VOCAB.filter((w) => !w.topics.includes('travel')).slice(0, 5).map((w) => w.id);
+const wrongSample = Object.fromEntries(nonTravelIds.map((id) => [id, { streak: 0 }]));
+const topicPicked = selectStageWords(5, {}, wrongSample, seededRng(123), {
+  dailyTopics: ['travel'],
+});
+assert.equal(topicPicked.length, 15, '選定主題後每關仍應選滿 15 字');
+const topicNewCount = topicPicked.filter((w) => w.isTopicGoal && w.isNew).length;
+const wrongRevCount = topicPicked.filter((w) => w.isWrongReview).length;
+assert.ok(topicNewCount >= 10, `選定主題新字應占約七成 (10-11 字), 實際 ${topicNewCount}`);
+assert.equal(wrongRevCount, 3, `錯題複習應占兩成 (3 字), 實際 ${wrongRevCount}`);
+
+// Verify autoMastered exclusion still holds with dailyTopics
+const autoMasteredTravel = {};
+for (const w of ALL_VOCAB) {
+  if (w.topics.includes('travel') && w.band === 'elementary') {
+    autoMasteredTravel[w.id] = { seen: 1, correct: 1, autoMastered: true };
+  }
+}
+const pickedNoAutoMastered = selectStageWords(1, autoMasteredTravel, {}, seededRng(456), {
+  dailyTopics: ['travel'],
+});
+assert.ok(
+  pickedNoAutoMastered.every((w) => !autoMasteredTravel[w.id]?.autoMastered),
+  '選定主題時 autoMastered 詞彙仍應完全排除'
+);
+
+// Verify fallback when all words in selected topic ('tech') are learned
+const allTechLearned = {};
+for (const w of ALL_VOCAB) {
+  if (w.topics.includes('tech')) {
+    allTechLearned[w.id] = { seen: 2, correct: 2 };
+  }
+}
+const pickedAfterTechDone = selectStageWords(1, allTechLearned, {}, seededRng(789), {
+  dailyTopics: ['tech'],
+});
+assert.equal(pickedAfterTechDone.length, 15, '主題字學完後應自動降權重並補滿 15 字其他單字');
+
+// Verify cross-day migration preserves previous topics while resetting today learnedWordIds
+const prevDaySave = {
+  name: '隔日勇者',
+  dailyGoal: {
+    date: '2026-12-16',
+    topics: ['travel', 'tech'],
+    learnedWordIds: ['airport', 'laptop'],
+  },
+};
+const nextDayMigrated = migrateSaveData(prevDaySave, '2026-12-17');
+assert.deepEqual(nextDayMigrated.dailyGoal.topics, ['travel', 'tech'], '隔天應保留上次選定主題供沿用');
+assert.equal(nextDayMigrated.dailyGoal.date, '2026-12-16', '隔天尚未確認前保留舊日期以便提示重新選擇或沿用');
+assert.deepEqual(nextDayMigrated.dailyGoal.learnedWordIds, [], '隔天應清空今日主題已學字數');
+
+console.log('\n=== 8. 每日學習目的：70/20/10 權重、autoMastered 排除、學完補其他與跨日沿用 ===');
+console.log(`選定主題新字: ${topicNewCount}/15, 錯題複習: ${wrongRevCount}/15, 學完補齊: 15/15, 跨日沿用: true`);

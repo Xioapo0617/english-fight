@@ -5,6 +5,8 @@ import { ConsumableIcon } from './art/EquipIcon.jsx';
 import { CONSUMABLES, EQUIPMENT_MAP } from '../data/equipment.js';
 import { getWaveMonsters } from '../data/monsters.js';
 import { pickAdaptiveWord, pickDistractors, selectStageWords } from '../engine/vocabSelector.js';
+import { VOCAB_MAP, VOCAB_TOPICS } from '../data/vocab.js';
+import { getTodayStr } from '../storage/saveMigration.js';
 import {
   calcHeroDamage,
   calcMonsterDamage,
@@ -75,11 +77,17 @@ export default function BattleScreen({
   const fastCorrectStreakRef = useRef(0);
   const adaptiveWrongStreakRef = useRef(0);
 
+  const dailyTopics = useMemo(
+    () => (Array.isArray(account.dailyGoal?.topics) ? account.dailyGoal.topics : []),
+    [account.dailyGoal?.topics]
+  );
+
   const stageWords = useMemo(
     () =>
       selectStageWords(stage, account.learned, account.wrongPool, Math.random, {
         vocabStageOffset,
         dynamicBandShift: account.assessment?.dynamicBandShift || 0,
+        dailyTopics,
       }),
     [stage, vocabStageOffset]
   );
@@ -215,6 +223,7 @@ export default function BattleScreen({
           dynamicBandShift: dynamicBandShiftRef.current,
           learned: { ...account.learned, ...learnedUpdates },
           excludeIds: new Set([question.wordObj?.id].filter(Boolean)),
+          dailyTopics,
         })
       : stageWords[nextWIdx];
     const nextQ = buildQuestion(nextType, nextWord, stageWords);
@@ -266,6 +275,28 @@ export default function BattleScreen({
     };
     const totalExp = expBreakdown.correct + expBreakdown.newWord + expBreakdown.combo + expBreakdown.clear;
 
+    const practicedIds = Object.keys(finalLearned || {});
+    const battleTopicWordIds =
+      dailyTopics.length > 0
+        ? practicedIds.filter((id) => {
+            const w = VOCAB_MAP.get(id);
+            return w && Array.isArray(w.topics) && w.topics.some((t) => dailyTopics.includes(t));
+          })
+        : practicedIds;
+    const today = getTodayStr();
+    const prevTodayIds =
+      account.dailyGoal?.date === today && Array.isArray(account.dailyGoal?.learnedWordIds)
+        ? account.dailyGoal.learnedWordIds
+        : [];
+    const todayTopicTotalCount = new Set([...prevTodayIds, ...battleTopicWordIds]).size;
+
+    const topicSummary = {
+      dailyTopics,
+      battleTopicWordIds,
+      battleTopicCount: battleTopicWordIds.length,
+      todayTopicTotalCount,
+    };
+
     if (victory) {
       playSfx('victory', settings.sfxEnabled);
       const gold = isBossChallenge
@@ -291,6 +322,7 @@ export default function BattleScreen({
         expBreakdown,
         totalExp,
         dynamicBandShift: dynamicBandShiftRef.current,
+        ...topicSummary,
       });
     } else {
       setBattleResult({
@@ -307,6 +339,7 @@ export default function BattleScreen({
         expBreakdown,
         totalExp,
         dynamicBandShift: dynamicBandShiftRef.current,
+        ...topicSummary,
       });
     }
   };
@@ -898,6 +931,19 @@ export default function BattleScreen({
             <div className="modal-body" style={{ textAlign: 'center' }}>
               <div style={{ fontSize: 14, fontWeight: 800 }}>
                 答對 {battleResult.correctCount} 題 · 最高連擊 {battleResult.maxCombo}
+              </div>
+              <div className="list-card" style={{ background: '#eff6ff', fontSize: 12 }} data-testid="battle-result-topic-count">
+                <span>
+                  {battleResult.dailyTopics?.length > 0
+                    ? `🎯 今日主題（${battleResult.dailyTopics
+                        .map((id) => VOCAB_TOPICS.find((t) => t.id === id)?.label)
+                        .filter(Boolean)
+                        .join('·')}）`
+                    : '📚 今日學習單字'}
+                </span>
+                <b>
+                  已學 {battleResult.todayTopicTotalCount ?? 0} 字（本場 +{battleResult.battleTopicCount ?? 0}）
+                </b>
               </div>
               <div className="list-card">
                 <span>🪙 獲得金幣</span>

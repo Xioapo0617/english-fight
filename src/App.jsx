@@ -8,6 +8,7 @@ import {
   CharacterModal,
   CloudConflictModal,
   CodexModal,
+  DailyGoalModal,
   DailyTasksModal,
   EquipmentModal,
   FeedbackModal,
@@ -124,10 +125,13 @@ export default function App() {
   }, [battle]);
 
   useEffect(() => {
+    const today = getTodayStr();
     if (!account.characterCreated) {
       setModal('character');
     } else if (!account.assessment?.completed) {
       setModal('assessment');
+    } else if (account.dailyGoal?.date !== today) {
+      setModal('dailyGoal');
     } else if (account.pendingMilestoneCompensation) {
       const comp = computeLegacyMilestoneCompensation(account.level || 1);
       setStore((prev) => ({
@@ -298,9 +302,31 @@ export default function App() {
   };
 
   const handleCompleteAssessment = (result) => {
+    const today = getTodayStr();
+    const needsDailyGoal = account.dailyGoal?.date !== today;
     updateActiveAccount((a) =>
       applyAssessmentToAccount(a, result, Boolean(a.assessment?.completed))
     );
+    setModal(needsDailyGoal ? 'dailyGoal' : null);
+  };
+
+  const handleSaveDailyGoal = (topics) => {
+    const today = getTodayStr();
+    const cleanTopics = Array.isArray(topics) ? topics : [];
+    updateActiveAccount((a) => {
+      const prevLearned =
+        a.dailyGoal?.date === today && Array.isArray(a.dailyGoal?.learnedWordIds)
+          ? a.dailyGoal.learnedWordIds
+          : [];
+      return {
+        ...a,
+        dailyGoal: {
+          date: today,
+          topics: cleanTopics,
+          learnedWordIds: prevLearned,
+        },
+      };
+    });
     setModal(null);
   };
 
@@ -411,6 +437,15 @@ export default function App() {
         setLevelUpData({ newLevel: expResult.level, rewards: expResult.rewards });
       }
 
+      const today = getTodayStr();
+      const prevGoalIds =
+        a.dailyGoal?.date === today && Array.isArray(a.dailyGoal?.learnedWordIds)
+          ? a.dailyGoal.learnedWordIds
+          : [];
+      const mergedGoalIds = Array.from(
+        new Set([...prevGoalIds, ...(Array.isArray(res.battleTopicWordIds) ? res.battleTopicWordIds : [])])
+      );
+
       return {
         ...a,
         gold: a.gold + res.gold + lvGold,
@@ -441,6 +476,11 @@ export default function App() {
           stages: (a.daily?.stages || 0) + (res.victory && !battle.isBossChallenge ? 1 : 0),
           maxCombo: Math.max(a.daily?.maxCombo || 0, res.maxCombo),
           bossClears: (a.daily?.bossClears || 0) + (res.victory && battle.isBossChallenge ? 1 : 0),
+        },
+        dailyGoal: {
+          date: a.dailyGoal?.date || today,
+          topics: Array.isArray(a.dailyGoal?.topics) ? a.dailyGoal.topics : [],
+          learnedWordIds: mergedGoalIds,
         },
       };
     });
@@ -617,6 +657,11 @@ export default function App() {
         retestUsed: false,
         autoMasteredCount: 0,
         completedAt: null,
+      },
+      dailyGoal: {
+        date: getTodayStr(),
+        topics: [],
+        learnedWordIds: [],
       },
     });
     setStore((prev) => ({
@@ -846,6 +891,13 @@ export default function App() {
         <AssessmentModal
           isRetest={Boolean(account.assessment?.completed)}
           onComplete={handleCompleteAssessment}
+          onClose={() => setModal(null)}
+        />
+      )}
+      {modal === 'dailyGoal' && (
+        <DailyGoalModal
+          account={account}
+          onSave={handleSaveDailyGoal}
           onClose={() => setModal(null)}
         />
       )}

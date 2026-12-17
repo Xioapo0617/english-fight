@@ -6,6 +6,7 @@ import { EQUIPMENT_MAP } from '../data/equipment.js';
 import { getStageNodeBoss } from '../data/monsters.js';
 import { BOSS_DAILY_FREE, isBossUnlocked } from '../engine/economy.js';
 import { isJumpTenUnlocked } from '../engine/level.js';
+import { VOCAB_TOPICS } from '../data/vocab.js';
 
 const NODE_STEP_Y = 76;
 
@@ -70,6 +71,14 @@ export default function MapScreen({
   const bossUnlocked = isBossUnlocked(account);
   const jumpUnlocked = isJumpTenUnlocked(account.level || 1);
   const wrongCount = Object.keys(account.wrongPool || {}).length;
+  const goalTopics = Array.isArray(account.dailyGoal?.topics) ? account.dailyGoal.topics : [];
+  const goalTopicText =
+    goalTopics.length > 0
+      ? goalTopics
+          .map((id) => VOCAB_TOPICS.find((t) => t.id === id)?.label)
+          .filter(Boolean)
+          .join('·')
+      : '全部主題';
 
   return (
     <div className="home-body" style={{ backgroundImage: "url('./assets/bg_map.jpg')" }}>
@@ -163,6 +172,35 @@ export default function MapScreen({
           })()}
         </div>
       </div>
+
+      {/* Daily Learning Goal Pill */}
+      <button
+        type="button"
+        onClick={() => onOpenModal('dailyGoal')}
+        data-testid="btn-daily-goal"
+        style={{
+          position: 'absolute',
+          top: 8,
+          left: '50%',
+          transform: 'translateX(-50%)',
+          zIndex: 8,
+          maxWidth: 'calc(100% - 124px)',
+          padding: '5px 12px',
+          borderRadius: 999,
+          border: '2px solid var(--ink)',
+          background: goalTopics.length > 0 ? 'rgba(254, 243, 199, 0.96)' : 'rgba(255, 253, 247, 0.94)',
+          color: '#0f172a',
+          fontSize: 12,
+          fontWeight: 900,
+          whiteSpace: 'nowrap',
+          overflow: 'hidden',
+          textOverflow: 'ellipsis',
+          boxShadow: '0 2px 0 rgba(30,27,24,0.2)',
+          cursor: 'pointer',
+        }}
+      >
+        🎯 今日目的：{goalTopicText}
+      </button>
 
       {/* Left & Right Mobile-Style Function Rails (No left equip button!) */}
       <div className="side-rail left">
