@@ -70,6 +70,9 @@ export function CharacterModal({
   cloudUser,
   syncStatus,
   syncError,
+  isOnline = true,
+  firebaseReady = false,
+  onGoogleLogin,
   onSyncNow,
   onOpenFeedback,
   onDevLogout,
@@ -84,6 +87,9 @@ export function CharacterModal({
   const [devPanelOpen, setDevPanelOpen] = useState(false);
   const [devResetConfirm, setDevResetConfirm] = useState(false);
   const [devNotice, setDevNotice] = useState('');
+  const [authBusy, setAuthBusy] = useState(false);
+  const [authError, setAuthError] = useState('');
+  const [syncGuide, setSyncGuide] = useState('');
 
   const handleDevShieldTap = () => {
     if (devPanelOpen) return;
@@ -143,31 +149,89 @@ export function CharacterModal({
           <span style={{ fontWeight: 900 }} data-testid="readonly-hero-name">{account.name}</span>
         </div>
 
-        <div className="list-card">
-          <span style={{ fontWeight: 800 }}>登入方式</span>
-          <span style={{ fontWeight: 900 }} data-testid="character-login-method">
-            {cloudUser
-              ? `Google 帳號（${cloudUser.displayName || cloudUser.email || '已登入'}）`
-              : '未登入'}
-          </span>
-        </div>
-
-        <div className="list-card">
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-            <span style={{ fontWeight: 800 }}>同步狀況</span>
-            <span style={{ fontSize: 12, fontWeight: 900, color: '#334155' }} data-testid="character-sync-status">
-              {syncLabel}
+        <div className="list-card" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 8 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+            <span style={{ fontWeight: 800 }}>登入方式</span>
+            <span style={{ fontWeight: 900, textAlign: 'right' }} data-testid="character-login-method">
+              {cloudUser
+                ? `Google 帳號（${cloudUser.displayName || cloudUser.email || '已登入'}）`
+                : '未登入'}
             </span>
           </div>
-          <button
-            type="button"
-            className="small-btn"
-            disabled={!cloudUser || syncStatus === 'syncing' || syncStatus === 'offline'}
-            onClick={onSyncNow}
-            data-testid="btn-character-sync-now"
-          >
-            立即同步
-          </button>
+          {!cloudUser && (
+            <>
+              <button
+                type="button"
+                className="btn-primary"
+                disabled={!firebaseReady || !isOnline || authBusy}
+                onClick={async () => {
+                  setAuthBusy(true);
+                  setAuthError('');
+                  setSyncGuide('');
+                  const res = await onGoogleLogin?.();
+                  setAuthBusy(false);
+                  if (res && !res.ok && res.error) setAuthError(res.error);
+                }}
+                data-testid="btn-character-google-login"
+                style={{ padding: '9px 12px', fontSize: 13 }}
+              >
+                {firebaseReady
+                  ? authBusy
+                    ? '登入中...'
+                    : '🔵 使用 Google 登入'
+                  : '尚未設定 Firebase 環境變數'}
+              </button>
+              {authError && (
+                <div style={{ fontSize: 11, fontWeight: 800, color: '#dc2626' }}>
+                  {authError}
+                </div>
+              )}
+            </>
+          )}
+        </div>
+
+        <div className="list-card" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 6 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+              <span style={{ fontWeight: 800 }}>同步狀況</span>
+              <span style={{ fontSize: 12, fontWeight: 900, color: '#334155' }} data-testid="character-sync-status">
+                {syncLabel}
+              </span>
+            </div>
+            <button
+              type="button"
+              className="small-btn"
+              disabled={syncStatus === 'syncing' || syncStatus === 'offline'}
+              onClick={() => {
+                if (!cloudUser) {
+                  setSyncGuide('💡 目前為僅本機存檔，請先點擊上方「使用 Google 登入」即可同步雲端進度。');
+                  return;
+                }
+                setSyncGuide('');
+                onSyncNow?.();
+              }}
+              data-testid="btn-character-sync-now"
+            >
+              立即同步
+            </button>
+          </div>
+          {syncGuide && !cloudUser && (
+            <div
+              data-testid="character-sync-guide"
+              style={{
+                fontSize: 11,
+                fontWeight: 800,
+                color: '#b45309',
+                background: '#fef3c7',
+                border: '1.5px solid #f59e0b',
+                borderRadius: 8,
+                padding: '6px 8px',
+                lineHeight: 1.4,
+              }}
+            >
+              {syncGuide}
+            </div>
+          )}
         </div>
 
         <button

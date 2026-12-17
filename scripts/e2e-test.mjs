@@ -105,13 +105,19 @@ async function run() {
     await page.screenshot({ path: resolve(SCREENSHOT_DIR, 'char-lock-warning-390x844.png') });
     await page.getByTestId('btn-confirm-create-character').click();
 
-    // 1b. No assessment or forced daily-goal popup after creation; open topic selector from pill
-    await page.waitForTimeout(200);
-    if (await page.getByTestId('assessment-modal').isVisible()) {
-      throw new Error('Assessment modal should not appear after character creation');
+    // 1b. Post-creation 16-question adaptive assessment appears; complete it and verify no forced daily-goal popup
+    await page.getByTestId('assessment-modal').waitFor();
+    await page.screenshot({ path: resolve(SCREENSHOT_DIR, 'assessment-modal-390x844.png') });
+    for (let q = 0; q < 16; q++) {
+      await page.getByTestId('assessment-opt-0').click();
+      await page.waitForTimeout(40);
     }
+    await page.getByTestId('assessment-result-summary').waitFor();
+    await page.screenshot({ path: resolve(SCREENSHOT_DIR, 'assessment-result-390x844.png') });
+    await page.getByTestId('btn-finish-assessment').click();
+    await page.waitForTimeout(200);
     if (await page.getByTestId('daily-goal-modal').isVisible()) {
-      throw new Error('Daily goal modal should not auto-popup after character creation');
+      throw new Error('Daily goal modal should not auto-popup after assessment');
     }
     const syncPillCount = await page.getByTestId('sync-status-pill').count();
     if (syncPillCount > 0) {
@@ -511,6 +517,9 @@ async function run() {
     });
     await page.reload({ waitUntil: 'networkidle' });
     await page.waitForTimeout(250);
+    if (await page.getByTestId('assessment-modal').isVisible()) {
+      throw new Error('Assessment modal should NOT auto-popup for existing players on reload');
+    }
     if (await page.getByTestId('daily-goal-modal').isVisible()) {
       throw new Error('Daily goal modal should NOT auto-popup across days');
     }
@@ -582,6 +591,12 @@ async function run() {
     await page.waitForTimeout(200);
     const syncTextBack = await page.getByTestId('character-sync-status').textContent();
     if (!syncTextBack.includes('本機')) throw new Error(`Expected local sync status after reconnect, got: ${syncTextBack}`);
+
+    // Character modal: when not signed in, Google login button is visible & clicking Sync Now guides login
+    await page.getByTestId('btn-character-google-login').waitFor();
+    await page.getByTestId('btn-character-sync-now').click();
+    await page.getByTestId('character-sync-guide').waitFor();
+    await page.screenshot({ path: resolve(SCREENSHOT_DIR, 'character-google-login-guide-390x844.png') });
 
     // Hidden developer mode: tapping hero-name-row must NOT open dev-panel; tapping dev-shield-trigger 7 times opens it
     if ((await page.getByTestId('dev-panel').count()) > 0) {

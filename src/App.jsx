@@ -3,6 +3,7 @@ import ChibiHero from './components/art/ChibiHero.jsx';
 import MapScreen from './components/MapScreen.jsx';
 import BattleScreen from './components/BattleScreen.jsx';
 import {
+  AssessmentModal,
   BossModal,
   CharacterModal,
   CloudConflictModal,
@@ -29,6 +30,7 @@ import {
   isJumpTenUnlocked,
   isLegendaryCraftUnlocked,
 } from './engine/level.js';
+import { applyAssessmentToAccount } from './engine/assessment.js';
 import { CONSUMABLES, EQUIPMENT_MAP } from './data/equipment.js';
 import {
   BOSS_DAILY_FREE,
@@ -126,6 +128,13 @@ export default function App() {
   useEffect(() => {
     if (!account.characterCreated) {
       setModal('character');
+    } else if (
+      !account.assessment?.completed &&
+      (account.stage || 1) === 1 &&
+      (account.level || 1) === 1 &&
+      Object.keys(account.learned || {}).length === 0
+    ) {
+      setModal('assessment');
     } else if (account.pendingMilestoneCompensation) {
       const comp = computeLegacyMilestoneCompensation(account.level || 1);
       setStore((prev) => ({
@@ -291,6 +300,11 @@ export default function App() {
       capeColor,
       characterCreated: true,
     }));
+    setModal('assessment');
+  };
+
+  const handleCompleteAssessment = (result) => {
+    updateActiveAccount((a) => applyAssessmentToAccount(a, result, false));
     setModal(null);
   };
 
@@ -772,11 +786,20 @@ export default function App() {
           cloudUser={cloudUser}
           syncStatus={syncStatus}
           syncError={syncError}
+          isOnline={isOnline}
+          firebaseReady={firebaseReady}
+          onGoogleLogin={signInWithGoogle}
           onSyncNow={() => cloudUser && syncNow(cloudUser.uid, account)}
           onOpenFeedback={() => setModal('feedback')}
           onDevLogout={handleDevLogout}
           onDevResetLocal={handleDevResetLocal}
           onSave={handleSaveCharacter}
+          onClose={() => setModal(null)}
+        />
+      )}
+      {modal === 'assessment' && (
+        <AssessmentModal
+          onComplete={handleCompleteAssessment}
           onClose={() => setModal(null)}
         />
       )}
