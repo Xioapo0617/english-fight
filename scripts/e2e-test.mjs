@@ -327,6 +327,54 @@ async function run() {
     await page.getByTestId('matching-board').waitFor();
     await assertOneScreen(page, 'Battle Matching 390x660', 390, 660);
 
+    // Complete matching -> cloze -> spelling, then verify spelling layout at 390x660 and 390x844
+    for (let m = 0; m < 5; m++) {
+      const nextLeft = page.locator('[data-match-left]:not([disabled])').first();
+      if (!(await nextLeft.isVisible())) break;
+      const id = await nextLeft.getAttribute('data-match-left');
+      if (id) {
+        await nextLeft.click();
+        await page.locator(`[data-match-right="${id}"]:not([disabled])`).click();
+        await page.waitForTimeout(120);
+      }
+    }
+    await page.waitForTimeout(450);
+    // Question 3 (cloze)
+    await page.locator('.opt-btn').first().click();
+    await page.waitForTimeout(550);
+    // Question 4 (spelling)
+    await page.getByTestId('spelling-board').waitFor();
+    const spellMetrics = await page.evaluate(() => {
+      const tiles = Array.from(document.querySelectorAll('.spell-tile'));
+      const slots = Array.from(document.querySelectorAll('.spell-slot'));
+      const tRect = tiles[0]?.getBoundingClientRect();
+      const sRect = slots[0]?.getBoundingClientRect();
+      return {
+        count: tiles.length,
+        tileW: tRect ? Math.round(tRect.width) : 0,
+        tileH: tRect ? Math.round(tRect.height) : 0,
+        slotW: sRect ? Math.round(sRect.width) : 0,
+        slotH: sRect ? Math.round(sRect.height) : 0,
+      };
+    });
+    console.log('Spelling tile/slot metrics:', JSON.stringify(spellMetrics));
+    const expectedMin = spellMetrics.count <= 7 ? 56 : 44;
+    if (spellMetrics.tileW < expectedMin || spellMetrics.tileH < expectedMin) {
+      throw new Error(`Expected spelling tile >= ${expectedMin}px, got ${spellMetrics.tileW}x${spellMetrics.tileH}`);
+    }
+    if (spellMetrics.slotW < expectedMin || spellMetrics.slotH < expectedMin) {
+      throw new Error(`Expected spelling slot >= ${expectedMin}px, got ${spellMetrics.slotW}x${spellMetrics.slotH}`);
+    }
+    await assertOneScreen(page, 'Battle Spelling 390x660', 390, 660);
+    await page.screenshot({ path: resolve(SCREENSHOT_DIR, 'battle-spelling-390x660.png') });
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForTimeout(200);
+    await assertOneScreen(page, 'Battle Spelling 390x844', 390, 844);
+    await page.screenshot({ path: resolve(SCREENSHOT_DIR, 'battle-spelling-390x844.png') });
+    await page.setViewportSize({ width: 390, height: 660 });
+    await page.waitForTimeout(150);
+
     // Retreat back to map and verify Home 390x660
     await page.getByTestId('btn-retreat').click();
     await page.getByTestId('map-scroll').waitFor();

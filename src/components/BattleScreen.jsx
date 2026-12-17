@@ -879,46 +879,62 @@ export default function BattleScreen({
           </div>
         )}
 
-        {question.type === 'spelling' && (
-          <div className="q-prompt-area" style={{ justifyContent: 'space-between' }}>
-            <div className="q-sub-zh" style={{ fontSize: 15, fontWeight: 900 }}>
-              中文：{question.wordObj.zh}
-            </div>
-            <div className="spell-slots">
-              {question.letters.map((_, i) => (
-                <button
-                  key={i}
-                  type="button"
-                  className="spell-slot"
-                  onClick={() => {
-                    if (spellPicked[i]) {
-                      setSpellPicked((prev) => prev.filter((_, idx) => idx !== i));
-                    }
-                  }}
-                >
-                  {spellPicked[i]?.ch || ''}
-                </button>
-              ))}
-            </div>
-            <div className="spell-tiles">
-              {question.tiles.map((tile) => {
-                const used = spellPicked.some((p) => p.idx === tile.idx);
-                return (
+        {question.type === 'spelling' && (() => {
+          const len = question.letters.length;
+          const tileSize = len <= 7 ? 56 : len === 8 ? 50 : Math.max(44, 56 - (len - 7) * 5);
+          const slotSize = tileSize;
+          const tileFont = tileSize >= 56 ? 24 : tileSize >= 50 ? 22 : 20;
+          const tileGap = tileSize >= 56 ? 10 : 8;
+          return (
+            <div
+              className="q-prompt-area spelling-area"
+              data-testid="spelling-board"
+              style={{
+                '--spell-tile-size': `${tileSize}px`,
+                '--spell-slot-size': `${slotSize}px`,
+                '--spell-font-size': `${tileFont}px`,
+                '--spell-gap': `${tileGap}px`,
+              }}
+            >
+              <div className="q-sub-zh spelling-zh">
+                中文：{question.wordObj.zh}
+              </div>
+              <div className="spell-slots">
+                {question.letters.map((_, i) => (
                   <button
-                    key={tile.idx}
+                    key={i}
                     type="button"
-                    disabled={used}
-                    className="spell-tile"
-                    onClick={() => handleSpellTileClick(tile)}
-                    data-testid={`spell-tile-${tile.idx}`}
+                    className="spell-slot"
+                    onClick={() => {
+                      if (spellPicked[i]) {
+                        setSpellPicked((prev) => prev.filter((_, idx) => idx !== i));
+                      }
+                    }}
                   >
-                    {tile.ch}
+                    {spellPicked[i]?.ch || ''}
                   </button>
-                );
-              })}
+                ))}
+              </div>
+              <div className="spell-tiles">
+                {question.tiles.map((tile) => {
+                  const used = spellPicked.some((p) => p.idx === tile.idx);
+                  return (
+                    <button
+                      key={tile.idx}
+                      type="button"
+                      disabled={used}
+                      className="spell-tile"
+                      onClick={() => handleSpellTileClick(tile)}
+                      data-testid={`spell-tile-${tile.idx}`}
+                    >
+                      {tile.ch}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
-        )}
+          );
+        })()}
       </div>
 
       {/* Battle End Result Modal */}

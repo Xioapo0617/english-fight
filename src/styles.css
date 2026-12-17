@@ -729,42 +729,64 @@ body,
 .match-item.matched { background: #bbf7d0; opacity: 0.65; cursor: default; }
 
 /* Spelling Mode */
+.spelling-area {
+  justify-content: center;
+  gap: clamp(8px, 1.8vh, 14px);
+  padding: 2px 4px;
+}
+.spelling-zh {
+  font-size: clamp(16px, 4.3vw, 19px);
+  font-weight: 900;
+  color: var(--ink);
+  line-height: 1.25;
+}
 .spell-slots {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 5px;
-  margin: 4px 0;
+  gap: var(--spell-gap, 10px);
+  margin: 0;
 }
 .spell-slot {
-  width: 28px;
-  height: 32px;
-  border-bottom: 3px solid var(--ink);
+  width: var(--spell-slot-size, 56px);
+  height: var(--spell-slot-size, 56px);
+  border: none;
+  border-bottom: 3.5px solid var(--ink);
   background: #f1f5f9;
-  border-radius: 6px 6px 0 0;
+  border-radius: 10px 10px 2px 2px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 16px;
+  font-size: var(--spell-font-size, 24px);
   font-weight: 900;
+  color: var(--ink);
   cursor: pointer;
 }
 .spell-tiles {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 6px;
+  gap: var(--spell-gap, 10px);
 }
 .spell-tile {
-  min-width: 32px;
-  height: 34px;
-  border: 2px solid var(--ink);
-  border-radius: 8px;
+  min-width: var(--spell-tile-size, 56px);
+  width: var(--spell-tile-size, 56px);
+  height: var(--spell-tile-size, 56px);
+  border: 2.5px solid var(--ink);
+  border-radius: 12px;
   background: #fef3c7;
-  font-size: 15px;
+  font-size: var(--spell-font-size, 24px);
   font-weight: 900;
+  color: var(--ink);
   cursor: pointer;
-  box-shadow: 0 2px 0 var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.spell-tile:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--ink);
 }
 .spell-tile:disabled { opacity: 0.25; box-shadow: none; }
 
