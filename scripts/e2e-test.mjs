@@ -341,6 +341,35 @@ async function run() {
     }
     await page.waitForTimeout(200);
     await page.screenshot({ path: resolve(SCREENSHOT_DIR, 'settings-bgm-390x844.png') });
+
+    // Verify Global Leaderboard toggle defaults to true, hides global tab when off, and persists locally
+    const globalLbToggle = page.getByTestId('toggle-global-leaderboard');
+    if (!(await globalLbToggle.isChecked())) {
+      throw new Error('toggle-global-leaderboard should default to checked');
+    }
+    await globalLbToggle.uncheck();
+    await page.waitForTimeout(100);
+    const savedGlobalSetting = await page.evaluate(() => {
+      const raw = localStorage.getItem('toeic_rpg_v2_store');
+      return raw ? JSON.parse(raw)?.settings?.globalLeaderboardEnabled : undefined;
+    });
+    if (savedGlobalSetting !== false) {
+      throw new Error(`Expected globalLeaderboardEnabled=false in localStorage, got ${savedGlobalSetting}`);
+    }
+    await page.locator('.modal-close').click();
+
+    await page.getByTestId('btn-leaderboard').click();
+    await page.getByTestId('leaderboard-modal').waitFor();
+    if ((await page.getByTestId('tab-global-lb').count()) > 0) {
+      throw new Error('tab-global-lb should be hidden when globalLeaderboardEnabled is false');
+    }
+    await page.getByTestId('leaderboard-global-disabled-hint').waitFor();
+    await page.screenshot({ path: resolve(SCREENSHOT_DIR, 'leaderboard-friends-only-390x844.png') });
+    await page.locator('.modal-close').click();
+
+    // Re-enable global leaderboard toggle
+    await page.getByTestId('btn-settings').click();
+    await page.getByTestId('toggle-global-leaderboard').check();
     await page.locator('.modal-close').click();
 
     // 4c. Feedback Modal from Character Modal (verify auto-attached stage, level, screen size)
@@ -677,6 +706,9 @@ async function run() {
     }
     await page.getByTestId('dev-shield-trigger').click();
     await page.getByTestId('dev-panel').waitFor();
+    if (!(await page.getByTestId('btn-dev-clear-cloud').isDisabled())) {
+      throw new Error('btn-dev-clear-cloud must be disabled when not signed in');
+    }
     await page.screenshot({ path: resolve(SCREENSHOT_DIR, 'dev-panel-shield-390x844.png') });
 
     // Test dev logout (preserves local save)

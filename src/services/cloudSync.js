@@ -6,6 +6,7 @@ import {
 } from 'firebase/auth';
 import {
   collection,
+  deleteDoc,
   doc,
   getDoc,
   getDocs,
@@ -132,11 +133,21 @@ export async function fetchCloudSave(uid) {
   return migrateSaveData(data);
 }
 
-export async function uploadCloudSave(uid, account) {
+export async function uploadCloudSave(uid, account, settings = null) {
   if (!db || !uid) throw new Error('Firestore not ready');
   const now = Date.now();
+  const resolvedGlobalLeaderboard =
+    typeof settings?.globalLeaderboardEnabled === 'boolean'
+      ? settings.globalLeaderboardEnabled
+      : typeof account?.settings?.globalLeaderboardEnabled === 'boolean'
+        ? account.settings.globalLeaderboardEnabled
+        : true;
   const payload = {
     ...account,
+    settings: {
+      ...(account?.settings || {}),
+      globalLeaderboardEnabled: resolvedGlobalLeaderboard,
+    },
     uid,
     dirty: false,
     updatedAt: now,
@@ -342,6 +353,24 @@ export async function fetchGlobalLeaderboard(limitCount = 50) {
   const snap = await getDocs(q);
   const list = snap.docs.map((d) => ({ ...d.data(), uid: d.id }));
   return sortLeaderboardEntries(list).slice(0, limitCount);
+}
+
+export async function deleteCloudAccountData(uid) {
+  if (!isFirebaseConfigured() || !db) {
+    return { ok: false, error: '尚未設定 Firebase，無法清除雲端存檔' };
+  }
+  if (!uid) {
+    return { ok: false, error: '請先登入 Google 帳號才能清除雲端存檔' };
+  }
+  try {
+    await Promise.all([
+      deleteDoc(doc(db, 'users', uid)),
+      deleteDoc(doc(db, 'leaderboard', uid)),
+    ]);
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: `清除雲端存檔失敗：${formatSyncError(err)}` };
+  }
 }
 
 export function createFeedbackId() {

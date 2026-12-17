@@ -56,6 +56,7 @@ import { bgmManager } from './audio/bgm.js';
 import { isFirebaseConfigured } from './services/firebase.js';
 import {
   applyIncomingShareRewardsSafe,
+  deleteCloudAccountData,
   detectSaveConflict,
   fetchCloudSave,
   formatSyncError,
@@ -92,6 +93,8 @@ export default function App() {
   const syncingRef = useRef(false);
   const accountRef = useRef(account);
   accountRef.current = account;
+  const settingsRef = useRef(store.settings);
+  settingsRef.current = store.settings;
   const showWelcomeRef = useRef(showWelcome);
   showWelcomeRef.current = showWelcome;
   const skipPostLoadPromptsRef = useRef(false);
@@ -186,6 +189,13 @@ export default function App() {
   const replaceActiveAccountFromCloud = useCallback((cloudAcc) => {
     setStore((prev) => ({
       ...prev,
+      settings:
+        cloudAcc?.settings && typeof cloudAcc.settings.globalLeaderboardEnabled === 'boolean'
+          ? {
+              ...prev.settings,
+              globalLeaderboardEnabled: cloudAcc.settings.globalLeaderboardEnabled,
+            }
+          : prev.settings,
       accounts: prev.accounts.map((a) =>
         a.id === prev.activeId
           ? { ...cloudAcc, id: a.id, dirty: false, cloudUpdatedAt: cloudAcc.updatedAt || Date.now() }
@@ -194,7 +204,7 @@ export default function App() {
     }));
   }, []);
 
-  const syncNow = useCallback(async (uid, targetAccount) => {
+  const syncNow = useCallback(async (uid, targetAccount, overrideSettings = null) => {
     if (!uid || !targetAccount || syncingRef.current) return;
     if (typeof navigator !== 'undefined' && !navigator.onLine) {
       setSyncError(null);
@@ -206,7 +216,7 @@ export default function App() {
     setSyncStatus('syncing');
     try {
       // 上傳存檔優先，領取分享獎勵分開處理且失敗不阻斷上傳
-      const uploaded = await uploadCloudSave(uid, targetAccount);
+      const uploaded = await uploadCloudSave(uid, targetAccount, overrideSettings || settingsRef.current);
       const finalSaved = await applyIncomingShareRewardsSafe(uid, uploaded);
       setStore((prev) => ({
         ...prev,
@@ -717,6 +727,26 @@ export default function App() {
     setShowWelcome(true);
   };
 
+  const handleDevClearCloud = async () => {
+    if (!cloudUser?.uid) {
+      return { ok: false, error: '請先登入 Google 帳號才能清除雲端存檔' };
+    }
+    if (!isOnline) {
+      return { ok: false, error: '目前為離線狀態，無法清除雲端存檔' };
+    }
+    const res = await deleteCloudAccountData(cloudUser.uid);
+    if (!res.ok) {
+      return res;
+    }
+    try {
+      await signOutGoogle();
+    } catch {
+      // ignore signOut error after cloud data deletion
+    }
+    handleDevResetLocal();
+    return { ok: true };
+  };
+
   const handleCreateAccount = (nickname) => {
     const newAcc = createDefaultAccountData({
       name: nickname,
@@ -853,6 +883,7 @@ export default function App() {
           onOpenFeedback={() => setModal('feedback')}
           onDevLogout={handleDevLogout}
           onDevResetLocal={handleDevResetLocal}
+          onDevClearCloud={handleDevClearCloud}
           onSave={handleSaveCharacter}
           onClose={() => setModal(null)}
         />
@@ -942,9 +973,13 @@ export default function App() {
         <SettingsModal
           settings={store.settings}
           account={account}
-          onChangeSettings={(patch) =>
-            setStore((p) => ({ ...p, settings: { ...p.settings, ...patch } }))
-          }
+          onChangeSettings={(patch) => {
+            const nextSettings = { ...store.settings, ...patch };
+            setStore((p) => ({ ...p, settings: nextSettings }));
+            if ('globalLeaderboardEnabled' in patch && cloudUser && isOnline && !conflictCloudAccount) {
+              syncNow(cloudUser.uid, accountRef.current, nextSettings);
+            }
+          }}
           onClose={() => setModal(null)}
         />
       )}

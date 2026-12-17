@@ -78,6 +78,7 @@ export function CharacterModal({
   onOpenFeedback,
   onDevLogout,
   onDevResetLocal,
+  onDevClearCloud,
 }) {
   const [name, setName] = useState(account.name || '見習勇者');
   const [gender, setGender] = useState(account.gender || 'male');
@@ -87,6 +88,8 @@ export function CharacterModal({
   const [devTapCount, setDevTapCount] = useState(0);
   const [devPanelOpen, setDevPanelOpen] = useState(false);
   const [devResetConfirm, setDevResetConfirm] = useState(false);
+  const [devClearCloudConfirm, setDevClearCloudConfirm] = useState(false);
+  const [devCloudBusy, setDevCloudBusy] = useState(false);
   const [devNotice, setDevNotice] = useState('');
   const [authBusy, setAuthBusy] = useState(false);
   const [authError, setAuthError] = useState('');
@@ -287,7 +290,10 @@ export function CharacterModal({
                 type="button"
                 className="small-btn"
                 style={{ background: '#ef4444', color: '#fff', borderColor: '#1e1b18' }}
-                onClick={() => setDevResetConfirm(true)}
+                onClick={() => {
+                  setDevClearCloudConfirm(false);
+                  setDevResetConfirm(true);
+                }}
                 data-testid="btn-dev-reset-local"
               >
                 🗑️ 重置本機存檔
@@ -326,6 +332,79 @@ export function CharacterModal({
                     data-testid="btn-dev-confirm-reset"
                   >
                     確定重置
+                  </button>
+                </div>
+              </div>
+            )}
+            {!devClearCloudConfirm ? (
+              <button
+                type="button"
+                className="small-btn"
+                disabled={!cloudUser || devCloudBusy}
+                style={{
+                  background: cloudUser ? '#991b1b' : '#cbd5e1',
+                  color: cloudUser ? '#fff' : '#64748b',
+                  borderColor: '#1e1b18',
+                  opacity: cloudUser && !devCloudBusy ? 1 : 0.7,
+                  cursor: cloudUser && !devCloudBusy ? 'pointer' : 'not-allowed',
+                }}
+                onClick={() => {
+                  if (!cloudUser) return;
+                  setDevResetConfirm(false);
+                  setDevNotice('');
+                  setDevClearCloudConfirm(true);
+                }}
+                data-testid="btn-dev-clear-cloud"
+              >
+                ☁️ 清除雲端存檔{cloudUser ? '' : '（僅已登入可用）'}
+              </button>
+            ) : (
+              <div
+                data-testid="dev-clear-cloud-confirm-box"
+                style={{
+                  background: '#fee2e2',
+                  border: '2px solid #991b1b',
+                  borderRadius: 10,
+                  padding: 8,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 6,
+                }}
+              >
+                <div style={{ fontSize: 12, fontWeight: 800, color: '#7f1d1d', lineHeight: 1.4 }}>
+                  ⚠️ 危險操作！確定要刪除 Firestore 雲端存檔與排行榜資料嗎？雲端進度將永久刪除且無法復原，本機也會一併重置回歡迎畫面。
+                </div>
+                <div style={{ display: 'flex', gap: 6 }}>
+                  <button
+                    type="button"
+                    className="small-btn secondary"
+                    style={{ flex: 1 }}
+                    disabled={devCloudBusy}
+                    onClick={() => setDevClearCloudConfirm(false)}
+                    data-testid="btn-dev-cancel-clear-cloud"
+                  >
+                    取消
+                  </button>
+                  <button
+                    type="button"
+                    className="small-btn"
+                    style={{ flex: 1, background: '#991b1b', color: '#fff', borderColor: '#1e1b18' }}
+                    disabled={devCloudBusy}
+                    onClick={async () => {
+                      setDevCloudBusy(true);
+                      try {
+                        const res = await onDevClearCloud?.();
+                        if (res && !res.ok) {
+                          setDevNotice(res.error || '清除雲端存檔失敗');
+                          setDevClearCloudConfirm(false);
+                        }
+                      } finally {
+                        setDevCloudBusy(false);
+                      }
+                    }}
+                    data-testid="btn-dev-confirm-clear-cloud"
+                  >
+                    {devCloudBusy ? '刪除中...' : '確定刪除雲端'}
                   </button>
                 </div>
               </div>
@@ -1214,6 +1293,7 @@ export function LeaderboardModal({
   onAddFriendByCode,
   onClose,
 }) {
+  const globalLeaderboardEnabled = store?.settings?.globalLeaderboardEnabled ?? true;
   const [tab, setTab] = useState('friends'); // 'friends' | 'global'
   const [friendCodeInput, setFriendCodeInput] = useState('');
   const [friendMsg, setFriendMsg] = useState('');
@@ -1267,39 +1347,55 @@ export function LeaderboardModal({
   };
 
   useEffect(() => {
+    if (!globalLeaderboardEnabled && tab !== 'friends') {
+      setTab('friends');
+      return;
+    }
     if (tab === 'friends') {
       loadFriends();
     } else {
       loadGlobal();
     }
-  }, [tab, account.friends?.length, cloudUser?.uid, isOnline]);
+  }, [tab, globalLeaderboardEnabled, account.friends?.length, cloudUser?.uid, isOnline]);
 
-  const rows = tab === 'friends' ? friendRows : globalRows;
+  const activeTab = globalLeaderboardEnabled ? tab : 'friends';
+  const rows = activeTab === 'friends' ? friendRows : globalRows;
 
   return (
     <ModalFrame title="🏆 勇者排行榜" onClose={onClose} testId="leaderboard-modal">
       <div style={{ display: 'flex', gap: 6 }}>
         <button
           type="button"
-          className={`small-btn ${tab === 'friends' ? '' : 'secondary'}`}
+          className={`small-btn ${activeTab === 'friends' ? '' : 'secondary'}`}
           style={{ flex: 1 }}
           onClick={() => setTab('friends')}
           data-testid="tab-friends-lb"
         >
           👥 朋友排行
         </button>
-        <button
-          type="button"
-          className={`small-btn ${tab === 'global' ? '' : 'secondary'}`}
-          style={{ flex: 1 }}
-          onClick={() => setTab('global')}
-          data-testid="tab-global-lb"
-        >
-          🌍 全服前 50
-        </button>
+        {globalLeaderboardEnabled && (
+          <button
+            type="button"
+            className={`small-btn ${activeTab === 'global' ? '' : 'secondary'}`}
+            style={{ flex: 1 }}
+            onClick={() => setTab('global')}
+            data-testid="tab-global-lb"
+          >
+            🌍 全服前 50
+          </button>
+        )}
       </div>
 
-      {tab === 'friends' && (
+      {!globalLeaderboardEnabled && (
+        <div
+          style={{ fontSize: 11, fontWeight: 800, color: '#64748b', textAlign: 'center' }}
+          data-testid="leaderboard-global-disabled-hint"
+        >
+          已於設定關閉全服排行榜，目前僅顯示好友排行
+        </div>
+      )}
+
+      {activeTab === 'friends' && (
         <div className="list-card" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
           <div style={{ display: 'flex', gap: 6 }}>
             <input
@@ -1335,13 +1431,13 @@ export function LeaderboardModal({
 
       {loading && <div style={{ fontSize: 12, textAlign: 'center', fontWeight: 800 }}>載入排行榜中...</div>}
 
-      {!loading && tab === 'global' && (!firebaseReady || !isOnline) && (
+      {!loading && activeTab === 'global' && (!firebaseReady || !isOnline) && (
         <div className="list-card" style={{ justifyContent: 'center', fontSize: 12, fontWeight: 800, color: '#64748b' }}>
           {isOnline ? '尚未設定 Firebase 雲端連線，無法載入全服排行。' : '目前為離線狀態，連線後即可查看全服前 50 名。'}
         </div>
       )}
 
-      {!loading && tab === 'global' && firebaseReady && isOnline && rows.length === 0 && (
+      {!loading && activeTab === 'global' && firebaseReady && isOnline && rows.length === 0 && (
         <div className="list-card" style={{ justifyContent: 'center', fontSize: 12, fontWeight: 800, color: '#64748b' }}>
           目前尚無全服排行榜資料，登入後即可搶先上榜！
         </div>
@@ -1412,6 +1508,15 @@ export function SettingsModal({
 
   return (
     <ModalFrame title="⚙️ 遊戲設定" onClose={onClose} testId="settings-modal">
+      <label className="list-card">
+        <span style={{ fontWeight: 800 }}>🌍 全服排行榜</span>
+        <input
+          type="checkbox"
+          checked={settings.globalLeaderboardEnabled ?? true}
+          onChange={(e) => onChangeSettings({ globalLeaderboardEnabled: e.target.checked })}
+          data-testid="toggle-global-leaderboard"
+        />
+      </label>
       <label className="list-card">
         <span style={{ fontWeight: 800 }}>🎵 背景音樂</span>
         <input

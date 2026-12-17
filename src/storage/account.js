@@ -10,6 +10,7 @@ const DEFAULT_SETTINGS = {
   ttsEnabled: true,
   ttsVolume: 0.85,
   vibrationEnabled: true,
+  globalLeaderboardEnabled: true,
 };
 
 function readRawStorage() {
