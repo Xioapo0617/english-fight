@@ -28,6 +28,7 @@ import {
 import { getDailyTasksProgress, getTodayStr } from '../storage/saveMigration.js';
 import { speakWord } from '../audio/sfx.js';
 import { BGM_TRACKS } from '../audio/bgm.js';
+import { pickRandomHeroName } from '../data/heroNames.js';
 import {
   buildLeaderboardEntry,
   fetchFriendLeaderboard,
@@ -90,6 +91,11 @@ export function CharacterModal({
   const [authBusy, setAuthBusy] = useState(false);
   const [authError, setAuthError] = useState('');
   const [syncGuide, setSyncGuide] = useState('');
+
+  const handleRollRandomName = () => {
+    if (confirmPending) return;
+    setName((prev) => pickRandomHeroName(prev));
+  };
 
   const handleDevShieldTap = () => {
     if (devPanelOpen) return;
@@ -358,15 +364,48 @@ export function CharacterModal({
 
       <div>
         <div style={{ fontSize: 12, fontWeight: 800, marginBottom: 4 }}>勇者名稱</div>
-        <input
-          type="text"
-          maxLength={14}
-          value={name}
-          disabled={confirmPending}
-          onChange={(e) => setName(e.target.value)}
-          data-testid="input-hero-name"
-          style={{ width: '100%', padding: '8px 10px', borderRadius: 10, border: '2px solid #1e1b18', fontWeight: 800 }}
-        />
+        <div style={{ display: 'flex', gap: 8, alignItems: 'stretch' }}>
+          <input
+            type="text"
+            maxLength={14}
+            value={name}
+            disabled={confirmPending}
+            onChange={(e) => setName(e.target.value)}
+            data-testid="input-hero-name"
+            style={{
+              flex: 1,
+              minWidth: 0,
+              padding: '8px 10px',
+              borderRadius: 10,
+              border: '2px solid #1e1b18',
+              fontWeight: 800,
+            }}
+          />
+          <button
+            type="button"
+            disabled={confirmPending}
+            onClick={handleRollRandomName}
+            data-testid="btn-random-hero-name"
+            aria-label="隨機產生搞笑名字"
+            title="隨機產生搞笑名字"
+            style={{
+              width: 44,
+              flexShrink: 0,
+              borderRadius: 10,
+              border: '2px solid #1e1b18',
+              background: '#fef08a',
+              boxShadow: '0 2px 0 #1e1b18',
+              fontSize: 20,
+              lineHeight: 1,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              cursor: confirmPending ? 'not-allowed' : 'pointer',
+            }}
+          >
+            🎲
+          </button>
+        </div>
       </div>
 
       <div className="tab-bar">

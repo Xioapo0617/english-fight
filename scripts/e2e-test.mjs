@@ -130,6 +130,28 @@ async function run() {
     await page.getByTestId('btn-welcome-guest').click();
     await page.getByTestId('character-modal').waitFor();
 
+    // 1b-dice. Verify dice button is on the right of name input and never repeats previous rolled name
+    const diceBtn = page.getByTestId('btn-random-hero-name');
+    await diceBtn.waitFor();
+    const inputBox = await page.getByTestId('input-hero-name').boundingBox();
+    const diceBox = await diceBtn.boundingBox();
+    if (!inputBox || !diceBox || diceBox.x <= inputBox.x) {
+      throw new Error('Dice button should be positioned to the right of hero name input');
+    }
+    let prevRolled = await page.getByTestId('input-hero-name').inputValue();
+    for (let r = 0; r < 10; r++) {
+      await diceBtn.click();
+      const rolled = await page.getByTestId('input-hero-name').inputValue();
+      if (!rolled || rolled.length > 14) {
+        throw new Error(`Invalid rolled hero name: "${rolled}"`);
+      }
+      if (rolled === prevRolled) {
+        throw new Error(`Consecutive dice roll repeated previous name: "${rolled}"`);
+      }
+      prevRolled = rolled;
+    }
+    await page.screenshot({ path: resolve(SCREENSHOT_DIR, 'char-dice-name-390x844.png') });
+
     await page.getByTestId('input-hero-name').fill('測試勇者');
     await page.getByTestId('btn-gender-female').click();
     await page.getByTestId('btn-save-character').click();
