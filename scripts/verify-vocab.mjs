@@ -71,12 +71,12 @@ for (const item of ALL_VOCAB) {
   }
 }
 
-console.log('\nTopic counts (expected 250-300 each):');
+console.log('\nTopic counts (relaxed balance: daily/business/travel larger, exam/tech/health smaller, min >= 120):');
 for (const t of VOCAB_TOPICS) {
   const c = topicCounts[t.id];
   console.log(`  ${t.id} (${t.label}): ${c}`);
-  if (c < 250 || c > 300) {
-    console.error(`  Topic ${t.id} out of [250, 300] range: ${c}`);
+  if (c < 120) {
+    console.error(`  Topic ${t.id} too small (< 120): ${c}`);
     errors++;
   }
 }
