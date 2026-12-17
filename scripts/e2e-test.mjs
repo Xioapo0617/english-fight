@@ -105,20 +105,20 @@ async function run() {
     await page.screenshot({ path: resolve(SCREENSHOT_DIR, 'char-lock-warning-390x844.png') });
     await page.getByTestId('btn-confirm-create-character').click();
 
-    // 1b. Post-creation Placement Assessment (16-question pure adaptive quiz starting at intermediate)
-    await page.getByTestId('assessment-modal').waitFor();
-    const firstBand = await page.getByTestId('assessment-band-badge').textContent();
-    if (!firstBand.includes('中級')) {
-      throw new Error(`Expected assessment to start at 中級, got: ${firstBand}`);
+    // 1b. No assessment or forced daily-goal popup after creation; open topic selector from pill
+    await page.waitForTimeout(200);
+    if (await page.getByTestId('assessment-modal').isVisible()) {
+      throw new Error('Assessment modal should not appear after character creation');
     }
-    await page.screenshot({ path: resolve(SCREENSHOT_DIR, 'assessment-quiz-390x844.png') });
-    for (let qi = 0; qi < 16; qi++) {
-      await page.getByTestId('assessment-word').waitFor();
-      await page.getByTestId('assessment-opt-0').click();
+    if (await page.getByTestId('daily-goal-modal').isVisible()) {
+      throw new Error('Daily goal modal should not auto-popup after character creation');
     }
-    await page.getByTestId('assessment-result-summary').waitFor();
-    await page.screenshot({ path: resolve(SCREENSHOT_DIR, 'assessment-result-390x844.png') });
-    await page.getByTestId('btn-finish-assessment').click();
+    const syncPillCount = await page.getByTestId('sync-status-pill').count();
+    if (syncPillCount > 0) {
+      throw new Error('Top bar sync-status-pill should be removed');
+    }
+
+    await page.getByTestId('btn-daily-goal').click();
     await page.getByTestId('daily-goal-modal').waitFor();
     await page.getByTestId('daily-goal-topic-travel').click();
     await page.getByTestId('daily-goal-topic-tech').click();
@@ -126,14 +126,39 @@ async function run() {
     await page.getByTestId('btn-save-daily-goal').click();
     await page.waitForTimeout(300);
     const goalPillText = await page.getByTestId('btn-daily-goal').textContent();
-    if (!goalPillText.includes('旅遊') || !goalPillText.includes('科技')) {
-      throw new Error(`Expected daily goal pill to show 旅遊·科技, got: ${goalPillText}`);
+    if (!goalPillText.includes('學習主題') || !goalPillText.includes('旅遊') || !goalPillText.includes('科技')) {
+      throw new Error(`Expected topic pill to show 學習主題：旅遊·科技, got: ${goalPillText}`);
     }
     await assertOneScreen(page, 'Home 390x844', 390, 844);
 
-    // 1c. Verify hero profile is read-only after creation
+    // Check side rail buttons do not overlap stage nodes at 390x844
+    const overlap844 = await page.evaluate(() => {
+      const rails = Array.from(document.querySelectorAll('.rail-btn')).map((el) => el.getBoundingClientRect());
+      const nodes = Array.from(document.querySelectorAll('.stage-node-wrap')).map((el) => el.getBoundingClientRect());
+      for (const r of rails) {
+        for (const n of nodes) {
+          if (n.width === 0 || n.height === 0) continue;
+          const xOverlap = r.left < n.right && r.right > n.left;
+          const yOverlap = r.top < n.bottom && r.bottom > n.top;
+          if (xOverlap && yOverlap) return true;
+        }
+      }
+      return false;
+    });
+    if (overlap844) throw new Error('Side rail buttons overlapped a stage node at 390x844');
+
+    // 1c. Verify hero profile modal shows name, login method, sync status + sync now, and feedback button (no lock notice)
     await page.getByTestId('btn-hero-profile').click();
-    await page.getByTestId('character-locked-notice').waitFor();
+    await page.getByTestId('character-login-method').waitFor();
+    const loginMethodText = await page.getByTestId('character-login-method').textContent();
+    if (!loginMethodText.includes('未登入')) throw new Error(`Expected 未登入, got: ${loginMethodText}`);
+    const charSyncText = await page.getByTestId('character-sync-status').textContent();
+    if (!charSyncText.includes('本機')) throw new Error(`Expected 本機 sync status, got: ${charSyncText}`);
+    await page.getByTestId('btn-character-sync-now').waitFor();
+    await page.getByTestId('btn-open-feedback').waitFor();
+    if ((await page.getByTestId('character-locked-notice').count()) > 0) {
+      throw new Error('character-locked-notice should be removed');
+    }
     await page.screenshot({ path: resolve(SCREENSHOT_DIR, 'character-readonly-390x844.png') });
     await page.getByTestId('btn-close-character-readonly').click();
 
@@ -200,16 +225,13 @@ async function run() {
     await page.waitForTimeout(250);
     await page.locator('.modal-close').click();
 
-    // 4a. Sync status pill initial state
-    const syncTextOnline = await page.getByTestId('sync-status-pill').textContent();
-    if (!syncTextOnline.includes('本機')) throw new Error(`Expected local sync pill, got: ${syncTextOnline}`);
-
+    // 4a. Side rail modals
     for (const btnId of ['btn-codex', 'btn-wrong-pool', 'btn-daily']) {
       await page.getByTestId(btnId).click();
       await page.locator('.modal-close').click();
     }
 
-    // 4b. Settings Modal: test BGM toggle, volume slider, license credits, and capture screenshot
+    // 4b. Settings Modal: test BGM toggle, volume slider, license credits, and verify assessment/feedback removed
     await page.getByTestId('btn-settings').click();
     await page.getByTestId('settings-modal').waitFor();
     const bgmAfterUnlock = await page.evaluate(() => window.__bgmManager.getDebugState());
@@ -226,11 +248,18 @@ async function run() {
     await page.getByTestId('btn-toggle-guide').click();
     const guideText = await page.getByTestId('guide-content').textContent();
     if (!guideText.includes('OpenGameArt CC0')) throw new Error('Missing BGM license credits in guide');
-    await page.getByTestId('btn-retest-assessment').waitFor();
+    if ((await page.getByTestId('btn-retest-assessment').count()) > 0) {
+      throw new Error('btn-retest-assessment should be removed from Settings');
+    }
+    if ((await page.getByTestId('btn-open-feedback').count()) > 0) {
+      throw new Error('btn-open-feedback should be removed from Settings');
+    }
     await page.waitForTimeout(200);
     await page.screenshot({ path: resolve(SCREENSHOT_DIR, 'settings-bgm-390x844.png') });
+    await page.locator('.modal-close').click();
 
-    // 4c. Feedback Modal from Settings (verify auto-attached stage, level, screen size)
+    // 4c. Feedback Modal from Character Modal (verify auto-attached stage, level, screen size)
+    await page.getByTestId('btn-hero-profile').click();
     await page.getByTestId('btn-open-feedback').click();
     await page.getByTestId('feedback-modal').waitFor();
     await page.getByTestId('feedback-type-建議').click();
@@ -445,7 +474,7 @@ async function run() {
       Array.from(document.querySelectorAll('img')).filter((img) => !img.complete || img.naturalWidth === 0).length
     );
     if (brokenImgs > 0) throw new Error(`Found ${brokenImgs} broken images`);
-    // 8. Verify cross-day daily goal reuse banner & battle settlement topic count
+    // 8. Verify cross-day topic persistence (no auto popup, no reuse banner) & battle settlement topic count
     await page.setViewportSize({ width: 390, height: 844 });
     await page.evaluate(() => {
       const raw = localStorage.getItem('toeic_rpg_v2_store');
@@ -463,10 +492,14 @@ async function run() {
       localStorage.setItem('toeic_rpg_v2_store', JSON.stringify(store));
     });
     await page.reload({ waitUntil: 'networkidle' });
-    await page.getByTestId('daily-goal-reuse-banner').waitFor();
-    await page.screenshot({ path: resolve(SCREENSHOT_DIR, 'daily-goal-reuse-390x844.png') });
-    await page.getByTestId('btn-reuse-daily-goal').click();
-    await page.waitForTimeout(200);
+    await page.waitForTimeout(250);
+    if (await page.getByTestId('daily-goal-modal').isVisible()) {
+      throw new Error('Daily goal modal should NOT auto-popup across days');
+    }
+    const persistedTopicPill = await page.getByTestId('btn-daily-goal').textContent();
+    if (!persistedTopicPill.includes('旅遊') || !persistedTopicPill.includes('科技')) {
+      throw new Error(`Expected persisted topics 旅遊·科技, got: ${persistedTopicPill}`);
+    }
 
     // Run a quick battle to reach settlement modal and verify topic count display
     await page.getByTestId('btn-start-adventure').click();
@@ -511,15 +544,17 @@ async function run() {
 
     if (errors.length > 0) throw new Error(`Console/Page errors: ${errors.join('; ')}`);
 
-    // Verify offline/online transition updates sync-status-pill
+    // Verify offline/online transition updates character-sync-status
+    await page.getByTestId('btn-hero-profile').click();
     await context.setOffline(true);
     await page.waitForTimeout(200);
-    const syncTextOffline = await page.getByTestId('sync-status-pill').textContent();
-    if (!syncTextOffline.includes('離線')) throw new Error(`Expected offline sync pill, got: ${syncTextOffline}`);
+    const syncTextOffline = await page.getByTestId('character-sync-status').textContent();
+    if (!syncTextOffline.includes('離線')) throw new Error(`Expected offline sync status, got: ${syncTextOffline}`);
     await context.setOffline(false);
     await page.waitForTimeout(200);
-    const syncTextBack = await page.getByTestId('sync-status-pill').textContent();
-    if (!syncTextBack.includes('本機')) throw new Error(`Expected local sync pill after reconnect, got: ${syncTextBack}`);
+    const syncTextBack = await page.getByTestId('character-sync-status').textContent();
+    if (!syncTextBack.includes('本機')) throw new Error(`Expected local sync status after reconnect, got: ${syncTextBack}`);
+    await page.getByTestId('btn-close-character-readonly').click();
 
     console.log('ALL E2E CHECKS PASSED!');
   } finally {

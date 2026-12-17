@@ -295,29 +295,29 @@ body,
   z-index: 8;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
-.side-rail.left { left: 6px; }
-.side-rail.right { right: 6px; }
+.side-rail.left { left: 5px; }
+.side-rail.right { right: 5px; }
 
 .rail-btn {
-  width: 46px;
-  padding: 4px 2px;
-  border-radius: 10px;
+  width: 58px;
+  padding: 7px 3px;
+  border-radius: 12px;
   border: 2px solid var(--ink);
   background: rgba(255, 253, 247, 0.94);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1px;
+  gap: 3px;
   cursor: pointer;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 800;
   color: var(--ink);
   box-shadow: 0 2px 0 var(--ink);
 }
 .rail-btn:active { transform: translateY(1px); box-shadow: none; }
-.rail-btn .emoji-ico { font-size: 16px; line-height: 1.1; }
+.rail-btn .emoji-ico { font-size: 20px; line-height: 1.1; }
 .rail-badge {
   position: absolute;
   top: -4px;

@@ -173,7 +173,7 @@ export default function MapScreen({
         </div>
       </div>
 
-      {/* Daily Learning Goal Pill */}
+      {/* Learning Topic Pill */}
       <button
         type="button"
         onClick={() => onOpenModal('dailyGoal')}
@@ -184,7 +184,7 @@ export default function MapScreen({
           left: '50%',
           transform: 'translateX(-50%)',
           zIndex: 8,
-          maxWidth: 'calc(100% - 124px)',
+          maxWidth: 'calc(100% - 136px)',
           padding: '5px 12px',
           borderRadius: 999,
           border: '2px solid var(--ink)',
@@ -199,7 +199,7 @@ export default function MapScreen({
           cursor: 'pointer',
         }}
       >
-        🎯 今日目的：{goalTopicText}
+        🎯 學習主題：{goalTopicText}
       </button>
 
       {/* Left & Right Mobile-Style Function Rails (No left equip button!) */}

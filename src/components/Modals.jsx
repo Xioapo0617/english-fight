@@ -62,20 +62,40 @@ function ModalFrame({ title, onClose, children, testId }) {
   );
 }
 
-export function CharacterModal({ account, onSave, onClose, isFirstTime }) {
+export function CharacterModal({
+  account,
+  onSave,
+  onClose,
+  isFirstTime,
+  cloudUser,
+  syncStatus,
+  syncError,
+  onSyncNow,
+  onOpenFeedback,
+}) {
   const [name, setName] = useState(account.name || '見習勇者');
   const [gender, setGender] = useState(account.gender || 'male');
   const [hairColor, setHairColor] = useState(account.hairColor || HAIR_COLORS[0].hex);
   const [capeColor, setCapeColor] = useState(account.capeColor || CAPE_COLORS[0].hex);
   const [confirmPending, setConfirmPending] = useState(false);
 
-  const hairLabel = HAIR_COLORS.find((c) => c.hex === account.hairColor)?.label || account.hairColor;
-  const capeLabel = CAPE_COLORS.find((c) => c.hex === account.capeColor)?.label || account.capeColor;
+  const syncLabel =
+    syncStatus === 'synced'
+      ? '☁️ 已同步'
+      : syncStatus === 'syncing'
+      ? '🔄 同步中'
+      : syncStatus === 'offline'
+      ? '📡 離線'
+      : syncStatus === 'conflict'
+      ? '⚠️ 衝突'
+      : syncStatus === 'error'
+      ? `⚠️ ${syncError || '同步失敗'}`
+      : '💾 僅本機';
 
   if (!isFirstTime) {
     return (
       <ModalFrame
-        title="🛡️ 勇者造型（已鎖定）"
+        title="🛡️ 勇者資料"
         onClose={onClose}
         testId="character-modal"
       >
@@ -85,7 +105,7 @@ export function CharacterModal({ account, onSave, onClose, isFirstTime }) {
             hairColor={account.hairColor}
             capeColor={account.capeColor}
             equipped={account.equipped}
-            size={130}
+            size={120}
           />
         </div>
 
@@ -93,48 +113,50 @@ export function CharacterModal({ account, onSave, onClose, isFirstTime }) {
           <span style={{ fontWeight: 800 }}>勇者名稱</span>
           <span style={{ fontWeight: 900 }} data-testid="readonly-hero-name">{account.name}</span>
         </div>
+
         <div className="list-card">
-          <span style={{ fontWeight: 800 }}>勇者性別</span>
-          <span style={{ fontWeight: 900 }} data-testid="readonly-hero-gender">
-            {account.gender === 'female' ? '👧 女勇者' : '👦 男勇者'}
-          </span>
-        </div>
-        <div className="list-card">
-          <span style={{ fontWeight: 800 }}>髮色</span>
-          <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 800 }}>
-            <span style={{ width: 16, height: 16, borderRadius: '50%', background: account.hairColor, border: '2px solid #1e1b18', display: 'inline-block' }} />
-            {hairLabel}
-          </span>
-        </div>
-        <div className="list-card">
-          <span style={{ fontWeight: 800 }}>披風配色</span>
-          <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 800 }}>
-            <span style={{ width: 16, height: 16, borderRadius: '50%', background: account.capeColor, border: '2px solid #1e1b18', display: 'inline-block' }} />
-            {capeLabel}
+          <span style={{ fontWeight: 800 }}>登入方式</span>
+          <span style={{ fontWeight: 900 }} data-testid="character-login-method">
+            {cloudUser
+              ? `Google 帳號（${cloudUser.displayName || cloudUser.email || '已登入'}）`
+              : '未登入'}
           </span>
         </div>
 
-        <div
-          data-testid="character-locked-notice"
-          style={{
-            background: '#fef3c7',
-            border: '2px solid #1e1b18',
-            borderRadius: 10,
-            padding: '8px 10px',
-            fontSize: 12,
-            fontWeight: 800,
-            color: '#92400e',
-            textAlign: 'center',
-          }}
-        >
-          🔒 造型與名稱於創角後已鎖定，無法再修改
+        <div className="list-card">
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+            <span style={{ fontWeight: 800 }}>同步狀況</span>
+            <span style={{ fontSize: 12, fontWeight: 900, color: '#334155' }} data-testid="character-sync-status">
+              {syncLabel}
+            </span>
+          </div>
+          <button
+            type="button"
+            className="small-btn"
+            disabled={!cloudUser || syncStatus === 'syncing' || syncStatus === 'offline'}
+            onClick={onSyncNow}
+            data-testid="btn-character-sync-now"
+          >
+            立即同步
+          </button>
         </div>
 
         <button
           type="button"
           className="btn-primary"
+          onClick={onOpenFeedback}
+          data-testid="btn-open-feedback"
+          style={{ background: '#3b82f6', color: '#fff', padding: '12px 14px', fontSize: 15 }}
+        >
+          💬 意見回饋（回報 Bug / 建議）
+        </button>
+
+        <button
+          type="button"
+          className="small-btn secondary"
           onClick={onClose}
           data-testid="btn-close-character-readonly"
+          style={{ padding: '10px 14px', fontSize: 13 }}
         >
           關閉
         </button>
@@ -1168,18 +1190,10 @@ export function CloudConflictModal({ localAccount, cloudAccount, onChooseCloud, 
 
 export function SettingsModal({
   settings,
-  account,
   onChangeSettings,
-  onOpenAssessment,
-  onOpenFeedback,
   onClose,
 }) {
   const [showGuide, setShowGuide] = useState(false);
-  const retestUsed = Boolean(account?.assessment?.retestUsed);
-  const assessedBandLabel = account?.assessment?.assessedBand
-    ? BAND_LABELS[account.assessment.assessedBand]
-    : null;
-  const startVocabStage = (account?.assessment?.vocabStageOffset || 0) + 1;
 
   return (
     <ModalFrame title="⚙️ 遊戲設定" onClose={onClose} testId="settings-modal">
@@ -1253,27 +1267,6 @@ export function SettingsModal({
         />
       </label>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-        {account?.characterCreated && (
-          <button
-            type="button"
-            className={`small-btn ${retestUsed ? 'secondary' : ''}`}
-            disabled={retestUsed}
-            onClick={onOpenAssessment}
-            data-testid="btn-retest-assessment"
-          >
-            {retestUsed
-              ? `✅ 已重新評估程度（目前：${assessedBandLabel || '初級'} · 詞彙難度第 ${startVocabStage} 關）`
-              : '🎯 程度重新評估（限一次）'}
-          </button>
-        )}
-        <button
-          type="button"
-          className="small-btn"
-          onClick={onOpenFeedback}
-          data-testid="btn-open-feedback"
-        >
-          💬 意見回饋（回報 Bug / 建議）
-        </button>
         <button type="button" className="small-btn secondary" onClick={() => setShowGuide((g) => !g)} data-testid="btn-toggle-guide">
           {showGuide ? '收起玩法說明與音樂授權' : '📖 查看玩法說明與音樂授權'}
         </button>
@@ -1659,9 +1652,6 @@ export function FeedbackModal({ account, onSubmit, onClose }) {
 
 export function DailyGoalModal({ account, onSave, onClose }) {
   const prevTopics = Array.isArray(account?.dailyGoal?.topics) ? account.dailyGoal.topics : [];
-  const prevDate = account?.dailyGoal?.date || null;
-  const today = getTodayStr();
-  const isNewDayWithPrev = Boolean(prevDate && prevDate !== today && prevTopics.length > 0);
   const [selected, setSelected] = useState(prevTopics);
 
   const toggleTopic = (id) => {
@@ -1675,44 +1665,11 @@ export function DailyGoalModal({ account, onSave, onClose }) {
     return { ...t, total: words.length, remaining };
   });
 
-  const prevLabels = prevTopics
-    .map((id) => VOCAB_TOPICS.find((t) => t.id === id)?.label)
-    .filter(Boolean)
-    .join('、');
-
   return (
-    <ModalFrame title="🎯 今日學習目的（可複選）" onClose={onClose} testId="daily-goal-modal">
+    <ModalFrame title="🎯 學習主題（可複選）" onClose={onClose} testId="daily-goal-modal">
       <div style={{ fontSize: 12, color: '#475569', fontWeight: 700, lineHeight: 1.5 }}>
-        選擇今天想加強的主題（抽題權重：<b>選定主題新字 70%</b> · 錯題複習 20% · 其他 10%，主題字學完自動補其他）。
+        選擇想加強的主題（選過後會長期沿用，可隨時於主畫面切換；抽題權重：<b>選定主題新字 70%</b> · 錯題複習 20% · 其他 10%，主題字學完自動補其他）。
       </div>
-
-      {isNewDayWithPrev && (
-        <div
-          data-testid="daily-goal-reuse-banner"
-          style={{
-            background: '#eff6ff',
-            border: '2px solid #3b82f6',
-            borderRadius: 10,
-            padding: '8px 10px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 8,
-          }}
-        >
-          <div style={{ fontSize: 12, fontWeight: 800, color: '#1e40af' }}>
-            新的一天！上次目的：{prevLabels}
-          </div>
-          <button
-            type="button"
-            className="small-btn"
-            onClick={() => onSave(prevTopics)}
-            data-testid="btn-reuse-daily-goal"
-          >
-            沿用上次
-          </button>
-        </div>
-      )}
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
         {topicStats.map((t) => {

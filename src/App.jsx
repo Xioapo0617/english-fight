@@ -3,7 +3,6 @@ import ChibiHero from './components/art/ChibiHero.jsx';
 import MapScreen from './components/MapScreen.jsx';
 import BattleScreen from './components/BattleScreen.jsx';
 import {
-  AssessmentModal,
   BossModal,
   CharacterModal,
   CloudConflictModal,
@@ -20,7 +19,6 @@ import {
   ShopModal,
   WrongPoolModal,
 } from './components/Modals.jsx';
-import { applyAssessmentToAccount } from './engine/assessment.js';
 import {
   applyExpGain,
   canEquipRarity,
@@ -125,13 +123,8 @@ export default function App() {
   }, [battle]);
 
   useEffect(() => {
-    const today = getTodayStr();
     if (!account.characterCreated) {
       setModal('character');
-    } else if (!account.assessment?.completed) {
-      setModal('assessment');
-    } else if (account.dailyGoal?.date !== today) {
-      setModal('dailyGoal');
     } else if (account.pendingMilestoneCompensation) {
       const comp = computeLegacyMilestoneCompensation(account.level || 1);
       setStore((prev) => ({
@@ -289,7 +282,6 @@ export default function App() {
       setModal(null);
       return;
     }
-    const needsAssessment = !account.assessment?.completed;
     updateActiveAccount((a) => ({
       ...a,
       name,
@@ -298,16 +290,7 @@ export default function App() {
       capeColor,
       characterCreated: true,
     }));
-    setModal(needsAssessment ? 'assessment' : null);
-  };
-
-  const handleCompleteAssessment = (result) => {
-    const today = getTodayStr();
-    const needsDailyGoal = account.dailyGoal?.date !== today;
-    updateActiveAccount((a) =>
-      applyAssessmentToAccount(a, result, Boolean(a.assessment?.completed))
-    );
-    setModal(needsDailyGoal ? 'dailyGoal' : null);
+    setModal(null);
   };
 
   const handleSaveDailyGoal = (topics) => {
@@ -715,42 +698,6 @@ export default function App() {
         </button>
 
         <div className="currency-group">
-          <button
-            type="button"
-            className="capsule sync-pill"
-            onClick={() => setModal('loginShare')}
-            title={syncStatus === 'error' && syncError ? `雲端同步失敗：${syncError}` : '雲端同步狀態'}
-            data-testid="sync-status-pill"
-            style={{
-              fontSize: 10,
-              padding: '2px 6px',
-              cursor: 'pointer',
-              maxWidth: 135,
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              whiteSpace: 'nowrap',
-              background:
-                syncStatus === 'synced'
-                  ? '#dcfce7'
-                  : syncStatus === 'conflict' || syncStatus === 'error'
-                  ? '#fee2e2'
-                  : syncStatus === 'offline'
-                  ? '#fef3c7'
-                  : '#f1f5f9',
-            }}
-          >
-            {syncStatus === 'synced'
-              ? '☁️同步'
-              : syncStatus === 'syncing'
-              ? '🔄同步中'
-              : syncStatus === 'offline'
-              ? '📡離線'
-              : syncStatus === 'conflict'
-              ? '⚠️衝突'
-              : syncStatus === 'error'
-              ? `⚠️${syncError || '重試'}`
-              : '💾本機'}
-          </button>
           <div className="capsule" data-testid="hud-gold">🪙 {account.gold}</div>
           <div className="capsule" data-testid="hud-stars">⭐ {account.stars || 0}</div>
           <button
@@ -772,7 +719,7 @@ export default function App() {
           stage={battle.stage}
           isBossChallenge={battle.isBossChallenge}
           settings={store.settings}
-          isPaused={modal === 'settings' || modal === 'feedback' || modal === 'assessment'}
+          isPaused={modal === 'settings' || modal === 'feedback'}
           onUseConsumable={handleUseConsumable}
           onBattleEnd={handleBattleEnd}
           onRetreat={() => setBattle(null)}
@@ -796,6 +743,11 @@ export default function App() {
         <CharacterModal
           account={account}
           isFirstTime={!account.characterCreated}
+          cloudUser={cloudUser}
+          syncStatus={syncStatus}
+          syncError={syncError}
+          onSyncNow={() => cloudUser && syncNow(cloudUser.uid, account)}
+          onOpenFeedback={() => setModal('feedback')}
           onSave={handleSaveCharacter}
           onClose={() => setModal(null)}
         />
@@ -882,15 +834,6 @@ export default function App() {
           onChangeSettings={(patch) =>
             setStore((p) => ({ ...p, settings: { ...p.settings, ...patch } }))
           }
-          onOpenAssessment={() => setModal('assessment')}
-          onOpenFeedback={() => setModal('feedback')}
-          onClose={() => setModal(null)}
-        />
-      )}
-      {modal === 'assessment' && (
-        <AssessmentModal
-          isRetest={Boolean(account.assessment?.completed)}
-          onComplete={handleCompleteAssessment}
           onClose={() => setModal(null)}
         />
       )}
