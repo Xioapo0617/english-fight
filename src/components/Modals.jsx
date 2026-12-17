@@ -1064,6 +1064,49 @@ export function DailyTasksModal({ account, onClaimTask, onClose }) {
   );
 }
 
+async function copyTextToClipboard(text) {
+  if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // fall through to execCommand fallback
+    }
+  }
+  if (typeof document !== 'undefined') {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    ta.style.pointerEvents = 'none';
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try {
+      ok = document.execCommand('copy');
+    } catch {
+      ok = false;
+    }
+    document.body.removeChild(ta);
+    return ok;
+  }
+  return false;
+}
+
+function buildShareContent(shareCode) {
+  const code = String(shareCode || '').trim();
+  const url = `https://playtoeic.vercel.app/?code=${encodeURIComponent(code)}`;
+  const title = '單字勇者 TOEIC RPG';
+  const text = `來玩《單字勇者 TOEIC RPG》！我的分享代碼：${code}，輸入代碼雙方各領 30 金幣！`;
+  return {
+    title,
+    text,
+    url,
+    fullText: `${text}\n${url}`,
+  };
+}
+
 export function LoginShareModal({
   store,
   account,
@@ -1077,16 +1120,43 @@ export function LoginShareModal({
   onSyncNow,
   onClaimDailyLogin,
   onRedeemCode,
+  initialShareCode = '',
   onSwitchAccount,
   onCreateAccount,
   onEditCharacter,
   onClose,
 }) {
-  const [codeInput, setCodeInput] = useState('');
+  const [codeInput, setCodeInput] = useState(() => {
+    if (!initialShareCode || account.redeemedFriendCode) return '';
+    if (initialShareCode.toUpperCase() === String(account.shareCode || '').toUpperCase()) return '';
+    return initialShareCode;
+  });
   const [newAccName, setNewAccName] = useState('');
   const [msg, setMsg] = useState('');
   const [authMsg, setAuthMsg] = useState('');
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (!initialShareCode || account.redeemedFriendCode) return;
+    if (initialShareCode.toUpperCase() === String(account.shareCode || '').toUpperCase()) return;
+    setCodeInput((prev) => (prev ? prev : initialShareCode));
+  }, [initialShareCode, account.redeemedFriendCode, account.shareCode]);
+
+  const handleShare = async () => {
+    const { title, text, url, fullText } = buildShareContent(account.shareCode);
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      try {
+        await navigator.share({ title, text, url });
+        return;
+      } catch (err) {
+        if (err?.name === 'AbortError') {
+          return;
+        }
+      }
+    }
+    const copied = await copyTextToClipboard(fullText);
+    setMsg(copied ? '已複製分享內容！' : '複製失敗，請手動複製分享代碼');
+  };
   const today = getTodayStr();
   const canClaimToday = account.login?.lastClaimDate !== today;
   const streak = account.login?.streak || 0;
@@ -1200,18 +1270,31 @@ export function LoginShareModal({
 
       {/* Share Code */}
       <div className="list-card" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <span style={{ fontWeight: 900, fontSize: 13 }}>我的分享代碼：{account.shareCode}</span>
-          <button
-            type="button"
-            className="small-btn secondary"
-            onClick={() => {
-              navigator.clipboard?.writeText(account.shareCode).catch(() => {});
-              setMsg('已複製分享代碼！');
-            }}
-          >
-            複製
-          </button>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          <span style={{ fontWeight: 900, fontSize: 13, minWidth: 0 }}>我的分享代碼：{account.shareCode}</span>
+          <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
+            <button
+              type="button"
+              className="small-btn secondary"
+              style={{ whiteSpace: 'nowrap' }}
+              data-testid="btn-copy-share-code"
+              onClick={async () => {
+                const copied = await copyTextToClipboard(account.shareCode);
+                setMsg(copied ? '已複製分享代碼！' : '複製失敗，請手動複製分享代碼');
+              }}
+            >
+              複製
+            </button>
+            <button
+              type="button"
+              className="small-btn"
+              style={{ whiteSpace: 'nowrap' }}
+              data-testid="btn-native-share"
+              onClick={handleShare}
+            >
+              分享
+            </button>
+          </div>
         </div>
         <div style={{ display: 'flex', gap: 6 }}>
           <input

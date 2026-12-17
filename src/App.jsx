@@ -70,6 +70,23 @@ import {
   uploadCloudSave,
 } from './services/cloudSync.js';
 
+const PENDING_SHARE_CODE_KEY = 'toeic_pending_share_code';
+
+function readInitialPendingShareCode() {
+  if (typeof window === 'undefined') return '';
+  try {
+    const paramCode = new URLSearchParams(window.location.search).get('code');
+    const normalized = String(paramCode || '').trim().toUpperCase();
+    if (normalized) {
+      window.sessionStorage?.setItem(PENDING_SHARE_CODE_KEY, normalized);
+      return normalized;
+    }
+    return String(window.sessionStorage?.getItem(PENDING_SHARE_CODE_KEY) || '').trim().toUpperCase();
+  } catch {
+    return '';
+  }
+}
+
 export default function App() {
   const [showWelcome, setShowWelcome] = useState(() => !hasExistingLocalSave());
   const [welcomeAuthBusy, setWelcomeAuthBusy] = useState(false);
@@ -83,6 +100,16 @@ export default function App() {
   const [equipInitialSlot, setEquipInitialSlot] = useState('weapon');
   const [levelUpData, setLevelUpData] = useState(null);
   const [legacyComp, setLegacyComp] = useState(null);
+  const [pendingShareCode, setPendingShareCode] = useState(() => readInitialPendingShareCode());
+
+  const clearPendingShareCode = useCallback(() => {
+    setPendingShareCode('');
+    try {
+      window.sessionStorage?.removeItem(PENDING_SHARE_CODE_KEY);
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
 
   const [cloudUser, setCloudUser] = useState(null);
   const [isOnline, setIsOnline] = useState(() => (typeof navigator !== 'undefined' ? navigator.onLine : true));
@@ -657,6 +684,7 @@ export default function App() {
     if (cloudUser && isOnline && firebaseReady) {
       const res = await redeemShareCodeCloud(cloudUser.uid, account, code);
       if (res.ok) {
+        clearPendingShareCode();
         playSfx('coin', store.settings.sfxEnabled);
         const nowStr = new Date().toLocaleDateString('zh-TW');
         updateActiveAccount((a) => ({
@@ -675,6 +703,7 @@ export default function App() {
 
     const res = redeemFriendShareCode(store, code);
     if (res.ok) {
+      clearPendingShareCode();
       playSfx('coin', store.settings.sfxEnabled);
       setStore(res.store);
     }
@@ -996,6 +1025,7 @@ export default function App() {
           onSyncNow={() => cloudUser && syncNow(cloudUser.uid, account)}
           onClaimDailyLogin={handleClaimDailyLogin}
           onRedeemCode={handleRedeemCode}
+          initialShareCode={pendingShareCode}
           onSwitchAccount={(id) => setStore((p) => ({ ...p, activeId: id }))}
           onCreateAccount={handleCreateAccount}
           onEditCharacter={() => setModal('character')}
