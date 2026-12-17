@@ -713,6 +713,16 @@ export default function App() {
           </div>
         </button>
 
+        <button
+          type="button"
+          className="capsule topic-pill"
+          onClick={() => setModal('dailyGoal')}
+          data-testid="btn-daily-goal"
+          aria-label="學習主題"
+        >
+          🎯 主題
+        </button>
+
         <div className="currency-group">
           <div className="capsule" data-testid="hud-gold">🪙 {account.gold}</div>
           <div className="capsule" data-testid="hud-stars">⭐ {account.stars || 0}</div>

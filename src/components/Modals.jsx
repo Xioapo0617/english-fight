@@ -85,7 +85,7 @@ export function CharacterModal({
   const [devResetConfirm, setDevResetConfirm] = useState(false);
   const [devNotice, setDevNotice] = useState('');
 
-  const handleHeroNameTap = () => {
+  const handleDevShieldTap = () => {
     if (devPanelOpen) return;
     setDevTapCount((prev) => {
       const next = prev + 1;
@@ -113,7 +113,18 @@ export function CharacterModal({
   if (!isFirstTime) {
     return (
       <ModalFrame
-        title="🛡️ 勇者資料"
+        title={
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+            <span
+              onClick={handleDevShieldTap}
+              data-testid="dev-shield-trigger"
+              style={{ cursor: 'default', userSelect: 'none' }}
+            >
+              🛡️
+            </span>
+            <span>勇者資料</span>
+          </span>
+        }
         onClose={onClose}
         testId="character-modal"
       >
@@ -127,7 +138,7 @@ export function CharacterModal({
           />
         </div>
 
-        <div className="list-card" onClick={handleHeroNameTap} data-testid="hero-name-row">
+        <div className="list-card" data-testid="hero-name-row">
           <span style={{ fontWeight: 800 }}>勇者名稱</span>
           <span style={{ fontWeight: 900 }} data-testid="readonly-hero-name">{account.name}</span>
         </div>

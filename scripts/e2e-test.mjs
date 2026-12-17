@@ -118,6 +118,23 @@ async function run() {
       throw new Error('Top bar sync-status-pill should be removed');
     }
 
+    // Verify topic pill is in top-bar between hero-pill and hud-gold, and only says "🎯 主題"
+    const topicPosOk = await page.evaluate(() => {
+      const topBar = document.querySelector('.top-bar');
+      const hero = topBar?.querySelector('[data-testid="btn-hero-profile"]');
+      const topic = topBar?.querySelector('[data-testid="btn-daily-goal"]');
+      const gold = topBar?.querySelector('[data-testid="hud-gold"]');
+      const mapTopic = document.querySelector('.home-body [data-testid="btn-daily-goal"]');
+      if (!hero || !topic || !gold || mapTopic) return false;
+      const hr = hero.getBoundingClientRect();
+      const tr = topic.getBoundingClientRect();
+      const gr = gold.getBoundingClientRect();
+      return hr.right <= tr.left + 2 && tr.right <= gr.left + 2;
+    });
+    if (!topicPosOk) {
+      throw new Error('Topic pill must be inside .top-bar between hero-pill and hud-gold, and removed from map');
+    }
+
     await page.getByTestId('btn-daily-goal').click();
     await page.getByTestId('daily-goal-modal').waitFor();
     await page.getByTestId('daily-goal-topic-travel').click();
@@ -125,10 +142,11 @@ async function run() {
     await page.screenshot({ path: resolve(SCREENSHOT_DIR, 'daily-goal-modal-390x844.png') });
     await page.getByTestId('btn-save-daily-goal').click();
     await page.waitForTimeout(300);
-    const goalPillText = await page.getByTestId('btn-daily-goal').textContent();
-    if (!goalPillText.includes('學習主題') || !goalPillText.includes('旅遊') || !goalPillText.includes('科技')) {
-      throw new Error(`Expected topic pill to show 學習主題：旅遊·科技, got: ${goalPillText}`);
+    const goalPillText = (await page.getByTestId('btn-daily-goal').textContent()).trim();
+    if (goalPillText !== '🎯 主題') {
+      throw new Error(`Expected short topic pill to only say "🎯 主題", got: ${goalPillText}`);
     }
+    await page.screenshot({ path: resolve(SCREENSHOT_DIR, 'home-top-bar-390x844.png') });
     await assertOneScreen(page, 'Home 390x844', 390, 844);
 
     // Check side rail buttons do not overlap stage nodes at 390x844
@@ -496,10 +514,20 @@ async function run() {
     if (await page.getByTestId('daily-goal-modal').isVisible()) {
       throw new Error('Daily goal modal should NOT auto-popup across days');
     }
-    const persistedTopicPill = await page.getByTestId('btn-daily-goal').textContent();
-    if (!persistedTopicPill.includes('旅遊') || !persistedTopicPill.includes('科技')) {
-      throw new Error(`Expected persisted topics 旅遊·科技, got: ${persistedTopicPill}`);
+    const persistedTopicPill = (await page.getByTestId('btn-daily-goal').textContent()).trim();
+    if (persistedTopicPill !== '🎯 主題') {
+      throw new Error(`Expected short topic pill "🎯 主題", got: ${persistedTopicPill}`);
     }
+    // Re-open topic modal to verify previously selected topics are still shown and editable
+    await page.getByTestId('btn-daily-goal').click();
+    await page.getByTestId('daily-goal-modal').waitFor();
+    const travelPressed = await page.getByTestId('daily-goal-topic-travel').getAttribute('aria-pressed');
+    const techPressed = await page.getByTestId('daily-goal-topic-tech').getAttribute('aria-pressed');
+    if (travelPressed !== 'true' || techPressed !== 'true') {
+      throw new Error(`Expected persisted topics travel & tech to be selected, got travel=${travelPressed}, tech=${techPressed}`);
+    }
+    await page.getByTestId('btn-save-daily-goal').click();
+    await page.waitForTimeout(150);
 
     // Run a quick battle to reach settlement modal and verify topic count display
     await page.getByTestId('btn-start-adventure').click();
@@ -555,18 +583,25 @@ async function run() {
     const syncTextBack = await page.getByTestId('character-sync-status').textContent();
     if (!syncTextBack.includes('本機')) throw new Error(`Expected local sync status after reconnect, got: ${syncTextBack}`);
 
-    // Hidden developer mode: must NOT be visible before 7 taps
+    // Hidden developer mode: tapping hero-name-row must NOT open dev-panel; tapping dev-shield-trigger 7 times opens it
     if ((await page.getByTestId('dev-panel').count()) > 0) {
       throw new Error('dev-panel must not be visible before 7 taps');
     }
-    for (let t = 0; t < 6; t++) {
+    for (let t = 0; t < 7; t++) {
       await page.getByTestId('hero-name-row').click();
     }
     if ((await page.getByTestId('dev-panel').count()) > 0) {
-      throw new Error('dev-panel must not open after only 6 taps');
+      throw new Error('dev-panel must NOT open when tapping hero-name-row');
     }
-    await page.getByTestId('hero-name-row').click();
+    for (let t = 0; t < 6; t++) {
+      await page.getByTestId('dev-shield-trigger').click();
+    }
+    if ((await page.getByTestId('dev-panel').count()) > 0) {
+      throw new Error('dev-panel must not open after only 6 taps on shield');
+    }
+    await page.getByTestId('dev-shield-trigger').click();
     await page.getByTestId('dev-panel').waitFor();
+    await page.screenshot({ path: resolve(SCREENSHOT_DIR, 'dev-panel-shield-390x844.png') });
 
     // Test dev logout (preserves local save)
     await page.getByTestId('btn-dev-logout').click();
