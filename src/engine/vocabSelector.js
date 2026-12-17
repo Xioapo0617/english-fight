@@ -69,16 +69,51 @@ function weightedPick(pool, weightFn, rng = Math.random) {
   return pool[pool.length - 1];
 }
 
+export function getShiftedBandWeights(stage, vocabStageOffset = 0, dynamicBandShift = 0) {
+  const effectiveStage = Math.max(1, stage + (Number(vocabStageOffset) || 0));
+  const base = getStageBandWeights(effectiveStage);
+  const shift = Math.max(-2, Math.min(2, Number(dynamicBandShift) || 0));
+  if (shift === 0) return base;
+
+  const bands = ['elementary', 'intermediate', 'upper_intermediate', 'advanced'];
+  const shifted = { elementary: 0, intermediate: 0, upper_intermediate: 0, advanced: 0 };
+
+  // Shift probability mass up or down along the band ladder
+  const step = Math.abs(shift);
+  const dir = shift > 0 ? 1 : -1;
+  const moveFraction = step === 1 ? 0.55 : 0.85;
+
+  for (let i = 0; i < bands.length; i++) {
+    const w = base[bands[i]] || 0;
+    const targetIdx = Math.max(0, Math.min(bands.length - 1, i + dir * step));
+    const stay = targetIdx === i ? w : w * (1 - moveFraction);
+    const move = w - stay;
+    shifted[bands[i]] += stay;
+    shifted[bands[targetIdx]] += move;
+  }
+
+  return shifted;
+}
+
 /**
  * Select words for a stage (~10 new + ~4 review, or ~8-10 new + ~4 review).
  * Unlearned words have higher weight; wrongPool words are mixed into review.
+ * Words marked autoMastered are excluded from both new and review pools.
  */
-export function selectStageWords(stage, learned = {}, wrongPool = {}, rng = Math.random) {
-  const weights = getStageBandWeights(stage);
+export function selectStageWords(
+  stage,
+  learned = {},
+  wrongPool = {},
+  rng = Math.random,
+  options = {}
+) {
+  const { vocabStageOffset = 0, dynamicBandShift = 0 } = options;
+  const weights = getShiftedBandWeights(stage, vocabStageOffset, dynamicBandShift);
   const chosen = [];
   const chosenIds = new Set();
 
   const isLearned = (id) => Boolean(learned[id] && learned[id].seen > 0);
+  const isAutoMastered = (id) => Boolean(learned[id]?.autoMastered);
 
   // Target ~10 new words + ~5-6 review words (always filling up to 15 words/stage so 200 stages average ~5.3 exposures)
   const targetNew = 10;
@@ -98,9 +133,11 @@ export function selectStageWords(stage, learned = {}, wrongPool = {}, rng = Math
   }
 
   // 2. Pick review words to fill up to targetTotal (prioritize wrongPool, then low-mastery learned words)
-  const wrongIds = Object.keys(wrongPool).filter((id) => VOCAB_MAP.has(id) && !chosenIds.has(id));
+  const wrongIds = Object.keys(wrongPool).filter(
+    (id) => VOCAB_MAP.has(id) && !chosenIds.has(id) && !isAutoMastered(id)
+  );
   const learnedPool = Object.keys(learned)
-    .filter((id) => VOCAB_MAP.has(id) && !chosenIds.has(id))
+    .filter((id) => VOCAB_MAP.has(id) && !chosenIds.has(id) && !isAutoMastered(id))
     .map((id) => VOCAB_MAP.get(id));
 
   const remainingSlots = Math.max(4, targetTotal - chosen.length);
@@ -135,7 +172,10 @@ export function selectStageWords(stage, learned = {}, wrongPool = {}, rng = Math
     }
     // Fallback if early stage has few learned words
     const band = pickBandByWeights(weights, rng);
-    const fallback = VOCAB_BY_BAND[band].filter((w) => !chosenIds.has(w.id));
+    let fallback = VOCAB_BY_BAND[band].filter((w) => !chosenIds.has(w.id) && !isAutoMastered(w.id));
+    if (fallback.length === 0) {
+      fallback = ALL_VOCAB.filter((w) => !chosenIds.has(w.id) && !isAutoMastered(w.id));
+    }
     if (fallback.length > 0) {
       const pick = fallback[Math.floor(rng() * fallback.length)];
       chosen.push({ ...pick, isNew: !isLearned(pick.id) });
@@ -144,6 +184,33 @@ export function selectStageWords(stage, learned = {}, wrongPool = {}, rng = Math
   }
 
   return chosen;
+}
+
+/**
+ * Pick a single adaptive word mid-battle when dynamicBandShift changes.
+ */
+export function pickAdaptiveWord({
+  stage,
+  vocabStageOffset = 0,
+  dynamicBandShift = 0,
+  learned = {},
+  excludeIds = new Set(),
+  rng = Math.random,
+}) {
+  const weights = getShiftedBandWeights(stage, vocabStageOffset, dynamicBandShift);
+  const isAutoMastered = (id) => Boolean(learned[id]?.autoMastered);
+  const band = pickBandByWeights(weights, rng);
+  let candidates = VOCAB_BY_BAND[band].filter(
+    (w) => !isAutoMastered(w.id) && !excludeIds.has(w.id)
+  );
+  if (candidates.length === 0) {
+    candidates = ALL_VOCAB.filter((w) => !isAutoMastered(w.id) && !excludeIds.has(w.id));
+  }
+  if (candidates.length === 0) {
+    candidates = ALL_VOCAB;
+  }
+  const pick = candidates[Math.floor(rng() * candidates.length)];
+  return { ...pick, isNew: !learned[pick.id]?.seen };
 }
 
 /**

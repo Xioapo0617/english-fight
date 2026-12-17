@@ -33,6 +33,14 @@ import {
   fetchFriendLeaderboard,
   fetchGlobalLeaderboard,
 } from '../services/cloudSync.js';
+import {
+  BAND_LABELS,
+  EXAM_BACKGROUNDS,
+  evaluateAssessment,
+  generateAssessmentBank,
+  getInitialBandIndexForBackground,
+  pickNextAssessmentQuestion,
+} from '../engine/assessment.js';
 
 function ModalFrame({ title, onClose, children, testId }) {
   return (
@@ -59,11 +67,85 @@ export function CharacterModal({ account, onSave, onClose, isFirstTime }) {
   const [gender, setGender] = useState(account.gender || 'male');
   const [hairColor, setHairColor] = useState(account.hairColor || HAIR_COLORS[0].hex);
   const [capeColor, setCapeColor] = useState(account.capeColor || CAPE_COLORS[0].hex);
+  const [confirmPending, setConfirmPending] = useState(false);
+
+  const hairLabel = HAIR_COLORS.find((c) => c.hex === account.hairColor)?.label || account.hairColor;
+  const capeLabel = CAPE_COLORS.find((c) => c.hex === account.capeColor)?.label || account.capeColor;
+
+  if (!isFirstTime) {
+    return (
+      <ModalFrame
+        title="🛡️ 勇者造型（已鎖定）"
+        onClose={onClose}
+        testId="character-modal"
+      >
+        <div style={{ display: 'flex', justifyContent: 'center', background: '#e0f2fe', borderRadius: 14, padding: 10, border: '2px solid #1e1b18' }}>
+          <ChibiHero
+            gender={account.gender}
+            hairColor={account.hairColor}
+            capeColor={account.capeColor}
+            equipped={account.equipped}
+            size={130}
+          />
+        </div>
+
+        <div className="list-card">
+          <span style={{ fontWeight: 800 }}>勇者名稱</span>
+          <span style={{ fontWeight: 900 }} data-testid="readonly-hero-name">{account.name}</span>
+        </div>
+        <div className="list-card">
+          <span style={{ fontWeight: 800 }}>勇者性別</span>
+          <span style={{ fontWeight: 900 }} data-testid="readonly-hero-gender">
+            {account.gender === 'female' ? '👧 女勇者' : '👦 男勇者'}
+          </span>
+        </div>
+        <div className="list-card">
+          <span style={{ fontWeight: 800 }}>髮色</span>
+          <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 800 }}>
+            <span style={{ width: 16, height: 16, borderRadius: '50%', background: account.hairColor, border: '2px solid #1e1b18', display: 'inline-block' }} />
+            {hairLabel}
+          </span>
+        </div>
+        <div className="list-card">
+          <span style={{ fontWeight: 800 }}>披風配色</span>
+          <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 800 }}>
+            <span style={{ width: 16, height: 16, borderRadius: '50%', background: account.capeColor, border: '2px solid #1e1b18', display: 'inline-block' }} />
+            {capeLabel}
+          </span>
+        </div>
+
+        <div
+          data-testid="character-locked-notice"
+          style={{
+            background: '#fef3c7',
+            border: '2px solid #1e1b18',
+            borderRadius: 10,
+            padding: '8px 10px',
+            fontSize: 12,
+            fontWeight: 800,
+            color: '#92400e',
+            textAlign: 'center',
+          }}
+        >
+          🔒 造型與名稱於創角後已鎖定，無法再修改
+        </div>
+
+        <button
+          type="button"
+          className="btn-primary"
+          onClick={onClose}
+          data-testid="btn-close-character-readonly"
+        >
+          關閉
+        </button>
+      </ModalFrame>
+    );
+  }
 
   return (
     <ModalFrame
-      title={isFirstTime ? '✨ 歡迎來到單字勇者！建立角色' : '🎨 編輯勇者外觀'}
-      onClose={isFirstTime ? undefined : onClose}
+      title="✨ 歡迎來到單字勇者！建立角色"
+      onClose={undefined}
       testId="character-modal"
     >
       <div style={{ display: 'flex', justifyContent: 'center', background: '#e0f2fe', borderRadius: 14, padding: 10, border: '2px solid #1e1b18' }}>
@@ -82,6 +164,7 @@ export function CharacterModal({ account, onSave, onClose, isFirstTime }) {
           type="text"
           maxLength={14}
           value={name}
+          disabled={confirmPending}
           onChange={(e) => setName(e.target.value)}
           data-testid="input-hero-name"
           style={{ width: '100%', padding: '8px 10px', borderRadius: 10, border: '2px solid #1e1b18', fontWeight: 800 }}
@@ -92,6 +175,7 @@ export function CharacterModal({ account, onSave, onClose, isFirstTime }) {
         <button
           type="button"
           className={`tab-btn ${gender === 'male' ? 'active' : ''}`}
+          disabled={confirmPending}
           onClick={() => setGender('male')}
           data-testid="btn-gender-male"
         >
@@ -100,6 +184,7 @@ export function CharacterModal({ account, onSave, onClose, isFirstTime }) {
         <button
           type="button"
           className={`tab-btn ${gender === 'female' ? 'active' : ''}`}
+          disabled={confirmPending}
           onClick={() => setGender('female')}
           data-testid="btn-gender-female"
         >
@@ -114,6 +199,7 @@ export function CharacterModal({ account, onSave, onClose, isFirstTime }) {
             <button
               key={c.id}
               type="button"
+              disabled={confirmPending}
               onClick={() => setHairColor(c.hex)}
               title={c.label}
               style={{
@@ -122,7 +208,7 @@ export function CharacterModal({ account, onSave, onClose, isFirstTime }) {
                 borderRadius: '50%',
                 background: c.hex,
                 border: hairColor === c.hex ? '3px solid #f97316' : '2px solid #1e1b18',
-                cursor: 'pointer',
+                cursor: confirmPending ? 'not-allowed' : 'pointer',
               }}
             />
           ))}
@@ -136,6 +222,7 @@ export function CharacterModal({ account, onSave, onClose, isFirstTime }) {
             <button
               key={c.id}
               type="button"
+              disabled={confirmPending}
               onClick={() => setCapeColor(c.hex)}
               title={c.label}
               style={{
@@ -144,21 +231,63 @@ export function CharacterModal({ account, onSave, onClose, isFirstTime }) {
                 borderRadius: '50%',
                 background: c.hex,
                 border: capeColor === c.hex ? '3px solid #f97316' : '2px solid #1e1b18',
-                cursor: 'pointer',
+                cursor: confirmPending ? 'not-allowed' : 'pointer',
               }}
             />
           ))}
         </div>
       </div>
 
-      <button
-        type="button"
-        className="btn-primary"
-        onClick={() => onSave({ name: name.trim() || '見習勇者', gender, hairColor, capeColor })}
-        data-testid="btn-save-character"
-      >
-        {isFirstTime ? '出發冒險！' : '儲存變更'}
-      </button>
+      {confirmPending ? (
+        <div
+          data-testid="character-lock-warning"
+          style={{
+            background: '#fef2f2',
+            border: '2px solid #ef4444',
+            borderRadius: 12,
+            padding: 10,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 8,
+          }}
+        >
+          <div style={{ fontSize: 13, fontWeight: 900, color: '#b91c1c', textAlign: 'center' }}>
+            ⚠️ 確認後不能更改造型與名稱
+          </div>
+          <div style={{ fontSize: 11, fontWeight: 700, color: '#7f1d1d', textAlign: 'center' }}>
+            確定要以「{name.trim() || '見習勇者'}」開始冒險嗎？請再按一次確定。
+          </div>
+          <div style={{ display: 'flex', gap: 8 }}>
+            <button
+              type="button"
+              className="small-btn secondary"
+              style={{ flex: 1 }}
+              onClick={() => setConfirmPending(false)}
+              data-testid="btn-cancel-create-character"
+            >
+              返回修改
+            </button>
+            <button
+              type="button"
+              className="btn-primary"
+              style={{ flex: 1 }}
+              onClick={() => onSave({ name: name.trim() || '見習勇者', gender, hairColor, capeColor })}
+              data-testid="btn-confirm-create-character"
+            >
+              確定建立
+            </button>
+          </div>
+        </div>
+      ) : (
+        <button
+          type="button"
+          className="btn-primary"
+          onClick={() => setConfirmPending(true)}
+          data-testid="btn-save-character"
+        >
+          出發冒險！
+        </button>
+      )}
     </ModalFrame>
   );
 }
@@ -794,8 +923,8 @@ export function LoginShareModal({
       {/* Multi-account & edit */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <span style={{ fontWeight: 900, fontSize: 13 }}>本機帳號切換</span>
-        <button type="button" className="small-btn" onClick={onEditCharacter}>
-          編輯外觀
+        <button type="button" className="small-btn secondary" onClick={onEditCharacter} data-testid="btn-view-character">
+          查看造型（唯讀）
         </button>
       </div>
       {store.accounts.map((a) => (
@@ -1037,8 +1166,21 @@ export function CloudConflictModal({ localAccount, cloudAccount, onChooseCloud, 
   );
 }
 
-export function SettingsModal({ settings, onChangeSettings, onClose }) {
+export function SettingsModal({
+  settings,
+  account,
+  onChangeSettings,
+  onOpenAssessment,
+  onOpenFeedback,
+  onClose,
+}) {
   const [showGuide, setShowGuide] = useState(false);
+  const retestUsed = Boolean(account?.assessment?.retestUsed);
+  const assessedBandLabel = account?.assessment?.assessedBand
+    ? BAND_LABELS[account.assessment.assessedBand]
+    : null;
+  const startVocabStage = (account?.assessment?.vocabStageOffset || 0) + 1;
+
   return (
     <ModalFrame title="⚙️ 遊戲設定" onClose={onClose} testId="settings-modal">
       <label className="list-card">
@@ -1110,9 +1252,32 @@ export function SettingsModal({ settings, onChangeSettings, onClose }) {
           data-testid="toggle-vibration"
         />
       </label>
-      <button type="button" className="small-btn secondary" onClick={() => setShowGuide((g) => !g)} data-testid="btn-toggle-guide">
-        {showGuide ? '收起玩法說明與音樂授權' : '📖 查看玩法說明與音樂授權'}
-      </button>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+        {account?.characterCreated && (
+          <button
+            type="button"
+            className={`small-btn ${retestUsed ? 'secondary' : ''}`}
+            disabled={retestUsed}
+            onClick={onOpenAssessment}
+            data-testid="btn-retest-assessment"
+          >
+            {retestUsed
+              ? `✅ 已重新評估程度（目前：${assessedBandLabel || '初級'} · 詞彙難度第 ${startVocabStage} 關）`
+              : '🎯 程度重新評估（限一次）'}
+          </button>
+        )}
+        <button
+          type="button"
+          className="small-btn"
+          onClick={onOpenFeedback}
+          data-testid="btn-open-feedback"
+        >
+          💬 意見回饋（回報 Bug / 建議）
+        </button>
+        <button type="button" className="small-btn secondary" onClick={() => setShowGuide((g) => !g)} data-testid="btn-toggle-guide">
+          {showGuide ? '收起玩法說明與音樂授權' : '📖 查看玩法說明與音樂授權'}
+        </button>
+      </div>
       {showGuide && (
         <div style={{ fontSize: 12, lineHeight: 1.5, background: '#f8fafc', padding: 10, borderRadius: 10, border: '1.5px solid #cbd5e1' }} data-testid="guide-content">
           <b>玩法說明：</b><br />
@@ -1198,6 +1363,332 @@ export function LegacyCompModal({ comp, onClose }) {
       <button type="button" className="btn-primary" onClick={onClose} data-testid="btn-legacy-comp-ok">
         收下獎勵
       </button>
+    </ModalFrame>
+  );
+}
+
+export function AssessmentModal({ isRetest = false, onComplete, onClose }) {
+  const [step, setStep] = useState('background'); // 'background' | 'quiz' | 'result'
+  const [selectedBg, setSelectedBg] = useState('none');
+  const [bank, setBank] = useState(null);
+  const [usedIds, setUsedIds] = useState(() => new Set());
+  const [currentBandIdx, setCurrentBandIdx] = useState(0);
+  const [currentQ, setCurrentQ] = useState(null);
+  const [answers, setAnswers] = useState([]);
+  const [result, setResult] = useState(null);
+
+  const startQuiz = () => {
+    const newBank = generateAssessmentBank();
+    const initBand = getInitialBandIndexForBackground(selectedBg);
+    const first = pickNextAssessmentQuestion(newBank, initBand, true, new Set());
+    setBank(newBank);
+    setUsedIds(new Set(first ? [first.question.id] : []));
+    setCurrentBandIdx(first ? first.bandIndex : initBand);
+    setCurrentQ(first ? first.question : null);
+    setAnswers([]);
+    setStep('quiz');
+  };
+
+  const handleAnswer = (optId) => {
+    if (!currentQ) return;
+    const isCorrect = optId === currentQ.wordObj.id;
+    const nextAnswers = [
+      ...answers,
+      { band: currentQ.band, isCorrect, bandIndex: currentBandIdx },
+    ];
+    const nextBand = isCorrect
+      ? Math.min(3, currentBandIdx + 1)
+      : Math.max(0, currentBandIdx - 1);
+
+    if (nextAnswers.length >= 12) {
+      const evalRes = evaluateAssessment({
+        backgroundId: selectedBg,
+        answers: nextAnswers,
+        finalBandIndex: nextBand,
+      });
+      setAnswers(nextAnswers);
+      setResult(evalRes);
+      setStep('result');
+      return;
+    }
+
+    const nextUsed = new Set(usedIds);
+    nextUsed.add(currentQ.id);
+    const nextPick = pickNextAssessmentQuestion(bank, nextBand, isCorrect, nextUsed);
+    if (!nextPick) {
+      const evalRes = evaluateAssessment({
+        backgroundId: selectedBg,
+        answers: nextAnswers,
+        finalBandIndex: nextBand,
+      });
+      setAnswers(nextAnswers);
+      setResult(evalRes);
+      setStep('result');
+      return;
+    }
+    nextUsed.add(nextPick.question.id);
+    setUsedIds(nextUsed);
+    setAnswers(nextAnswers);
+    setCurrentBandIdx(nextPick.bandIndex);
+    setCurrentQ(nextPick.question);
+  };
+
+  return (
+    <ModalFrame
+      title={
+        step === 'background'
+          ? '📊 英語程度評估（1/2）'
+          : step === 'quiz'
+          ? `📝 快速程度測驗（${answers.length + 1}/12）`
+          : '🎉 程度評估完成'
+      }
+      onClose={isRetest && step === 'background' ? onClose : undefined}
+      testId="assessment-modal"
+    >
+      {step === 'background' && (
+        <>
+          <div style={{ fontSize: 12, fontWeight: 800, color: '#475569', lineHeight: 1.5 }}>
+            請選擇您過去考過的英文檢定（接下來將進行 12 題四程度帶快速測驗，自動調整詞彙難度）：
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxHeight: 280, overflowY: 'auto' }}>
+            {EXAM_BACKGROUNDS.map((bg) => (
+              <button
+                key={bg.id}
+                type="button"
+                className={`list-card ${selectedBg === bg.id ? 'active' : ''}`}
+                onClick={() => setSelectedBg(bg.id)}
+                data-testid={`assessment-bg-${bg.id}`}
+                style={{
+                  cursor: 'pointer',
+                  textAlign: 'left',
+                  border: selectedBg === bg.id ? '2.5px solid #f97316' : '2px solid #1e1b18',
+                  background: selectedBg === bg.id ? '#fff7ed' : '#fff',
+                }}
+              >
+                <span style={{ fontWeight: 800, fontSize: 13 }}>{bg.label}</span>
+                <span style={{ fontSize: 11, color: '#64748b', fontWeight: 700 }}>{bg.group}</span>
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            className="btn-primary"
+            onClick={startQuiz}
+            data-testid="btn-start-assessment-quiz"
+          >
+            開始 12 題快速測驗
+          </button>
+        </>
+      )}
+
+      {step === 'quiz' && currentQ && (
+        <>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 12, fontWeight: 800 }}>
+            <span>程度帶：{BAND_LABELS[currentQ.band]}</span>
+            <span>第 {answers.length + 1} / 12 題</span>
+          </div>
+          <div style={{ height: 8, background: '#e2e8f0', borderRadius: 99, overflow: 'hidden', border: '1.5px solid #1e1b18' }}>
+            <div
+              style={{
+                width: `${((answers.length + 1) / 12) * 100}%`,
+                height: '100%',
+                background: '#38bdf8',
+                transition: 'width 0.2s',
+              }}
+            />
+          </div>
+          <div
+            style={{
+              background: '#f8fafc',
+              border: '2px solid #1e1b18',
+              borderRadius: 12,
+              padding: '14px 12px',
+              textAlign: 'center',
+            }}
+          >
+            <div style={{ fontSize: 22, fontWeight: 900, color: '#0f172a' }} data-testid="assessment-word">
+              {currentQ.wordObj.word}
+            </div>
+            {currentQ.wordObj.phonetic && (
+              <div style={{ fontSize: 12, color: '#64748b', marginTop: 2 }}>
+                {currentQ.wordObj.phonetic}
+              </div>
+            )}
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+            {currentQ.options.map((opt, idx) => (
+              <button
+                key={opt.id}
+                type="button"
+                className="small-btn secondary"
+                style={{ padding: '10px 8px', fontSize: 13, fontWeight: 800 }}
+                onClick={() => handleAnswer(opt.id)}
+                data-testid={`assessment-opt-${idx}`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+
+      {step === 'result' && result && (
+        <>
+          <div
+            data-testid="assessment-result-summary"
+            style={{
+              background: '#ecfdf5',
+              border: '2px solid #10b981',
+              borderRadius: 12,
+              padding: 12,
+              textAlign: 'center',
+            }}
+          >
+            <div style={{ fontSize: 13, fontWeight: 800, color: '#047857' }}>判定起始程度帶</div>
+            <div style={{ fontSize: 22, fontWeight: 900, color: '#065f46', margin: '4px 0' }}>
+              {result.assessedLabel}（第 {result.startVocabStage} 關詞彙難度）
+            </div>
+            <div style={{ fontSize: 12, fontWeight: 700, color: '#065f46' }}>
+              測驗答對 {result.totalCorrect} / {result.totalQuestions} 題
+            </div>
+          </div>
+          <div style={{ fontSize: 12, lineHeight: 1.5, color: '#475569', fontWeight: 700 }}>
+            • 地圖關卡進度與獎勵不跳關發放，維持從目前關卡冒險。<br />
+            • 太基礎的詞彙已自動標記為已學，戰鬥中不會再出現。<br />
+            • 戰鬥中連續快速答對會自動提升詞彙難度，連錯則自動降低。
+          </div>
+          <button
+            type="button"
+            className="btn-primary"
+            onClick={() => onComplete(result)}
+            data-testid="btn-finish-assessment"
+          >
+            開始冒險！
+          </button>
+        </>
+      )}
+    </ModalFrame>
+  );
+}
+
+const FEEDBACK_TYPES = ['bug', '太簡單', '太難', '建議', '其他'];
+
+export function FeedbackModal({ account, onSubmit, onClose }) {
+  const [type, setType] = useState('bug');
+  const [message, setMessage] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [result, setResult] = useState(null);
+  const screenSize =
+    typeof window !== 'undefined' ? `${window.innerWidth}x${window.innerHeight}` : 'unknown';
+
+  const handleSend = async () => {
+    setSubmitting(true);
+    const res = await onSubmit({
+      type,
+      message,
+      stage: account.stage || 1,
+      level: account.level || 1,
+      screenSize,
+    });
+    setSubmitting(false);
+    setResult(res);
+  };
+
+  return (
+    <ModalFrame title="💬 意見回饋" onClose={onClose} testId="feedback-modal">
+      {result?.ok ? (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div
+            data-testid="feedback-success"
+            style={{
+              background: '#dcfce7',
+              border: '2px solid #16a34a',
+              borderRadius: 12,
+              padding: 12,
+              fontSize: 13,
+              fontWeight: 800,
+              color: '#166534',
+              textAlign: 'center',
+              lineHeight: 1.6,
+            }}
+          >
+            🙏 感謝您的寶貴意見！<br />
+            回饋編號：<b data-testid="feedback-id">{result.feedbackId}</b>
+          </div>
+          <button type="button" className="btn-primary" onClick={onClose} data-testid="btn-feedback-done">
+            完成
+          </button>
+        </div>
+      ) : (
+        <>
+          <div>
+            <div style={{ fontSize: 12, fontWeight: 800, marginBottom: 6 }}>回饋類型</div>
+            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+              {FEEDBACK_TYPES.map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  className={`small-btn ${type === t ? '' : 'secondary'}`}
+                  onClick={() => setType(t)}
+                  data-testid={`feedback-type-${t}`}
+                >
+                  {t}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div>
+            <div style={{ fontSize: 12, fontWeight: 800, marginBottom: 4 }}>說明內容</div>
+            <textarea
+              rows={4}
+              maxLength={600}
+              placeholder="請描述您遇到的問題或建議..."
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              data-testid="input-feedback-message"
+              style={{
+                width: '100%',
+                padding: '8px 10px',
+                borderRadius: 10,
+                border: '2px solid #1e1b18',
+                fontWeight: 700,
+                fontSize: 13,
+                resize: 'vertical',
+              }}
+            />
+          </div>
+          <div
+            data-testid="feedback-meta"
+            style={{
+              fontSize: 11,
+              fontWeight: 700,
+              color: '#475569',
+              background: '#f1f5f9',
+              padding: '6px 10px',
+              borderRadius: 8,
+            }}
+          >
+            自動附帶資訊：第 {account.stage || 1} 關 · Lv.{account.level || 1} · 畫面 {screenSize}
+          </div>
+          {result?.error && (
+            <div
+              data-testid="feedback-error"
+              style={{ fontSize: 12, fontWeight: 800, color: '#dc2626' }}
+            >
+              {result.error}
+            </div>
+          )}
+          <button
+            type="button"
+            className="btn-primary"
+            disabled={submitting || !message.trim()}
+            onClick={handleSend}
+            data-testid="btn-submit-feedback"
+          >
+            {submitting ? '送出中...' : '送出回饋'}
+          </button>
+        </>
+      )}
     </ModalFrame>
   );
 }

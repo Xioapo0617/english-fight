@@ -84,6 +84,16 @@ export function createDefaultAccountData(overrides = {}) {
     uid: null,
     milestoneCompensationClaimed: true,
     pendingMilestoneCompensation: false,
+    assessment: {
+      completed: false,
+      background: null,
+      assessedBand: null,
+      vocabStageOffset: 0,
+      dynamicBandShift: 0,
+      retestUsed: false,
+      autoMasteredCount: 0,
+      completedAt: null,
+    },
     ...overrides,
   };
 }
@@ -111,11 +121,23 @@ export function migrateSaveData(raw, todayStr = getTodayStr()) {
   const needsLegacyComp =
     migratedLevel >= 5 && raw.milestoneCompensationClaimed !== true;
 
+  const isAlreadyCreated =
+    raw.characterCreated ??
+    Boolean(
+      (raw.name && raw.gender) ||
+        (Number(raw.stage) || 1) > 1 ||
+        (Number(raw.level) || 1) > 1 ||
+        Object.keys(raw.learned || {}).length > 0
+    );
+
   // Preserve old stage, gold, inventory, equipped, learned, wrongPool
   const migrated = {
     ...base,
     ...raw,
-    characterCreated: raw.characterCreated ?? Boolean(raw.name && raw.gender),
+    characterCreated: Boolean(isAlreadyCreated),
+    assessment: raw.assessment
+      ? { ...base.assessment, ...raw.assessment }
+      : { ...base.assessment, completed: Boolean(isAlreadyCreated), retestUsed: false },
     stage: Math.max(1, Number(raw.stage) || 1),
     maxStage: Math.max(1, Number(raw.maxStage) || Number(raw.stage) || 1),
     gold: Math.max(0, Number.isFinite(raw.gold) ? raw.gold : base.gold),

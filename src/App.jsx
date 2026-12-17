@@ -3,12 +3,14 @@ import ChibiHero from './components/art/ChibiHero.jsx';
 import MapScreen from './components/MapScreen.jsx';
 import BattleScreen from './components/BattleScreen.jsx';
 import {
+  AssessmentModal,
   BossModal,
   CharacterModal,
   CloudConflictModal,
   CodexModal,
   DailyTasksModal,
   EquipmentModal,
+  FeedbackModal,
   LeaderboardModal,
   LegacyCompModal,
   LevelUpModal,
@@ -17,6 +19,7 @@ import {
   ShopModal,
   WrongPoolModal,
 } from './components/Modals.jsx';
+import { applyAssessmentToAccount } from './engine/assessment.js';
 import {
   applyExpGain,
   canEquipRarity,
@@ -56,6 +59,7 @@ import {
   redeemShareCodeCloud,
   signInWithGoogle,
   signOutGoogle,
+  submitFeedback,
   subscribeAuth,
   uploadCloudSave,
 } from './services/cloudSync.js';
@@ -122,6 +126,8 @@ export default function App() {
   useEffect(() => {
     if (!account.characterCreated) {
       setModal('character');
+    } else if (!account.assessment?.completed) {
+      setModal('assessment');
     } else if (account.pendingMilestoneCompensation) {
       const comp = computeLegacyMilestoneCompensation(account.level || 1);
       setStore((prev) => ({
@@ -275,6 +281,11 @@ export default function App() {
   }, [account.dirty, account.updatedAt, cloudUser, isOnline, conflictCloudAccount, syncNow]);
 
   const handleSaveCharacter = ({ name, gender, hairColor, capeColor }) => {
+    if (account.characterCreated) {
+      setModal(null);
+      return;
+    }
+    const needsAssessment = !account.assessment?.completed;
     updateActiveAccount((a) => ({
       ...a,
       name,
@@ -283,6 +294,13 @@ export default function App() {
       capeColor,
       characterCreated: true,
     }));
+    setModal(needsAssessment ? 'assessment' : null);
+  };
+
+  const handleCompleteAssessment = (result) => {
+    updateActiveAccount((a) =>
+      applyAssessmentToAccount(a, result, Boolean(a.assessment?.completed))
+    );
     setModal(null);
   };
 
@@ -407,6 +425,10 @@ export default function App() {
         inventory: nextInventory,
         learned: nextLearned,
         wrongPool: nextWrong,
+        assessment:
+          typeof res.dynamicBandShift === 'number'
+            ? { ...(a.assessment || {}), dynamicBandShift: res.dynamicBandShift }
+            : a.assessment,
         stats: {
           ...a.stats,
           totalCorrect: (a.stats?.totalCorrect || 0) + res.correctCount,
@@ -583,7 +605,20 @@ export default function App() {
   };
 
   const handleCreateAccount = (nickname) => {
-    const newAcc = createDefaultAccountData({ name: nickname, characterCreated: true });
+    const newAcc = createDefaultAccountData({
+      name: nickname,
+      characterCreated: true,
+      assessment: {
+        completed: true,
+        background: null,
+        assessedBand: null,
+        vocabStageOffset: 0,
+        dynamicBandShift: 0,
+        retestUsed: false,
+        autoMasteredCount: 0,
+        completedAt: null,
+      },
+    });
     setStore((prev) => ({
       ...prev,
       activeId: newAcc.id,
@@ -692,7 +727,7 @@ export default function App() {
           stage={battle.stage}
           isBossChallenge={battle.isBossChallenge}
           settings={store.settings}
-          isPaused={modal === 'settings'}
+          isPaused={modal === 'settings' || modal === 'feedback' || modal === 'assessment'}
           onUseConsumable={handleUseConsumable}
           onBattleEnd={handleBattleEnd}
           onRetreat={() => setBattle(null)}
@@ -798,8 +833,30 @@ export default function App() {
       {modal === 'settings' && (
         <SettingsModal
           settings={store.settings}
+          account={account}
           onChangeSettings={(patch) =>
             setStore((p) => ({ ...p, settings: { ...p.settings, ...patch } }))
+          }
+          onOpenAssessment={() => setModal('assessment')}
+          onOpenFeedback={() => setModal('feedback')}
+          onClose={() => setModal(null)}
+        />
+      )}
+      {modal === 'assessment' && (
+        <AssessmentModal
+          isRetest={Boolean(account.assessment?.completed)}
+          onComplete={handleCompleteAssessment}
+          onClose={() => setModal(null)}
+        />
+      )}
+      {modal === 'feedback' && (
+        <FeedbackModal
+          account={account}
+          onSubmit={(payload) =>
+            submitFeedback({
+              ...payload,
+              uid: cloudUser?.uid || null,
+            })
           }
           onClose={() => setModal(null)}
         />

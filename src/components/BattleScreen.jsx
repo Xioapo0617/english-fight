@@ -4,7 +4,7 @@ import ChibiMonster from './art/ChibiMonster.jsx';
 import { ConsumableIcon } from './art/EquipIcon.jsx';
 import { CONSUMABLES, EQUIPMENT_MAP } from '../data/equipment.js';
 import { getWaveMonsters } from '../data/monsters.js';
-import { pickDistractors, selectStageWords } from '../engine/vocabSelector.js';
+import { pickAdaptiveWord, pickDistractors, selectStageWords } from '../engine/vocabSelector.js';
 import {
   calcHeroDamage,
   calcMonsterDamage,
@@ -67,9 +67,21 @@ export default function BattleScreen({
 }) {
   const stats = useMemo(() => computeHeroStats(account), [account]);
   const waves = useMemo(() => getWaveMonsters(stage, isBossChallenge), [stage, isBossChallenge]);
+  const vocabStageOffset = account.assessment?.vocabStageOffset || 0;
+  const [dynamicBandShift, setDynamicBandShift] = useState(
+    () => account.assessment?.dynamicBandShift || 0
+  );
+  const dynamicBandShiftRef = useRef(dynamicBandShift);
+  const fastCorrectStreakRef = useRef(0);
+  const adaptiveWrongStreakRef = useRef(0);
+
   const stageWords = useMemo(
-    () => selectStageWords(stage, account.learned, account.wrongPool),
-    [stage]
+    () =>
+      selectStageWords(stage, account.learned, account.wrongPool, Math.random, {
+        vocabStageOffset,
+        dynamicBandShift: account.assessment?.dynamicBandShift || 0,
+      }),
+    [stage, vocabStageOffset]
   );
 
   const [waveIdx, setWaveIdx] = useState(0);
@@ -189,14 +201,22 @@ export default function BattleScreen({
     setMatchLines(lines);
   }, [matchedIds, question]);
 
-  const advanceQuestion = (forceNonListening = false) => {
+  const advanceQuestion = (forceNonListening = false, useAdaptivePick = false) => {
     const nextQIdx = qIndex + 1;
     const nextWIdx = (wordCursor + 1) % stageWords.length;
     let nextType = QUESTION_TYPES[nextQIdx % QUESTION_TYPES.length];
     if (forceNonListening && nextType === 'listening') {
       nextType = 'vocab';
     }
-    const nextWord = stageWords[nextWIdx];
+    const nextWord = useAdaptivePick
+      ? pickAdaptiveWord({
+          stage,
+          vocabStageOffset,
+          dynamicBandShift: dynamicBandShiftRef.current,
+          learned: { ...account.learned, ...learnedUpdates },
+          excludeIds: new Set([question.wordObj?.id].filter(Boolean)),
+        })
+      : stageWords[nextWIdx];
     const nextQ = buildQuestion(nextType, nextWord, stageWords);
     setQIndex(nextQIdx);
     setWordCursor(nextWIdx);
@@ -270,6 +290,7 @@ export default function BattleScreen({
         wrongUpdates: finalWrong,
         expBreakdown,
         totalExp,
+        dynamicBandShift: dynamicBandShiftRef.current,
       });
     } else {
       setBattleResult({
@@ -285,6 +306,7 @@ export default function BattleScreen({
         wrongUpdates: finalWrong,
         expBreakdown,
         totalExp,
+        dynamicBandShift: dynamicBandShiftRef.current,
       });
     }
   };
@@ -331,6 +353,22 @@ export default function BattleScreen({
     setExpStats(nextExpStats);
 
     const speedRatio = timeLeft / question.timeLimit;
+    const isFast = speedRatio >= (isMatchingFinisher ? 0.45 : 0.55);
+    adaptiveWrongStreakRef.current = 0;
+    let shiftChanged = false;
+    if (isFast) {
+      fastCorrectStreakRef.current += 1;
+      if (fastCorrectStreakRef.current >= 3 && dynamicBandShiftRef.current < 2) {
+        dynamicBandShiftRef.current += 1;
+        setDynamicBandShift(dynamicBandShiftRef.current);
+        fastCorrectStreakRef.current = 0;
+        shiftChanged = true;
+        spawnFloat('hero', '📈 難度提升!', '#38bdf8');
+      }
+    } else {
+      fastCorrectStreakRef.current = 0;
+    }
+
     const dmg = calcHeroDamage({
       atk: stats.atk,
       combo: newCombo,
@@ -346,7 +384,7 @@ export default function BattleScreen({
         setWaveIdx(nextWave);
         setMonsterHp(getMonsterMaxHp(stage, waves[nextWave].role));
         setWrongStreak(0);
-        setTimeout(() => advanceQuestion(), 320);
+        setTimeout(() => advanceQuestion(false, shiftChanged || dynamicBandShiftRef.current !== 0), 320);
       } else {
         setMonsterHp(0);
         // Clear heal 30%
@@ -355,7 +393,7 @@ export default function BattleScreen({
       }
     } else {
       setMonsterHp(nextMonsterHp);
-      setTimeout(() => advanceQuestion(), 320);
+      setTimeout(() => advanceQuestion(false, shiftChanged || dynamicBandShiftRef.current !== 0), 320);
     }
   };
 
@@ -371,6 +409,16 @@ export default function BattleScreen({
 
     setCombo(0);
     setWrongCount((c) => c + 1);
+    fastCorrectStreakRef.current = 0;
+    adaptiveWrongStreakRef.current += 1;
+    let shiftChanged = false;
+    if (adaptiveWrongStreakRef.current >= 2 && dynamicBandShiftRef.current > -2) {
+      dynamicBandShiftRef.current -= 1;
+      setDynamicBandShift(dynamicBandShiftRef.current);
+      adaptiveWrongStreakRef.current = 0;
+      shiftChanged = true;
+      spawnFloat('hero', '📉 難度調整', '#a78bfa');
+    }
     const variance = 0.95 + Math.random() * 0.1;
     const dmg = calcMonsterDamage({
       maxHp: stats.maxHp,
@@ -404,9 +452,9 @@ export default function BattleScreen({
       return;
     }
     if (!isTimeout) {
-      setTimeout(() => advanceQuestion(), 420);
+      setTimeout(() => advanceQuestion(false, shiftChanged || dynamicBandShiftRef.current !== 0), 420);
     } else {
-      advanceQuestion();
+      advanceQuestion(false, shiftChanged || dynamicBandShiftRef.current !== 0);
     }
   };
 

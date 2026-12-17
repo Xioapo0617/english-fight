@@ -35,5 +35,14 @@ service cloud.firestore {
         && request.auth.uid == resource.data.toUid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['claimedByTo']);
     }
+
+    // 意見回饋：只允許登入者新增、不可讀別人的
+    match /feedback/{feedbackId} {
+      allow create: if request.auth != null
+        && request.resource.data.uid == request.auth.uid;
+      allow read: if request.auth != null
+        && resource.data.uid == request.auth.uid;
+      allow update, delete: if false;
+    }
   }
 }

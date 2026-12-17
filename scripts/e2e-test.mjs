@@ -96,13 +96,35 @@ async function run() {
     const preUnlock = await page.evaluate(() => window.__bgmManager.getDebugState());
     if (preUnlock.unlocked) throw new Error('BGM should not be unlocked before user gesture');
 
-    // 1. Character Creation (first click unlocks BGM on village track)
+    // 1. Character Creation (first click unlocks BGM on village track) + lock warning
     await page.getByTestId('character-modal').waitFor();
     await page.getByTestId('input-hero-name').fill('測試勇者');
     await page.getByTestId('btn-gender-female').click();
     await page.getByTestId('btn-save-character').click();
+    await page.getByTestId('character-lock-warning').waitFor();
+    await page.screenshot({ path: resolve(SCREENSHOT_DIR, 'char-lock-warning-390x844.png') });
+    await page.getByTestId('btn-confirm-create-character').click();
+
+    // 1b. Post-creation Placement Assessment (exam background + 12-question adaptive quiz)
+    await page.getByTestId('assessment-modal').waitFor();
+    await page.getByTestId('assessment-bg-none').click();
+    await page.screenshot({ path: resolve(SCREENSHOT_DIR, 'assessment-bg-390x844.png') });
+    await page.getByTestId('btn-start-assessment-quiz').click();
+    for (let qi = 0; qi < 12; qi++) {
+      await page.getByTestId('assessment-word').waitFor();
+      await page.getByTestId('assessment-opt-0').click();
+    }
+    await page.getByTestId('assessment-result-summary').waitFor();
+    await page.screenshot({ path: resolve(SCREENSHOT_DIR, 'assessment-result-390x844.png') });
+    await page.getByTestId('btn-finish-assessment').click();
     await page.waitForTimeout(300);
     await assertOneScreen(page, 'Home 390x844', 390, 844);
+
+    // 1c. Verify hero profile is read-only after creation
+    await page.getByTestId('btn-hero-profile').click();
+    await page.getByTestId('character-locked-notice').waitFor();
+    await page.screenshot({ path: resolve(SCREENSHOT_DIR, 'character-readonly-390x844.png') });
+    await page.getByTestId('btn-close-character-readonly').click();
 
     // 2. Login & Share Code (create friend account first so valid code exists, reject unknown code)
     await page.getByTestId('btn-login-share').click();
@@ -193,8 +215,20 @@ async function run() {
     await page.getByTestId('btn-toggle-guide').click();
     const guideText = await page.getByTestId('guide-content').textContent();
     if (!guideText.includes('OpenGameArt CC0')) throw new Error('Missing BGM license credits in guide');
+    await page.getByTestId('btn-retest-assessment').waitFor();
     await page.waitForTimeout(200);
     await page.screenshot({ path: resolve(SCREENSHOT_DIR, 'settings-bgm-390x844.png') });
+
+    // 4c. Feedback Modal from Settings (verify auto-attached stage, level, screen size)
+    await page.getByTestId('btn-open-feedback').click();
+    await page.getByTestId('feedback-modal').waitFor();
+    await page.getByTestId('feedback-type-建議').click();
+    await page.getByTestId('input-feedback-message').fill('建議增加更多每日任務');
+    const fbMeta = await page.getByTestId('feedback-meta').textContent();
+    if (!fbMeta.includes('390x844') || !fbMeta.includes('Lv.1')) {
+      throw new Error(`Expected stage/level/screenSize in feedback meta, got: ${fbMeta}`);
+    }
+    await page.screenshot({ path: resolve(SCREENSHOT_DIR, 'feedback-modal-390x844.png') });
     await page.locator('.modal-close').click();
 
     // 5. Battle at 390x844 first (verify track switches to 'battle' and TTS ducks BGM!)

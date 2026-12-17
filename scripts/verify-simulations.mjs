@@ -26,7 +26,13 @@ import {
   SEVEN_DAY_REWARDS,
   SHOP_TOTAL_PRICE,
 } from '../src/engine/economy.js';
-import { selectStageWords } from '../src/engine/vocabSelector.js';
+import { getShiftedBandWeights, pickAdaptiveWord, selectStageWords } from '../src/engine/vocabSelector.js';
+import {
+  applyAssessmentToAccount,
+  evaluateAssessment,
+  generateAssessmentBank,
+  pickNextAssessmentQuestion,
+} from '../src/engine/assessment.js';
 import { ALL_VOCAB } from '../src/data/vocab.js';
 import {
   applyExpGain,
@@ -356,3 +362,92 @@ assert.equal(bgmManager.getDebugState().activeTrack, null);
 
 console.log('\n=== 6. 跨裝置同步、衝突偵測、分享代碼與 Firestore 規則驗證 ===');
 console.log('衝突偵測: true, 排行榜排序: true, 分享代碼防呆: true, 安全規則與錯誤碼檢查: true');
+
+// ==========================================
+// 7. 程度評估、難度即時調整、舊玩家鎖定與 feedback 規則驗證
+// ==========================================
+const bank = generateAssessmentBank();
+assert.equal(bank.elementary.length, 3);
+assert.equal(bank.intermediate.length, 3);
+assert.equal(bank.upper_intermediate.length, 3);
+assert.equal(bank.advanced.length, 3);
+
+// Simulate 12-question adaptive quiz
+const usedQ = new Set();
+let bIdx = 0;
+const simAnswers = [];
+for (let i = 0; i < 12; i++) {
+  const picked = pickNextAssessmentQuestion(bank, bIdx, true, usedQ);
+  assert.ok(picked && picked.question, `第 ${i + 1} 題應成功選題`);
+  usedQ.add(picked.question.id);
+  const ok = i < 7; // 7 correct, 5 wrong -> intermediate/upper
+  simAnswers.push({ band: picked.question.band, isCorrect: ok, bandIndex: picked.bandIndex });
+  bIdx = ok ? Math.min(3, picked.bandIndex + 1) : Math.max(0, picked.bandIndex - 1);
+}
+assert.equal(usedQ.size, 12);
+
+const midEval = evaluateAssessment({
+  backgroundId: 'gept_intermediate',
+  answers: Array.from({ length: 12 }, (_, idx) => ({
+    band: 'intermediate',
+    isCorrect: idx < 6,
+    bandIndex: 1,
+  })),
+  finalBandIndex: 1,
+});
+assert.equal(midEval.assessedBand, 'intermediate');
+assert.equal(midEval.startVocabStage, 20);
+assert.equal(midEval.vocabStageOffset, 19);
+assert.deepEqual(midEval.masteredBands, ['elementary']);
+
+const newHero = createDefaultAccountData({ name: '測驗勇者', characterCreated: true });
+const assessedHero = applyAssessmentToAccount(newHero, midEval, false);
+assert.equal(assessedHero.stage, 1, '程度評估不跳關地圖進度');
+assert.equal(assessedHero.maxStage, 1, '程度評估不跳關 maxStage');
+assert.equal(assessedHero.gold, 30, '程度評估不發放跳關金幣');
+assert.equal(assessedHero.assessment.vocabStageOffset, 19);
+assert.equal(assessedHero.assessment.retestUsed, false);
+
+// Ensure elementary autoMastered words do not appear in selectStageWords or pickAdaptiveWord
+const stageWordsAfter = selectStageWords(1, assessedHero.learned, {}, Math.random, {
+  vocabStageOffset: assessedHero.assessment.vocabStageOffset,
+  dynamicBandShift: 0,
+});
+assert.ok(
+  stageWordsAfter.every((w) => w.band !== 'elementary'),
+  '太基礎的初級詞彙自動標已學後不應再出現在關卡選詞'
+);
+const adaptiveUp = pickAdaptiveWord({
+  stage: 1,
+  vocabStageOffset: 19,
+  dynamicBandShift: 2,
+  learned: assessedHero.learned,
+});
+assert.ok(adaptiveUp && adaptiveUp.band !== 'elementary', '即時調高難度不應選到已標自動精通之初級詞');
+
+// Dynamic band shift weights move toward harder bands
+const baseW = getShiftedBandWeights(1, 0, 0);
+const shiftedUpW = getShiftedBandWeights(1, 0, 2);
+assert.ok(shiftedUpW.upper_intermediate + shiftedUpW.advanced > baseW.upper_intermediate + baseW.advanced);
+
+// Old player migration locks appearance and allows 1 retest
+const legacyLocked = migrateSaveData({ name: '老玩家', stage: 12, level: 8, gold: 400 });
+assert.equal(legacyLocked.characterCreated, true, '舊玩家應直接鎖定現有造型');
+assert.equal(legacyLocked.assessment.completed, true);
+assert.equal(legacyLocked.assessment.retestUsed, false, '舊玩家可在設定重新評估一次');
+
+// Feedback Firestore rules check
+assert.ok(rulesText.includes('match /feedback/{feedbackId}'), '應包含 feedback 集合規則');
+assert.ok(
+  rulesText.includes('allow create: if request.auth != null') &&
+    rulesText.includes('request.resource.data.uid == request.auth.uid'),
+  'feedback 只允許登入者新增自己的紀錄'
+);
+assert.ok(
+  rulesText.includes('allow read: if request.auth != null') &&
+    rulesText.includes('resource.data.uid == request.auth.uid'),
+  'feedback 不可讀別人的紀錄'
+);
+
+console.log('\n=== 7. 程度評估、難度即時調整、舊玩家鎖定與 feedback 規則驗證 ===');
+console.log('4x3 測驗與不跳關: true, 自動標已學排除: true, 舊玩家鎖定與重測: true, feedback 規則: true');

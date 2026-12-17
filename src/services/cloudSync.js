@@ -343,3 +343,38 @@ export async function fetchGlobalLeaderboard(limitCount = 50) {
   const list = snap.docs.map((d) => ({ ...d.data(), uid: d.id }));
   return sortLeaderboardEntries(list).slice(0, limitCount);
 }
+
+export function createFeedbackId() {
+  const ts = Date.now().toString(36).toUpperCase();
+  const rand = Math.random().toString(36).slice(2, 6).toUpperCase();
+  return `FB-${ts}-${rand}`;
+}
+
+export async function submitFeedback({ uid, type, message, stage, level, screenSize }) {
+  const cleanMessage = String(message || '').trim();
+  if (!cleanMessage) {
+    return { ok: false, error: '請輸入意見說明內容' };
+  }
+  if (!isFirebaseConfigured() || !db) {
+    return { ok: false, error: '尚未設定 Firebase，目前無法送出雲端回饋' };
+  }
+  if (!uid) {
+    return { ok: false, error: '請先於「登入/分享」使用 Google 登入後再送出意見回饋' };
+  }
+  try {
+    const feedbackId = createFeedbackId();
+    await setDoc(doc(db, 'feedback', feedbackId), {
+      id: feedbackId,
+      uid,
+      type: String(type || '其他'),
+      message: cleanMessage,
+      stage: Math.max(1, Number(stage) || 1),
+      level: Math.max(1, Number(level) || 1),
+      screenSize: String(screenSize || ''),
+      createdAt: Date.now(),
+    });
+    return { ok: true, feedbackId };
+  } catch (err) {
+    return { ok: false, error: `送出失敗：${formatSyncError(err)}` };
+  }
+}
