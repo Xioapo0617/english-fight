@@ -1,18 +1,40 @@
-// Auto-verified topic tags for all 1,126 vocabulary words
+// Curated topic tags for all 1126 vocabulary words
 // Topics: travel (旅遊), business (工作商務), daily (日常生活), exam (考試), tech (科技), health (健康醫療)
 export const VOCAB_TOPICS = [
-  { id: 'travel', label: '旅遊', icon: '✈️' },
-  { id: 'business', label: '工作商務', icon: '💼' },
-  { id: 'daily', label: '日常生活', icon: '🏠' },
-  { id: 'exam', label: '考試', icon: '📝' },
-  { id: 'tech', label: '科技', icon: '💻' },
-  { id: 'health', label: '健康醫療', icon: '🏥' },
+  {
+    "id": "travel",
+    "label": "旅遊",
+    "icon": "✈️"
+  },
+  {
+    "id": "business",
+    "label": "工作商務",
+    "icon": "💼"
+  },
+  {
+    "id": "daily",
+    "label": "日常生活",
+    "icon": "🏠"
+  },
+  {
+    "id": "exam",
+    "label": "考試",
+    "icon": "📝"
+  },
+  {
+    "id": "tech",
+    "label": "科技",
+    "icon": "💻"
+  },
+  {
+    "id": "health",
+    "label": "健康醫療",
+    "icon": "🏥"
+  }
 ];
 
 export const VOCAB_TOPIC_MAP = {
   "school": [
-    "travel",
-    "health",
     "exam"
   ],
   "student": [
@@ -22,22 +44,18 @@ export const VOCAB_TOPIC_MAP = {
     "exam"
   ],
   "book": [
-    "travel",
     "exam"
   ],
   "friend": [
-    "travel",
     "daily"
   ],
   "family": [
     "daily"
   ],
   "morning": [
-    "health",
     "daily"
   ],
   "water": [
-    "travel",
     "health",
     "daily"
   ],
@@ -45,27 +63,22 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "work": [
-    "travel",
     "business",
     "daily"
   ],
   "home": [
-    "travel",
     "daily"
   ],
   "time": [
-    "business"
+    "daily"
   ],
   "day": [
-    "travel",
     "daily"
   ],
   "week": [
-    "business",
     "daily"
   ],
   "month": [
-    "business",
     "daily"
   ],
   "year": [
@@ -81,7 +94,6 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "window": [
-    "travel",
     "daily"
   ],
   "table": [
@@ -91,16 +103,17 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "desk": [
-    "daily"
+    "daily",
+    "business"
   ],
   "pen": [
-    "business"
+    "daily"
   ],
   "paper": [
     "exam"
   ],
   "bag": [
-    "tech"
+    "daily"
   ],
   "phone": [
     "tech"
@@ -121,31 +134,25 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "park": [
-    "travel",
-    "health"
+    "travel"
   ],
   "store": [
-    "daily"
+    "daily",
+    "travel"
   ],
   "money": [
-    "tech",
     "daily"
   ],
   "price": [
-    "business",
     "daily"
   ],
   "buy": [
-    "business",
-    "health",
     "daily"
   ],
   "sell": [
-    "business",
     "daily"
   ],
   "pay": [
-    "business",
     "daily"
   ],
   "eat": [
@@ -167,12 +174,9 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "read": [
-    "tech",
     "exam"
   ],
   "write": [
-    "business",
-    "tech",
     "exam"
   ],
   "speak": [
@@ -185,11 +189,9 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "watch": [
-    "business",
     "daily"
   ],
   "help": [
-    "business",
     "daily"
   ],
   "learn": [
@@ -202,7 +204,7 @@ export const VOCAB_TOPIC_MAP = {
     "exam"
   ],
   "play": [
-    "exam"
+    "daily"
   ],
   "music": [
     "daily"
@@ -214,15 +216,13 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "game": [
-    "business",
     "daily"
   ],
   "name": [
-    "exam",
     "daily"
   ],
   "number": [
-    "tech"
+    "daily"
   ],
   "color": [
     "daily"
@@ -231,29 +231,27 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "weather": [
-    "travel"
+    "daily"
   ],
   "rain": [
-    "travel"
+    "daily"
   ],
   "sun": [
-    "travel"
+    "daily"
   ],
   "wind": [
-    "travel"
+    "daily"
   ],
   "hot": [
     "daily"
   ],
   "cold": [
-    "health",
     "daily"
   ],
   "warm": [
     "daily"
   ],
   "cool": [
-    "exam",
     "daily"
   ],
   "big": [
@@ -263,29 +261,28 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "long": [
-    "business"
+    "daily"
   ],
   "short": [
     "daily"
   ],
   "new": [
-    "business"
+    "daily"
   ],
   "old": [
-    "travel"
+    "daily"
   ],
   "good": [
-    "health"
+    "daily"
   ],
   "bad": [
-    "health",
     "daily"
   ],
   "fast": [
-    "travel"
+    "daily"
   ],
   "slow": [
-    "travel"
+    "daily"
   ],
   "easy": [
     "exam"
@@ -307,17 +304,16 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "open": [
-    "travel"
+    "daily"
   ],
   "close": [
-    "travel"
+    "daily"
   ],
   "start": [
-    "daily",
-    "travel"
+    "daily"
   ],
   "stop": [
-    "travel"
+    "daily"
   ],
   "finish": [
     "exam",
@@ -327,13 +323,13 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "meet": [
-    "daily"
+    "daily",
+    "business"
   ],
   "call": [
-    "travel"
+    "daily"
   ],
   "send": [
-    "tech",
     "daily"
   ],
   "ask": [
@@ -346,7 +342,7 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "take": [
-    "health"
+    "daily"
   ],
   "bring": [
     "daily"
@@ -358,24 +354,21 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "keep": [
-    "business"
+    "daily"
   ],
   "find": [
-    "daily",
-    "travel"
+    "daily"
   ],
   "lose": [
-    "travel"
+    "daily"
   ],
   "use": [
-    "tech"
+    "daily"
   ],
   "make": [
-    "exam",
     "daily"
   ],
   "build": [
-    "business",
     "exam"
   ],
   "cook": [
@@ -389,35 +382,31 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "show": [
-    "travel",
     "daily"
   ],
   "tell": [
-    "business"
+    "daily"
   ],
   "say": [
-    "business"
+    "daily"
   ],
   "know": [
-    "exam",
     "daily"
   ],
   "think": [
-    "business",
-    "tech"
+    "daily"
   ],
   "want": [
     "daily"
   ],
   "need": [
-    "business"
+    "daily"
   ],
   "like": [
-    "business",
     "daily"
   ],
   "love": [
-    "travel"
+    "daily"
   ],
   "hope": [
     "daily"
@@ -426,12 +415,10 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "check": [
-    "travel",
-    "health"
+    "daily"
   ],
   "plan": [
-    "travel",
-    "business"
+    "daily"
   ],
   "visit": [
     "daily"
@@ -440,22 +427,19 @@ export const VOCAB_TOPIC_MAP = {
     "travel"
   ],
   "trip": [
-    "travel",
-    "business"
+    "travel"
   ],
   "hotel": [
     "travel"
   ],
   "ticket": [
-    "travel",
-    "tech"
+    "travel"
   ],
   "map": [
     "travel",
     "daily"
   ],
   "bank": [
-    "travel",
     "business"
   ],
   "hospital": [
@@ -476,7 +460,6 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "tired": [
-    "travel",
     "health"
   ],
   "hungry": [
@@ -492,7 +475,6 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "ready": [
-    "health",
     "daily"
   ],
   "safe": [
@@ -511,13 +493,13 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "heavy": [
-    "travel"
+    "daily"
   ],
   "light": [
     "daily"
   ],
   "high": [
-    "travel"
+    "daily"
   ],
   "low": [
     "exam"
@@ -532,17 +514,12 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "different": [
-    "exam",
-    "daily",
-    "travel"
+    "daily"
   ],
   "important": [
-    "tech",
-    "health",
     "exam"
   ],
   "special": [
-    "business",
     "daily"
   ],
   "popular": [
@@ -567,20 +544,18 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "angry": [
-    "business",
     "daily"
   ],
   "afraid": [
     "daily"
   ],
   "sure": [
-    "tech"
+    "daily"
   ],
   "true": [
     "daily"
   ],
   "right": [
-    "travel",
     "daily"
   ],
   "wrong": [
@@ -593,39 +568,37 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "back": [
-    "travel",
-    "exam"
+    "daily"
   ],
   "side": [
-    "travel"
+    "daily"
   ],
   "top": [
-    "travel"
+    "daily"
   ],
   "bottom": [
-    "business"
+    "daily"
   ],
   "inside": [
     "daily"
   ],
   "outside": [
-    "exam"
+    "daily"
   ],
   "near": [
-    "health"
+    "daily"
   ],
   "far": [
-    "travel"
+    "daily"
   ],
   "between": [
-    "business"
+    "daily"
   ],
   "under": [
     "daily"
   ],
   "above": [
-    "daily",
-    "travel"
+    "daily"
   ],
   "snack": [
     "health",
@@ -636,10 +609,12 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "lunch": [
-    "daily"
+    "daily",
+    "health"
   ],
   "dinner": [
-    "daily"
+    "daily",
+    "health"
   ],
   "coffee": [
     "health",
@@ -706,7 +681,6 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "shirt": [
-    "business",
     "daily"
   ],
   "pants": [
@@ -716,7 +690,6 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "hat": [
-    "travel",
     "daily"
   ],
   "coat": [
@@ -745,12 +718,10 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "card": [
-    "tech",
-    "exam",
     "daily"
   ],
   "picture": [
-    "travel"
+    "daily"
   ],
   "photo": [
     "travel",
@@ -763,50 +734,42 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "holiday": [
-    "travel",
-    "business"
+    "travel"
   ],
   "weekend": [
-    "business",
     "daily"
   ],
   "season": [
     "daily"
   ],
   "spring": [
-    "daily",
-    "travel"
+    "daily"
   ],
   "summer": [
     "daily"
   ],
   "autumn": [
-    "daily",
-    "travel"
+    "daily"
   ],
   "winter": [
     "daily"
   ],
   "tree": [
-    "daily",
-    "travel"
+    "daily"
   ],
   "flower": [
-    "daily",
-    "travel"
+    "daily"
   ],
   "animal": [
-    "health"
+    "daily"
   ],
   "dog": [
-    "travel",
     "daily"
   ],
   "cat": [
     "daily"
   ],
   "bird": [
-    "travel",
     "daily"
   ],
   "river": [
@@ -824,24 +787,22 @@ export const VOCAB_TOPIC_MAP = {
     "travel"
   ],
   "sky": [
-    "tech"
+    "daily"
   ],
   "star": [
     "daily"
   ],
   "moon": [
-    "daily",
-    "travel"
+    "daily"
   ],
   "world": [
-    "daily",
-    "travel"
+    "daily"
   ],
   "country": [
     "daily"
   ],
   "town": [
-    "travel"
+    "daily"
   ],
   "house": [
     "daily"
@@ -861,10 +822,10 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "shop": [
-    "daily"
+    "daily",
+    "travel"
   ],
   "market": [
-    "business",
     "daily"
   ],
   "library": [
@@ -883,8 +844,7 @@ export const VOCAB_TOPIC_MAP = {
     "travel"
   ],
   "bicycle": [
-    "travel",
-    "business"
+    "travel"
   ],
   "corner": [
     "daily"
@@ -896,11 +856,10 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "key": [
-    "exam",
     "daily"
   ],
   "box": [
-    "travel"
+    "daily"
   ],
   "cupboard": [
     "daily"
@@ -924,7 +883,6 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "umbrella": [
-    "travel",
     "daily"
   ],
   "camera": [
@@ -932,25 +890,21 @@ export const VOCAB_TOPIC_MAP = {
     "tech"
   ],
   "radio": [
-    "travel",
-    "business",
     "daily"
   ],
   "television": [
-    "health"
+    "daily"
   ],
   "newspaper": [
     "daily"
   ],
   "magazine": [
-    "exam",
     "daily"
   ],
   "story": [
     "daily"
   ],
   "class": [
-    "health",
     "exam",
     "daily"
   ],
@@ -968,52 +922,46 @@ export const VOCAB_TOPIC_MAP = {
     "business"
   ],
   "boss": [
-    "travel",
     "business"
   ],
   "worker": [
-    "business",
-    "health"
+    "business"
   ],
   "team": [
     "business"
   ],
   "group": [
-    "travel"
+    "daily"
   ],
   "ability": [
     "exam"
   ],
   "abroad": [
-    "travel",
-    "exam"
+    "travel"
   ],
   "absent": [
-    "health"
+    "daily"
   ],
   "accept": [
-    "business"
+    "daily"
   ],
   "access": [
-    "health"
+    "daily"
   ],
   "accident": [
-    "travel",
-    "exam"
+    "daily"
   ],
   "account": [
-    "travel",
-    "business",
-    "tech"
+    "business"
   ],
   "achieve": [
-    "business"
+    "daily"
   ],
   "active": [
     "daily"
   ],
   "actual": [
-    "business"
+    "daily"
   ],
   "adapt": [
     "daily"
@@ -1032,45 +980,43 @@ export const VOCAB_TOPIC_MAP = {
     "exam"
   ],
   "adopt": [
-    "business"
+    "daily"
   ],
   "advance": [
-    "travel",
     "exam",
     "daily"
   ],
   "advantage": [
-    "business"
+    "daily"
   ],
   "advertise": [
-    "business",
-    "tech"
+    "business"
   ],
   "advice": [
-    "health"
+    "daily"
   ],
   "advise": [
     "daily"
   ],
   "afford": [
-    "exam"
+    "daily"
   ],
   "agency": [
-    "travel"
+    "daily"
   ],
   "agenda": [
     "business",
     "daily"
   ],
   "agree": [
-    "health"
+    "daily"
   ],
   "agreement": [
     "business",
     "daily"
   ],
   "aim": [
-    "business"
+    "daily"
   ],
   "alarm": [
     "daily"
@@ -1079,7 +1025,7 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "almost": [
-    "business"
+    "daily"
   ],
   "alone": [
     "daily"
@@ -1088,14 +1034,13 @@ export const VOCAB_TOPIC_MAP = {
     "exam"
   ],
   "already": [
-    "travel",
-    "tech"
+    "daily"
   ],
   "although": [
     "exam"
   ],
   "amount": [
-    "business"
+    "daily"
   ],
   "amuse": [
     "daily"
@@ -1109,24 +1054,22 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "annual": [
-    "travel",
-    "business"
+    "daily"
   ],
   "anxious": [
-    "business",
     "health"
   ],
   "apart": [
     "daily"
   ],
   "apologize": [
-    "business"
+    "daily"
   ],
   "appear": [
     "daily"
   ],
   "apply": [
-    "tech"
+    "daily"
   ],
   "appoint": [
     "business",
@@ -1136,18 +1079,15 @@ export const VOCAB_TOPIC_MAP = {
     "exam"
   ],
   "approve": [
-    "travel",
     "business"
   ],
   "area": [
-    "daily",
-    "travel"
+    "daily"
   ],
   "argue": [
     "exam"
   ],
   "arrange": [
-    "business",
     "daily"
   ],
   "arrest": [
@@ -1166,11 +1106,10 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "aside": [
-    "travel",
     "daily"
   ],
   "assist": [
-    "business"
+    "daily"
   ],
   "assume": [
     "exam",
@@ -1188,13 +1127,13 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "attend": [
-    "health"
+    "daily"
   ],
   "attention": [
     "daily"
   ],
   "attitude": [
-    "business"
+    "daily"
   ],
   "attract": [
     "daily"
@@ -1212,42 +1151,37 @@ export const VOCAB_TOPIC_MAP = {
     "exam"
   ],
   "avoid": [
-    "travel",
     "daily"
   ],
   "award": [
-    "business"
+    "daily"
   ],
   "aware": [
-    "business"
+    "daily"
   ],
   "awful": [
-    "travel"
+    "daily"
   ],
   "background": [
-    "business"
+    "daily"
   ],
   "balance": [
-    "business"
+    "daily"
   ],
   "ban": [
-    "business",
-    "daily",
-    "travel"
+    "daily"
   ],
   "band": [
     "daily"
   ],
   "bargain": [
-    "business",
-    "daily"
-  ],
-  "barrier": [
+    "daily",
     "travel"
   ],
+  "barrier": [
+    "daily"
+  ],
   "base": [
-    "business",
-    "tech",
     "exam"
   ],
   "basic": [
@@ -1260,40 +1194,36 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "belief": [
-    "business"
+    "daily"
   ],
   "belong": [
-    "travel"
+    "daily"
   ],
   "benefit": [
-    "business"
+    "daily"
   ],
   "beyond": [
-    "travel"
+    "daily"
   ],
   "bill": [
     "business"
   ],
   "blame": [
-    "travel"
+    "daily"
   ],
   "blank": [
     "daily"
   ],
   "blind": [
-    "travel",
     "daily"
   ],
   "block": [
-    "travel",
-    "health"
+    "daily"
   ],
   "board": [
-    "travel",
-    "business"
+    "travel"
   ],
   "boast": [
-    "business",
     "daily"
   ],
   "boil": [
@@ -1301,10 +1231,10 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "bold": [
-    "business"
+    "daily"
   ],
   "border": [
-    "travel"
+    "daily"
   ],
   "borrow": [
     "daily"
@@ -1319,8 +1249,7 @@ export const VOCAB_TOPIC_MAP = {
     "business"
   ],
   "brave": [
-    "daily",
-    "travel"
+    "daily"
   ],
   "brief": [
     "business",
@@ -1358,8 +1287,7 @@ export const VOCAB_TOPIC_MAP = {
     "health"
   ],
   "campaign": [
-    "business",
-    "tech"
+    "business"
   ],
   "cancel": [
     "travel"
@@ -1368,37 +1296,31 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "capable": [
-    "business"
+    "daily"
   ],
   "capacity": [
-    "daily",
-    "travel"
+    "daily"
   ],
   "capital": [
-    "daily",
-    "travel"
+    "daily"
   ],
   "captain": [
-    "travel"
+    "daily"
   ],
   "capture": [
-    "travel",
-    "tech",
     "daily"
   ],
   "career": [
     "business"
   ],
   "careless": [
-    "tech",
     "exam"
   ],
   "cargo": [
-    "travel"
+    "daily"
   ],
   "case": [
-    "daily",
-    "travel"
+    "daily"
   ],
   "cash": [
     "daily"
@@ -1407,26 +1329,21 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "casual": [
-    "business",
-    "tech",
     "daily"
   ],
   "catch": [
-    "travel",
-    "health"
+    "daily"
   ],
   "cause": [
-    "travel"
+    "daily"
   ],
   "celebrate": [
-    "business",
     "daily"
   ],
   "center": [
     "daily"
   ],
   "century": [
-    "travel",
     "exam"
   ],
   "certain": [
@@ -1436,13 +1353,11 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "challenge": [
-    "business",
     "exam",
     "daily"
   ],
   "champion": [
-    "daily",
-    "travel"
+    "daily"
   ],
   "chance": [
     "exam"
@@ -1451,7 +1366,7 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "channel": [
-    "travel"
+    "daily"
   ],
   "chapter": [
     "exam"
@@ -1464,7 +1379,7 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "charity": [
-    "travel"
+    "daily"
   ],
   "chart": [
     "business",
@@ -1487,7 +1402,6 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "chief": [
-    "health",
     "exam",
     "daily"
   ],
@@ -1495,7 +1409,7 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "choose": [
-    "travel"
+    "daily"
   ],
   "circle": [
     "exam"
@@ -1518,29 +1432,27 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "clever": [
-    "business"
+    "daily"
   ],
   "client": [
     "business"
   ],
   "climate": [
-    "travel"
+    "daily"
   ],
   "climb": [
-    "travel",
-    "business"
+    "daily"
   ],
   "cloth": [
-    "tech"
+    "daily"
   ],
   "coach": [
     "daily"
   ],
   "coast": [
-    "travel"
+    "daily"
   ],
   "code": [
-    "business",
     "tech",
     "daily"
   ],
@@ -1548,48 +1460,41 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "college": [
-    "tech",
     "exam"
   ],
   "combine": [
-    "health"
+    "daily"
   ],
   "comfort": [
-    "business",
     "daily"
   ],
   "command": [
-    "tech",
-    "health"
+    "tech"
   ],
   "comment": [
     "daily"
   ],
   "commerce": [
-    "travel",
     "business"
   ],
   "common": [
-    "travel"
+    "daily"
   ],
   "communicate": [
-    "business",
     "exam",
     "daily"
   ],
   "community": [
-    "travel"
+    "daily"
   ],
   "company": [
-    "business",
-    "tech"
+    "business"
   ],
   "compare": [
     "exam"
   ],
   "compete": [
-    "business",
-    "tech"
+    "daily"
   ],
   "complain": [
     "exam",
@@ -1599,19 +1504,17 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "concern": [
-    "business",
-    "tech"
+    "daily"
   ],
   "concert": [
     "daily"
   ],
   "conclude": [
-    "business",
     "exam",
     "daily"
   ],
   "condition": [
-    "travel"
+    "daily"
   ],
   "conduct": [
     "daily"
@@ -1621,45 +1524,40 @@ export const VOCAB_TOPIC_MAP = {
   ],
   "confirm": [
     "travel",
-    "business",
-    "tech"
+    "business"
   ],
   "conflict": [
     "daily"
   ],
   "confuse": [
-    "travel"
+    "daily"
   ],
   "connect": [
-    "business",
     "tech"
   ],
   "consider": [
     "daily"
   ],
   "consist": [
-    "health",
     "exam"
   ],
   "constant": [
-    "tech"
+    "daily"
   ],
   "construct": [
-    "travel",
     "daily"
   ],
   "consume": [
-    "tech"
+    "daily"
   ],
   "contact": [
     "business"
   ],
   "contain": [
-    "daily",
-    "travel"
+    "daily"
   ],
   "content": [
-    "travel"
+    "daily"
   ],
   "contest": [
     "daily"
@@ -1675,13 +1573,12 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "convenient": [
-    "travel"
+    "daily"
   ],
   "conversation": [
     "daily"
   ],
   "convince": [
-    "tech",
     "exam"
   ],
   "copy": [
@@ -1691,10 +1588,10 @@ export const VOCAB_TOPIC_MAP = {
     "exam"
   ],
   "cost": [
-    "business"
+    "daily"
   ],
   "council": [
-    "travel"
+    "daily"
   ],
   "count": [
     "daily"
@@ -1709,54 +1606,45 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "course": [
-    "travel",
-    "tech",
     "exam"
   ],
   "court": [
     "daily"
   ],
   "cover": [
-    "travel"
+    "daily"
   ],
   "crash": [
-    "business",
     "tech"
   ],
   "create": [
-    "business",
-    "tech"
+    "daily"
   ],
   "credit": [
-    "business",
     "daily"
   ],
   "crew": [
-    "travel",
     "business"
   ],
   "crime": [
-    "travel"
+    "daily"
   ],
   "crisis": [
-    "business"
+    "daily"
   ],
   "critic": [
     "daily"
   ],
   "crop": [
-    "travel",
     "daily"
   ],
   "cross": [
-    "travel",
     "daily"
   ],
   "crowd": [
     "daily"
   ],
   "crucial": [
-    "business",
     "exam"
   ],
   "cruel": [
@@ -1769,11 +1657,10 @@ export const VOCAB_TOPIC_MAP = {
     "health"
   ],
   "curious": [
-    "daily",
-    "travel"
+    "daily"
   ],
   "current": [
-    "travel"
+    "daily"
   ],
   "curtain": [
     "daily"
@@ -1782,8 +1669,7 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "customer": [
-    "business",
-    "tech"
+    "business"
   ],
   "cycle": [
     "tech"
@@ -1795,7 +1681,7 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "danger": [
-    "business"
+    "daily"
   ],
   "dare": [
     "daily"
@@ -1805,7 +1691,6 @@ export const VOCAB_TOPIC_MAP = {
     "exam"
   ],
   "date": [
-    "exam",
     "daily"
   ],
   "deal": [
@@ -1815,26 +1700,26 @@ export const VOCAB_TOPIC_MAP = {
     "business"
   ],
   "debt": [
-    "business",
     "daily"
   ],
   "decade": [
-    "tech"
-  ],
-  "decide": [
-    "business"
-  ],
-  "decision": [
-    "business"
-  ],
-  "declare": [
     "daily"
   ],
+  "decide": [
+    "daily"
+  ],
+  "decision": [
+    "daily"
+  ],
+  "declare": [
+    "daily",
+    "travel"
+  ],
   "decline": [
-    "business"
+    "daily"
   ],
   "decorate": [
-    "exam"
+    "daily"
   ],
   "decrease": [
     "exam",
@@ -1850,7 +1735,6 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "define": [
-    "business",
     "exam",
     "daily"
   ],
@@ -1870,8 +1754,7 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "demand": [
-    "business",
-    "tech"
+    "daily"
   ],
   "demonstrate": [
     "exam",
@@ -1888,10 +1771,9 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "depend": [
-    "health"
+    "daily"
   ],
   "deposit": [
-    "exam",
     "daily"
   ],
   "describe": [
@@ -1902,24 +1784,22 @@ export const VOCAB_TOPIC_MAP = {
     "tech"
   ],
   "desire": [
-    "business"
+    "daily"
   ],
   "detail": [
-    "travel"
+    "daily"
   ],
   "develop": [
     "daily"
   ],
   "device": [
-    "travel",
     "tech"
   ],
   "diet": [
     "health"
   ],
   "direct": [
-    "travel",
-    "tech"
+    "daily"
   ],
   "abandon": [
     "daily"
@@ -1934,16 +1814,16 @@ export const VOCAB_TOPIC_MAP = {
     "tech"
   ],
   "accommodate": [
-    "business"
+    "travel"
   ],
   "accompany": [
-    "travel"
+    "daily"
   ],
   "accomplish": [
     "exam"
   ],
   "accordance": [
-    "business"
+    "daily"
   ],
   "accumulate": [
     "exam",
@@ -1953,51 +1833,44 @@ export const VOCAB_TOPIC_MAP = {
     "exam"
   ],
   "accuse": [
-    "business",
     "exam"
   ],
   "accustomed": [
     "daily"
   ],
   "acknowledge": [
-    "business",
-    "tech",
     "daily"
   ],
   "acquire": [
     "business"
   ],
   "activate": [
-    "business",
     "tech"
   ],
   "acute": [
-    "business",
-    "daily"
+    "daily",
+    "health"
   ],
   "adequate": [
     "daily"
   ],
   "adhere": [
-    "health"
+    "daily"
   ],
   "adjacent": [
-    "travel"
+    "daily"
   ],
   "administer": [
     "business",
     "exam"
   ],
   "adolescent": [
-    "tech",
-    "health"
+    "daily"
   ],
   "advocate": [
-    "tech",
-    "health"
+    "daily"
   ],
   "aesthetic": [
-    "business",
     "daily"
   ],
   "affiliate": [
@@ -2007,40 +1880,37 @@ export const VOCAB_TOPIC_MAP = {
     "exam"
   ],
   "aggressive": [
-    "business"
+    "daily"
   ],
   "allocate": [
     "daily"
   ],
   "alter": [
-    "business"
+    "daily"
   ],
   "alternative": [
-    "travel"
+    "daily"
   ],
   "ambiguous": [
     "daily"
   ],
   "ambitious": [
-    "business"
+    "daily"
   ],
   "amend": [
     "daily"
   ],
   "ample": [
-    "travel",
-    "tech"
+    "daily"
   ],
   "analyze": [
-    "business",
     "exam"
   ],
   "anticipate": [
-    "travel",
-    "business"
+    "daily"
   ],
   "apparent": [
-    "tech"
+    "daily"
   ],
   "appeal": [
     "daily"
@@ -2052,11 +1922,10 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "appropriate": [
-    "business",
     "daily"
   ],
   "approximate": [
-    "travel"
+    "daily"
   ],
   "arbitrary": [
     "exam"
@@ -2075,30 +1944,27 @@ export const VOCAB_TOPIC_MAP = {
     "tech"
   ],
   "aspect": [
-    "business"
+    "daily"
   ],
   "assemble": [
-    "business",
     "daily"
   ],
   "assert": [
     "daily"
   ],
   "assess": [
-    "travel",
     "exam"
   ],
   "asset": [
     "business"
   ],
   "assign": [
-    "tech"
+    "daily"
   ],
   "associate": [
     "business"
   ],
   "assure": [
-    "tech",
     "exam"
   ],
   "astonish": [
@@ -2108,15 +1974,13 @@ export const VOCAB_TOPIC_MAP = {
     "exam"
   ],
   "attribute": [
-    "business",
-    "health"
+    "daily"
   ],
   "audit": [
     "business"
   ],
   "authentic": [
-    "daily",
-    "travel"
+    "daily"
   ],
   "authorize": [
     "daily"
@@ -2128,21 +1992,19 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "await": [
-    "business",
     "daily"
   ],
   "backfire": [
-    "business"
+    "daily"
   ],
   "backup": [
-    "travel",
     "tech"
   ],
   "bankrupt": [
     "daily"
   ],
   "behalf": [
-    "business"
+    "daily"
   ],
   "beneficial": [
     "health",
@@ -2155,14 +2017,13 @@ export const VOCAB_TOPIC_MAP = {
     "exam"
   ],
   "bind": [
-    "business"
+    "daily"
   ],
   "biography": [
     "exam"
   ],
   "blade": [
-    "daily",
-    "travel"
+    "daily"
   ],
   "bleed": [
     "health",
@@ -2172,7 +2033,7 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "bloom": [
-    "travel"
+    "daily"
   ],
   "blueprint": [
     "daily"
@@ -2185,21 +2046,19 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "boom": [
-    "business",
     "daily"
   ],
   "boost": [
-    "business",
-    "tech"
+    "daily"
   ],
   "boundary": [
-    "business"
+    "daily"
   ],
   "beacon": [
     "daily"
   ],
   "breakdown": [
-    "business"
+    "daily"
   ],
   "breakthrough": [
     "tech",
@@ -2210,10 +2069,10 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "bribe": [
-    "business"
+    "daily"
   ],
   "brilliant": [
-    "travel"
+    "daily"
   ],
   "broadcast": [
     "daily"
@@ -2226,27 +2085,25 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "brutal": [
-    "exam"
+    "daily"
   ],
   "bulk": [
-    "business",
     "exam"
   ],
   "bulletin": [
-    "travel",
     "business"
   ],
   "bump": [
     "daily"
   ],
   "bundle": [
-    "tech"
+    "daily"
   ],
   "bureau": [
-    "travel"
+    "daily"
   ],
   "bypass": [
-    "travel"
+    "daily"
   ],
   "cabinet": [
     "daily"
@@ -2255,13 +2112,13 @@ export const VOCAB_TOPIC_MAP = {
     "tech"
   ],
   "calibrate": [
-    "exam"
+    "exam",
+    "tech"
   ],
   "canvas": [
     "exam"
   ],
   "capability": [
-    "travel",
     "daily"
   ],
   "caption": [
@@ -2283,10 +2140,10 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "carpenter": [
-    "exam"
+    "daily"
   ],
   "carrier": [
-    "business"
+    "travel"
   ],
   "cascade": [
     "tech",
@@ -2299,7 +2156,7 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "cater": [
-    "exam"
+    "travel"
   ],
   "caution": [
     "exam"
@@ -2308,31 +2165,33 @@ export const VOCAB_TOPIC_MAP = {
     "exam"
   ],
   "ceiling": [
-    "business"
+    "daily"
   ],
   "certificate": [
-    "exam"
+    "exam",
+    "business"
   ],
   "certify": [
-    "health"
+    "daily"
   ],
   "chamber": [
     "business"
   ],
   "chaos": [
-    "business"
+    "daily"
   ],
   "characteristic": [
     "daily"
   ],
   "cherish": [
-    "travel"
+    "daily"
   ],
   "chill": [
-    "exam"
+    "health"
   ],
   "circuit": [
-    "daily"
+    "daily",
+    "tech"
   ],
   "circulate": [
     "business",
@@ -2345,10 +2204,10 @@ export const VOCAB_TOPIC_MAP = {
     "exam"
   ],
   "civil": [
-    "tech"
+    "daily"
   ],
   "clarify": [
-    "business"
+    "daily"
   ],
   "clash": [
     "daily"
@@ -2357,7 +2216,8 @@ export const VOCAB_TOPIC_MAP = {
     "exam"
   ],
   "clause": [
-    "exam"
+    "exam",
+    "business"
   ],
   "clientele": [
     "business"
@@ -2367,14 +2227,12 @@ export const VOCAB_TOPIC_MAP = {
     "exam"
   ],
   "clip": [
-    "exam"
+    "daily"
   ],
   "cluster": [
-    "travel",
     "exam"
   ],
   "coalition": [
-    "health",
     "daily"
   ],
   "coherent": [
@@ -2382,14 +2240,13 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "coincide": [
-    "travel"
+    "daily"
   ],
   "collaborate": [
     "exam",
     "daily"
   ],
   "collapse": [
-    "travel",
     "daily"
   ],
   "colleague": [
@@ -2397,7 +2254,6 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "collision": [
-    "business",
     "daily"
   ],
   "column": [
@@ -2415,66 +2271,65 @@ export const VOCAB_TOPIC_MAP = {
     "exam"
   ],
   "commit": [
-    "business"
-  ],
-  "commodity": [
     "daily"
   ],
+  "commodity": [
+    "daily",
+    "business"
+  ],
   "compact": [
-    "tech",
     "daily"
   ],
   "comparable": [
     "exam"
   ],
   "compassion": [
-    "health"
+    "daily"
   ],
   "compatible": [
-    "tech",
-    "health"
+    "tech"
   ],
   "compel": [
-    "travel"
+    "daily"
   ],
   "compensate": [
-    "travel"
+    "daily"
   ],
   "competent": [
-    "tech"
+    "business"
   ],
   "compile": [
     "exam",
-    "daily"
+    "daily",
+    "tech"
   ],
   "complement": [
     "daily"
   ],
   "complex": [
-    "business",
     "exam"
   ],
   "comply": [
-    "health"
+    "daily"
   ],
   "component": [
-    "exam"
+    "exam",
+    "tech"
   ],
   "compose": [
     "daily"
   ],
   "comprehensive": [
-    "travel"
+    "daily"
   ],
   "compromise": [
-    "daily",
-    "travel"
+    "daily"
   ],
   "conceal": [
-    "travel"
+    "daily"
   ],
   "concede": [
-    "business"
+    "daily"
   ],
   "concentrate": [
     "exam"
@@ -2483,11 +2338,9 @@ export const VOCAB_TOPIC_MAP = {
     "exam"
   ],
   "concession": [
-    "business",
     "daily"
   ],
   "concrete": [
-    "business",
     "exam"
   ],
   "condemn": [
@@ -2500,34 +2353,31 @@ export const VOCAB_TOPIC_MAP = {
     "business"
   ],
   "confess": [
-    "tech"
+    "daily"
   ],
   "confide": [
     "daily"
   ],
   "confine": [
-    "business",
     "daily"
   ],
   "conform": [
-    "health"
+    "daily"
   ],
   "confront": [
-    "business"
+    "daily"
   ],
   "congestion": [
     "travel"
   ],
   "congress": [
-    "daily",
-    "travel"
+    "daily"
   ],
   "conscience": [
-    "health"
+    "daily"
   ],
   "conscious": [
-    "daily",
-    "travel"
+    "daily"
   ],
   "consecutive": [
     "exam"
@@ -2536,17 +2386,16 @@ export const VOCAB_TOPIC_MAP = {
     "business"
   ],
   "consent": [
-    "business",
     "daily"
   ],
   "consequence": [
-    "business"
+    "daily"
   ],
   "conserve": [
-    "tech"
+    "daily"
   ],
   "considerable": [
-    "business"
+    "daily"
   ],
   "consistent": [
     "daily"
@@ -2555,7 +2404,7 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "conspicuous": [
-    "business"
+    "daily"
   ],
   "constrain": [
     "daily"
@@ -2564,7 +2413,6 @@ export const VOCAB_TOPIC_MAP = {
     "business"
   ],
   "contagious": [
-    "tech",
     "health"
   ],
   "contemplate": [
@@ -2574,13 +2422,13 @@ export const VOCAB_TOPIC_MAP = {
     "exam"
   ],
   "contend": [
-    "business"
+    "daily"
   ],
   "context": [
     "exam"
   ],
   "contingent": [
-    "business"
+    "daily"
   ],
   "contradict": [
     "daily"
@@ -2592,20 +2440,21 @@ export const VOCAB_TOPIC_MAP = {
     "exam"
   ],
   "contribute": [
-    "business"
+    "daily"
   ],
   "controversy": [
-    "travel",
-    "business"
+    "daily"
   ],
   "convene": [
-    "daily"
+    "daily",
+    "business"
   ],
   "convention": [
-    "daily"
+    "daily",
+    "business"
   ],
   "converge": [
-    "travel"
+    "daily"
   ],
   "converse": [
     "daily"
@@ -2617,7 +2466,7 @@ export const VOCAB_TOPIC_MAP = {
     "exam"
   ],
   "convict": [
-    "exam"
+    "daily"
   ],
   "cooperate": [
     "exam",
@@ -2627,10 +2476,10 @@ export const VOCAB_TOPIC_MAP = {
     "business"
   ],
   "cope": [
-    "business"
+    "daily"
   ],
   "core": [
-    "business"
+    "daily"
   ],
   "corporate": [
     "business"
@@ -2639,15 +2488,13 @@ export const VOCAB_TOPIC_MAP = {
     "business"
   ],
   "corridor": [
-    "travel",
-    "health",
     "daily"
   ],
   "corrupt": [
-    "tech"
+    "daily"
   ],
   "costume": [
-    "exam"
+    "daily"
   ],
   "counsel": [
     "exam"
@@ -2656,19 +2503,17 @@ export const VOCAB_TOPIC_MAP = {
     "business"
   ],
   "courtesy": [
-    "travel",
     "daily"
   ],
   "coverage": [
-    "business",
-    "health"
+    "daily"
   ],
   "craft": [
-    "daily",
-    "travel"
+    "daily"
   ],
   "credential": [
-    "tech"
+    "tech",
+    "business"
   ],
   "credible": [
     "daily"
@@ -2680,7 +2525,7 @@ export const VOCAB_TOPIC_MAP = {
     "exam"
   ],
   "culprit": [
-    "tech"
+    "daily"
   ],
   "cruise": [
     "travel"
@@ -2702,11 +2547,10 @@ export const VOCAB_TOPIC_MAP = {
     "travel"
   ],
   "curriculum": [
-    "tech",
     "exam"
   ],
   "custody": [
-    "business"
+    "daily"
   ],
   "customs": [
     "travel",
@@ -2723,23 +2567,22 @@ export const VOCAB_TOPIC_MAP = {
     "business"
   ],
   "deceive": [
-    "tech"
+    "daily"
   ],
   "decent": [
-    "travel"
+    "daily"
   ],
   "decisive": [
-    "tech"
+    "daily"
   ],
   "dedicate": [
     "daily"
   ],
   "deduct": [
-    "tech",
-    "daily"
+    "daily",
+    "business"
   ],
   "deem": [
-    "business",
     "exam"
   ],
   "default": [
@@ -2747,13 +2590,14 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "defect": [
-    "exam"
+    "exam",
+    "tech"
   ],
   "defer": [
     "exam"
   ],
   "deficient": [
-    "health"
+    "daily"
   ],
   "deficit": [
     "business"
@@ -2763,14 +2607,13 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "deliberate": [
-    "tech",
     "exam"
   ],
   "delicate": [
     "daily"
   ],
   "democracy": [
-    "exam"
+    "daily"
   ],
   "demolish": [
     "daily"
@@ -2788,15 +2631,15 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "deploy": [
-    "exam"
+    "exam",
+    "tech"
   ],
   "depress": [
-    "business",
     "health",
     "daily"
   ],
   "deprive": [
-    "health"
+    "daily"
   ],
   "derive": [
     "exam"
@@ -2808,11 +2651,10 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "despair": [
-    "daily",
-    "travel"
+    "daily"
   ],
   "desperate": [
-    "health"
+    "daily"
   ],
   "destination": [
     "travel"
@@ -2821,10 +2663,10 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "detect": [
-    "health"
+    "daily"
   ],
   "deteriorate": [
-    "travel"
+    "daily"
   ],
   "determine": [
     "daily"
@@ -2836,8 +2678,7 @@ export const VOCAB_TOPIC_MAP = {
     "exam"
   ],
   "devote": [
-    "business",
-    "health"
+    "daily"
   ],
   "diagnose": [
     "health"
@@ -2846,62 +2687,57 @@ export const VOCAB_TOPIC_MAP = {
     "tech"
   ],
   "dictate": [
-    "travel",
-    "business",
     "daily"
   ],
   "differentiate": [
-    "business"
+    "daily"
   ],
   "diffuse": [
     "daily"
   ],
   "digest": [
     "exam",
-    "daily"
-  ],
-  "dignity": [
-    "business",
+    "daily",
     "health"
   ],
+  "dignity": [
+    "daily"
+  ],
   "dilemma": [
-    "business"
+    "daily"
   ],
   "diligent": [
-    "health",
     "exam"
   ],
   "diminish": [
     "exam"
   ],
   "disclose": [
-    "business"
+    "daily"
   ],
   "aberration": [
-    "business"
+    "daily"
   ],
   "abhor": [
-    "exam"
+    "daily"
   ],
   "abide": [
     "exam"
   ],
   "abolish": [
-    "daily",
-    "travel"
+    "daily"
   ],
   "abrasive": [
     "daily"
   ],
   "abridge": [
-    "business",
     "exam"
   ],
   "abstain": [
     "exam"
   ],
   "absurd": [
-    "health"
+    "daily"
   ],
   "accentuate": [
     "daily"
@@ -2910,29 +2746,25 @@ export const VOCAB_TOPIC_MAP = {
     "tech"
   ],
   "acclaim": [
-    "daily",
-    "travel"
+    "daily"
   ],
   "acclimate": [
-    "travel"
+    "daily"
   ],
   "accolade": [
-    "business"
+    "daily"
   ],
   "accord": [
-    "business",
-    "tech"
+    "daily"
   ],
   "accountable": [
-    "business",
-    "health"
+    "daily"
   ],
   "accredit": [
-    "health"
+    "daily"
   ],
   "accrue": [
-    "business",
-    "tech"
+    "business"
   ],
   "acerbic": [
     "exam"
@@ -2947,10 +2779,10 @@ export const VOCAB_TOPIC_MAP = {
     "exam"
   ],
   "acumen": [
-    "business"
+    "daily"
   ],
   "adamant": [
-    "business"
+    "daily"
   ],
   "addendum": [
     "business",
@@ -2961,7 +2793,7 @@ export const VOCAB_TOPIC_MAP = {
     "exam"
   ],
   "adjoin": [
-    "business"
+    "daily"
   ],
   "adjourn": [
     "business",
@@ -2971,7 +2803,6 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "adorn": [
-    "travel",
     "daily"
   ],
   "adroit": [
@@ -2984,10 +2815,9 @@ export const VOCAB_TOPIC_MAP = {
     "exam"
   ],
   "adverse": [
-    "travel"
+    "daily"
   ],
   "adversity": [
-    "business",
     "daily"
   ],
   "aerial": [
@@ -3006,8 +2836,7 @@ export const VOCAB_TOPIC_MAP = {
     "health"
   ],
   "agile": [
-    "daily",
-    "travel"
+    "daily"
   ],
   "agitate": [
     "daily"
@@ -3017,29 +2846,25 @@ export const VOCAB_TOPIC_MAP = {
     "exam"
   ],
   "alacrity": [
-    "travel",
     "exam"
   ],
   "alias": [
     "exam"
   ],
   "alienate": [
-    "business",
     "daily"
   ],
   "align": [
-    "business"
+    "daily"
   ],
   "allay": [
-    "business",
     "daily"
   ],
   "allege": [
     "daily"
   ],
   "allegiance": [
-    "daily",
-    "travel"
+    "daily"
   ],
   "alleviate": [
     "health",
@@ -3052,18 +2877,16 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "allude": [
-    "business"
+    "daily"
   ],
   "allure": [
-    "travel",
     "daily"
   ],
   "aloof": [
     "exam"
   ],
   "altercation": [
-    "travel",
-    "tech"
+    "daily"
   ],
   "altruistic": [
     "exam"
@@ -3072,17 +2895,16 @@ export const VOCAB_TOPIC_MAP = {
     "business"
   ],
   "amass": [
-    "travel"
+    "daily"
   ],
   "ambience": [
     "exam",
     "daily"
   ],
   "ambivalent": [
-    "business"
+    "daily"
   ],
   "ameliorate": [
-    "travel",
     "health",
     "daily"
   ],
@@ -3097,33 +2919,30 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "amorphous": [
-    "business"
+    "daily"
   ],
   "anachronism": [
-    "tech"
+    "daily"
   ],
   "analogy": [
-    "tech",
     "exam"
   ],
   "anarchy": [
-    "travel"
+    "daily"
   ],
   "ancillary": [
-    "business",
-    "tech"
+    "daily"
   ],
   "anecdote": [
     "daily"
   ],
   "anguish": [
-    "business"
+    "daily"
   ],
   "animate": [
     "daily"
   ],
   "animosity": [
-    "business",
     "exam"
   ],
   "annex": [
@@ -3139,13 +2958,13 @@ export const VOCAB_TOPIC_MAP = {
     "business"
   ],
   "anomaly": [
-    "tech"
+    "daily"
   ],
   "anonymous": [
     "exam"
   ],
   "antagonist": [
-    "travel"
+    "daily"
   ],
   "antecedent": [
     "exam",
@@ -3161,7 +2980,7 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "apex": [
-    "travel"
+    "daily"
   ],
   "aplomb": [
     "exam"
@@ -3171,7 +2990,6 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "appall": [
-    "health",
     "daily"
   ],
   "apparatus": [
@@ -3186,8 +3004,7 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "apportion": [
-    "daily",
-    "travel"
+    "daily"
   ],
   "apposite": [
     "daily"
@@ -3197,18 +3014,16 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "apprehend": [
-    "business",
     "daily"
   ],
   "apprehensive": [
     "daily"
   ],
   "apprise": [
-    "business",
     "daily"
   ],
   "approbation": [
-    "business"
+    "daily"
   ],
   "aptitude": [
     "daily"
@@ -3220,22 +3035,21 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "archaic": [
-    "business"
+    "daily"
   ],
   "archetype": [
     "exam"
   ],
   "ardent": [
-    "business"
+    "daily"
   ],
   "arduous": [
-    "travel"
+    "daily"
   ],
   "arid": [
-    "travel"
+    "daily"
   ],
   "arrogant": [
-    "business",
     "daily"
   ],
   "articulate": [
@@ -3245,34 +3059,33 @@ export const VOCAB_TOPIC_MAP = {
     "travel"
   ],
   "artifice": [
-    "business"
+    "daily"
   ],
   "artisan": [
-    "business"
+    "daily"
   ],
   "ascend": [
     "daily"
   ],
   "ascertain": [
-    "business"
+    "daily"
   ],
   "ascetic": [
     "daily"
   ],
   "ascribe": [
-    "tech"
+    "daily"
   ],
   "aspire": [
     "daily"
   ],
   "assail": [
-    "business"
+    "daily"
   ],
   "assent": [
     "daily"
   ],
   "assertive": [
-    "business",
     "daily"
   ],
   "assiduous": [
@@ -3288,59 +3101,52 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "asylum": [
-    "travel",
     "exam"
   ],
   "atone": [
-    "business"
+    "daily"
   ],
   "atrocious": [
-    "exam",
     "daily"
   ],
   "attenuate": [
-    "travel",
     "daily"
   ],
   "attest": [
-    "business"
+    "daily"
   ],
   "audacious": [
-    "travel"
+    "daily"
   ],
   "audible": [
     "daily"
   ],
   "augment": [
-    "business"
+    "daily"
   ],
   "auspicious": [
-    "exam",
-    "daily",
-    "travel"
+    "daily"
   ],
   "austere": [
-    "business",
     "daily"
   ],
   "autocratic": [
-    "tech"
+    "daily"
   ],
   "autonomous": [
     "exam"
   ],
   "auxiliary": [
-    "health"
+    "daily"
   ],
   "avarice": [
-    "business"
+    "daily"
   ],
   "avenge": [
-    "daily",
-    "travel"
+    "daily"
   ],
   "averse": [
-    "business"
+    "daily"
   ],
   "avert": [
     "exam"
@@ -3349,8 +3155,7 @@ export const VOCAB_TOPIC_MAP = {
     "exam"
   ],
   "awry": [
-    "travel",
-    "exam"
+    "daily"
   ],
   "axiom": [
     "exam"
@@ -3360,7 +3165,7 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "baleful": [
-    "business"
+    "daily"
   ],
   "balk": [
     "exam"
@@ -3369,7 +3174,7 @@ export const VOCAB_TOPIC_MAP = {
     "exam"
   ],
   "bane": [
-    "tech"
+    "daily"
   ],
   "banish": [
     "daily"
@@ -3378,7 +3183,7 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "barrage": [
-    "tech"
+    "daily"
   ],
   "barren": [
     "exam"
@@ -3390,13 +3195,13 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "begrudge": [
-    "business"
+    "daily"
   ],
   "belabor": [
     "exam"
   ],
   "beleaguer": [
-    "business"
+    "daily"
   ],
   "belie": [
     "daily"
@@ -3408,56 +3213,53 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "bemoan": [
-    "travel",
     "daily"
   ],
   "benevolent": [
-    "exam",
     "daily"
   ],
   "benign": [
-    "exam"
+    "exam",
+    "health"
   ],
   "bequeath": [
-    "daily",
-    "travel"
+    "daily"
   ],
   "berate": [
-    "business"
+    "daily"
   ],
   "bereft": [
-    "tech",
     "exam"
   ],
   "beseech": [
     "exam"
   ],
   "beset": [
-    "business"
+    "daily"
   ],
   "bestow": [
     "exam"
   ],
   "betray": [
-    "business"
+    "daily"
   ],
   "bicker": [
     "daily"
   ],
   "bifurcate": [
-    "travel"
+    "daily"
   ],
   "bilateral": [
-    "business"
+    "daily"
   ],
   "blasphemy": [
-    "health"
+    "daily"
   ],
   "blatant": [
     "exam"
   ],
   "bleak": [
-    "travel"
+    "daily"
   ],
   "blemish": [
     "daily"
@@ -3466,7 +3268,7 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "blithe": [
-    "business"
+    "daily"
   ],
   "bolster": [
     "exam"
@@ -3475,22 +3277,22 @@ export const VOCAB_TOPIC_MAP = {
     "exam"
   ],
   "boon": [
-    "travel"
+    "daily"
   ],
   "boorish": [
-    "exam"
+    "daily"
   ],
   "botch": [
-    "tech"
+    "daily"
   ],
   "bountiful": [
     "exam"
   ],
   "bourgeois": [
-    "exam"
+    "daily"
   ],
   "boycott": [
-    "business"
+    "daily"
   ],
   "braggart": [
     "daily"
@@ -3499,28 +3301,25 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "brash": [
-    "business"
+    "daily"
   ],
   "bravado": [
-    "exam",
     "daily"
   ],
   "brazen": [
     "daily"
   ],
   "breach": [
-    "tech",
     "exam"
   ],
   "brevity": [
     "exam"
   ],
   "brittle": [
-    "daily",
-    "travel"
+    "daily"
   ],
   "broach": [
-    "business"
+    "daily"
   ],
   "browbeat": [
     "daily"
@@ -3529,30 +3328,28 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "bucolic": [
-    "travel"
+    "daily"
   ],
   "buffet": [
     "travel"
   ],
   "bulwark": [
-    "business",
-    "health"
+    "daily"
   ],
   "bungle": [
-    "business"
+    "daily"
   ],
   "buoyant": [
-    "business",
     "daily"
   ],
   "bureaucracy": [
     "exam"
   ],
   "burgeon": [
-    "tech"
+    "daily"
   ],
   "burnish": [
-    "business"
+    "daily"
   ],
   "buttress": [
     "exam"
@@ -3573,17 +3370,16 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "calamity": [
-    "exam"
+    "daily"
   ],
   "callous": [
-    "business",
-    "health"
+    "daily"
   ],
   "calumny": [
     "exam"
   ],
   "candor": [
-    "business"
+    "daily"
   ],
   "canny": [
     "daily"
@@ -3595,13 +3391,12 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "capricious": [
-    "travel"
+    "daily"
   ],
   "captivate": [
     "daily"
   ],
   "cardinal": [
-    "business",
     "exam"
   ],
   "careen": [
@@ -3611,10 +3406,10 @@ export const VOCAB_TOPIC_MAP = {
     "exam"
   ],
   "carnage": [
-    "travel"
+    "daily"
   ],
   "carouse": [
-    "travel"
+    "daily"
   ],
   "carp": [
     "exam"
@@ -3626,37 +3421,31 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "catastrophe": [
-    "tech",
     "exam"
   ],
   "categorical": [
-    "business"
+    "daily"
   ],
   "catharsis": [
-    "business",
     "daily"
   ],
   "caustic": [
     "daily"
   ],
   "cavalier": [
-    "business",
-    "exam",
     "daily"
   ],
   "caveat": [
-    "business",
     "daily"
   ],
   "cavil": [
     "daily"
   ],
   "celerity": [
-    "travel",
-    "business"
+    "daily"
   ],
   "censure": [
-    "business"
+    "daily"
   ],
   "cerebral": [
     "health",
@@ -3672,31 +3461,31 @@ export const VOCAB_TOPIC_MAP = {
     "exam"
   ],
   "chauvinist": [
-    "exam"
+    "daily"
   ],
   "chicanery": [
     "daily"
   ],
   "chide": [
-    "travel"
+    "daily"
   ],
   "chimerical": [
     "daily"
   ],
   "chivalrous": [
-    "travel"
+    "daily"
   ],
   "chronic": [
-    "travel"
+    "daily"
   ],
   "chronicle": [
-    "travel"
+    "daily"
   ],
   "churlish": [
     "daily"
   ],
   "circuitous": [
-    "travel"
+    "daily"
   ],
   "circumlocution": [
     "exam"
@@ -3705,21 +3494,18 @@ export const VOCAB_TOPIC_MAP = {
     "exam"
   ],
   "circumspect": [
-    "tech",
     "exam"
   ],
   "circumvent": [
-    "tech"
+    "daily"
   ],
   "clairvoyant": [
-    "business",
     "daily"
   ],
   "clamor": [
     "daily"
   ],
   "clandestine": [
-    "business",
     "daily"
   ],
   "clemency": [
@@ -3733,33 +3519,31 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "coerce": [
-    "business"
+    "daily"
   ],
   "cogent": [
     "exam"
   ],
   "cognizant": [
-    "travel"
+    "daily"
   ],
   "cohesive": [
-    "business"
+    "daily"
   ],
   "colloquial": [
-    "business"
+    "daily"
   ],
   "collusion": [
-    "business",
     "daily"
   ],
   "comely": [
-    "daily",
-    "travel"
+    "daily"
   ],
   "compendium": [
-    "travel",
-    "exam"
+    "exam",
+    "business"
   ],
   "conundrum": [
-    "business"
+    "daily"
   ]
 };

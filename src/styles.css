@@ -730,12 +730,12 @@ body,
 
 /* Spelling Mode */
 .spelling-area {
-  justify-content: center;
-  gap: clamp(8px, 1.8vh, 14px);
-  padding: 2px 4px;
+  justify-content: space-evenly;
+  gap: clamp(4px, 1.4vh, 22px);
+  padding: clamp(2px, 1vh, 16px) 6px;
 }
 .spelling-zh {
-  font-size: clamp(16px, 4.3vw, 19px);
+  font-size: clamp(16px, 4.5vw, 22px);
   font-weight: 900;
   color: var(--ink);
   line-height: 1.25;

@@ -881,10 +881,10 @@ export default function BattleScreen({
 
         {question.type === 'spelling' && (() => {
           const len = question.letters.length;
-          const tileSize = len <= 7 ? 56 : len === 8 ? 50 : Math.max(44, 56 - (len - 7) * 5);
+          const tileSize = len <= 5 ? 62 : len <= 7 ? 56 : len === 8 ? 46 : Math.max(44, 56 - (len - 7) * 5);
           const slotSize = tileSize;
-          const tileFont = tileSize >= 56 ? 24 : tileSize >= 50 ? 22 : 20;
-          const tileGap = tileSize >= 56 ? 10 : 8;
+          const tileFont = tileSize >= 62 ? 26 : tileSize >= 56 ? 24 : tileSize >= 50 ? 22 : 20;
+          const tileGap = tileSize >= 62 ? 12 : tileSize >= 56 ? 10 : 8;
           return (
             <div
               className="q-prompt-area spelling-area"
