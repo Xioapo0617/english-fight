@@ -72,12 +72,30 @@ export function CharacterModal({
   syncError,
   onSyncNow,
   onOpenFeedback,
+  onDevLogout,
+  onDevResetLocal,
 }) {
   const [name, setName] = useState(account.name || '見習勇者');
   const [gender, setGender] = useState(account.gender || 'male');
   const [hairColor, setHairColor] = useState(account.hairColor || HAIR_COLORS[0].hex);
   const [capeColor, setCapeColor] = useState(account.capeColor || CAPE_COLORS[0].hex);
   const [confirmPending, setConfirmPending] = useState(false);
+  const [devTapCount, setDevTapCount] = useState(0);
+  const [devPanelOpen, setDevPanelOpen] = useState(false);
+  const [devResetConfirm, setDevResetConfirm] = useState(false);
+  const [devNotice, setDevNotice] = useState('');
+
+  const handleHeroNameTap = () => {
+    if (devPanelOpen) return;
+    setDevTapCount((prev) => {
+      const next = prev + 1;
+      if (next >= 7) {
+        setDevPanelOpen(true);
+        return 0;
+      }
+      return next;
+    });
+  };
 
   const syncLabel =
     syncStatus === 'synced'
@@ -109,7 +127,7 @@ export function CharacterModal({
           />
         </div>
 
-        <div className="list-card">
+        <div className="list-card" onClick={handleHeroNameTap} data-testid="hero-name-row">
           <span style={{ fontWeight: 800 }}>勇者名稱</span>
           <span style={{ fontWeight: 900 }} data-testid="readonly-hero-name">{account.name}</span>
         </div>
@@ -150,6 +168,89 @@ export function CharacterModal({
         >
           💬 意見回饋（回報 Bug / 建議）
         </button>
+
+        {devPanelOpen && (
+          <div
+            data-testid="dev-panel"
+            style={{
+              background: '#f8fafc',
+              border: '2px dashed #64748b',
+              borderRadius: 12,
+              padding: 10,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 8,
+            }}
+          >
+            <div style={{ fontSize: 12, fontWeight: 900, color: '#334155' }}>
+              🛠️ 開發者模式
+            </div>
+            {devNotice && (
+              <div style={{ fontSize: 12, fontWeight: 800, color: '#0369a1' }} data-testid="dev-notice">
+                {devNotice}
+              </div>
+            )}
+            <button
+              type="button"
+              className="small-btn secondary"
+              onClick={async () => {
+                await onDevLogout?.();
+                setDevNotice('已登出帳號（本機進度已保留，可登入其他帳號）');
+              }}
+              data-testid="btn-dev-logout"
+            >
+              🚪 登出帳號（保留本機進度）
+            </button>
+            {!devResetConfirm ? (
+              <button
+                type="button"
+                className="small-btn"
+                style={{ background: '#ef4444', color: '#fff', borderColor: '#1e1b18' }}
+                onClick={() => setDevResetConfirm(true)}
+                data-testid="btn-dev-reset-local"
+              >
+                🗑️ 重置本機存檔
+              </button>
+            ) : (
+              <div
+                data-testid="dev-reset-confirm-box"
+                style={{
+                  background: '#fee2e2',
+                  border: '2px solid #dc2626',
+                  borderRadius: 10,
+                  padding: 8,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 6,
+                }}
+              >
+                <div style={{ fontSize: 12, fontWeight: 800, color: '#991b1b', lineHeight: 1.4 }}>
+                  ⚠️ 確定要重置本機存檔嗎？僅清除本機進度並回到創角畫面，雲端存檔不受影響。
+                </div>
+                <div style={{ display: 'flex', gap: 6 }}>
+                  <button
+                    type="button"
+                    className="small-btn secondary"
+                    style={{ flex: 1 }}
+                    onClick={() => setDevResetConfirm(false)}
+                    data-testid="btn-dev-cancel-reset"
+                  >
+                    取消
+                  </button>
+                  <button
+                    type="button"
+                    className="small-btn"
+                    style={{ flex: 1, background: '#dc2626', color: '#fff', borderColor: '#1e1b18' }}
+                    onClick={() => onDevResetLocal?.()}
+                    data-testid="btn-dev-confirm-reset"
+                  >
+                    確定重置
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
 
         <button
           type="button"

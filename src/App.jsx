@@ -43,6 +43,7 @@ import {
   getActiveAccount,
   loadStore,
   redeemFriendShareCode,
+  resetLocalStore,
   saveStore,
 } from './storage/account.js';
 import { createDefaultAccountData, getDayDiff, getTodayStr } from './storage/saveMigration.js';
@@ -627,6 +628,21 @@ export default function App() {
     await syncNow(cloudUser.uid, accountRef.current);
   };
 
+  const handleDevLogout = async () => {
+    if (cloudUser) {
+      await signOutGoogle();
+    }
+    setConflictCloudAccount(null);
+  };
+
+  const handleDevResetLocal = () => {
+    setBattle(null);
+    setConflictCloudAccount(null);
+    const freshStore = resetLocalStore();
+    setStore(freshStore);
+    setModal('character');
+  };
+
   const handleCreateAccount = (nickname) => {
     const newAcc = createDefaultAccountData({
       name: nickname,
@@ -748,6 +764,8 @@ export default function App() {
           syncError={syncError}
           onSyncNow={() => cloudUser && syncNow(cloudUser.uid, account)}
           onOpenFeedback={() => setModal('feedback')}
+          onDevLogout={handleDevLogout}
+          onDevResetLocal={handleDevResetLocal}
           onSave={handleSaveCharacter}
           onClose={() => setModal(null)}
         />

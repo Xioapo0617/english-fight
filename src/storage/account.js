@@ -72,6 +72,25 @@ export function saveStore(store) {
   }
 }
 
+export function resetLocalStore() {
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+    for (const key of LEGACY_KEYS) {
+      localStorage.removeItem(key);
+    }
+  } catch {
+    // ignore storage errors
+  }
+  const freshAccount = createDefaultAccountData({ name: '見習勇者', characterCreated: false });
+  const freshStore = {
+    activeId: freshAccount.id,
+    accounts: [freshAccount],
+    settings: { ...DEFAULT_SETTINGS },
+  };
+  saveStore(freshStore);
+  return freshStore;
+}
+
 export function getActiveAccount(store) {
   return store.accounts.find((a) => a.id === store.activeId) || store.accounts[0];
 }

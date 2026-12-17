@@ -544,7 +544,7 @@ async function run() {
 
     if (errors.length > 0) throw new Error(`Console/Page errors: ${errors.join('; ')}`);
 
-    // Verify offline/online transition updates character-sync-status
+    // Verify offline/online transition updates character-sync-status, and test hidden developer mode
     await page.getByTestId('btn-hero-profile').click();
     await context.setOffline(true);
     await page.waitForTimeout(200);
@@ -554,7 +554,36 @@ async function run() {
     await page.waitForTimeout(200);
     const syncTextBack = await page.getByTestId('character-sync-status').textContent();
     if (!syncTextBack.includes('本機')) throw new Error(`Expected local sync status after reconnect, got: ${syncTextBack}`);
-    await page.getByTestId('btn-close-character-readonly').click();
+
+    // Hidden developer mode: must NOT be visible before 7 taps
+    if ((await page.getByTestId('dev-panel').count()) > 0) {
+      throw new Error('dev-panel must not be visible before 7 taps');
+    }
+    for (let t = 0; t < 6; t++) {
+      await page.getByTestId('hero-name-row').click();
+    }
+    if ((await page.getByTestId('dev-panel').count()) > 0) {
+      throw new Error('dev-panel must not open after only 6 taps');
+    }
+    await page.getByTestId('hero-name-row').click();
+    await page.getByTestId('dev-panel').waitFor();
+
+    // Test dev logout (preserves local save)
+    await page.getByTestId('btn-dev-logout').click();
+    await page.getByTestId('dev-notice').waitFor();
+
+    // Test dev reset local save with 2nd confirmation & cancel
+    await page.getByTestId('btn-dev-reset-local').click();
+    await page.getByTestId('dev-reset-confirm-box').waitFor();
+    await page.getByTestId('btn-dev-cancel-reset').click();
+    if ((await page.getByTestId('dev-reset-confirm-box').count()) > 0) {
+      throw new Error('Cancel should close reset confirmation box');
+    }
+
+    // Confirm local reset -> returns to character creation screen
+    await page.getByTestId('btn-dev-reset-local').click();
+    await page.getByTestId('btn-dev-confirm-reset').click();
+    await page.getByTestId('input-hero-name').waitFor();
 
     console.log('ALL E2E CHECKS PASSED!');
   } finally {
