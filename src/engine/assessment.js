@@ -4,10 +4,10 @@ import { pickDistractors } from './vocabSelector.js';
 export const BAND_ORDER = ['elementary', 'intermediate', 'upper_intermediate', 'advanced'];
 
 export const BAND_LABELS = {
-  elementary: '初級',
-  intermediate: '中級',
-  upper_intermediate: '中高級',
-  advanced: '高級',
+  elementary: 'TOEIC 400以下',
+  intermediate: 'TOEIC 400-600',
+  upper_intermediate: 'TOEIC 600-800',
+  advanced: 'TOEIC 800以上',
 };
 
 export const BAND_START_STAGE = {

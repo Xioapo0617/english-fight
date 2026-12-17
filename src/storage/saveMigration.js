@@ -1,4 +1,54 @@
 import { DAILY_TASKS_TEMPLATE } from '../engine/economy.js';
+import { VOCAB_MAP } from '../data/vocab.js';
+
+function migrateLearnedBySpelling(rawLearned) {
+  const result = {};
+  for (const [rawKey, val] of Object.entries(rawLearned || {})) {
+    const spelling = String(rawKey).trim().toLowerCase();
+    const entry = VOCAB_MAP.get(spelling);
+    if (!entry || !val) continue;
+    const normalizedVal =
+      val === true
+        ? { seen: 1, correct: 1 }
+        : typeof val === 'object'
+          ? val
+          : null;
+    if (!normalizedVal) continue;
+    const prev = result[entry.id];
+    if (!prev) {
+      result[entry.id] = { ...normalizedVal };
+    } else {
+      result[entry.id] = {
+        ...prev,
+        ...normalizedVal,
+        seen: Math.max(Number(prev.seen) || 0, Number(normalizedVal.seen) || 0),
+        correct: Math.max(Number(prev.correct) || 0, Number(normalizedVal.correct) || 0),
+        autoMastered: Boolean(prev.autoMastered || normalizedVal.autoMastered),
+      };
+    }
+  }
+  return result;
+}
+
+function migrateWrongPoolBySpelling(rawWrongPool) {
+  const result = {};
+  for (const [rawKey, val] of Object.entries(rawWrongPool || {})) {
+    const spelling = String(rawKey).trim().toLowerCase();
+    const entry = VOCAB_MAP.get(spelling);
+    if (!entry || !val || typeof val !== 'object') continue;
+    const prev = result[entry.id];
+    if (!prev) {
+      result[entry.id] = { ...val };
+    } else {
+      result[entry.id] = {
+        ...prev,
+        ...val,
+        streak: Math.max(Number(prev.streak) || 0, Number(val.streak) || 0),
+      };
+    }
+  }
+  return result;
+}
 
 export function getTodayStr(date = new Date()) {
   const y = date.getFullYear();
@@ -165,8 +215,8 @@ export function migrateSaveData(raw, todayStr = getTodayStr()) {
       ...base.items,
       ...(raw.items || {}),
     },
-    learned: { ...(raw.learned || {}) },
-    wrongPool: { ...(raw.wrongPool || {}) },
+    learned: migrateLearnedBySpelling(raw.learned),
+    wrongPool: migrateWrongPoolBySpelling(raw.wrongPool),
     stats: {
       ...base.stats,
       ...(raw.stats || {}),

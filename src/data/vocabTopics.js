@@ -1,4 +1,4 @@
-// Curated topic tags for all 1126 vocabulary words
+// Curated TOEIC topic tags for all 1800 vocabulary words
 // Topics: travel (旅遊), business (工作商務), daily (日常生活), exam (考試), tech (科技), health (健康醫療)
 export const VOCAB_TOPICS = [
   {
@@ -34,17 +34,365 @@ export const VOCAB_TOPICS = [
 ];
 
 export const VOCAB_TOPIC_MAP = {
-  "school": [
-    "exam"
+  "car": [
+    "travel"
   ],
-  "student": [
-    "exam"
+  "bus": [
+    "travel"
   ],
-  "teacher": [
-    "exam"
+  "train": [
+    "travel"
   ],
-  "book": [
-    "exam"
+  "street": [
+    "travel"
+  ],
+  "park": [
+    "travel"
+  ],
+  "walk": [
+    "travel"
+  ],
+  "travel": [
+    "travel"
+  ],
+  "trip": [
+    "travel"
+  ],
+  "hotel": [
+    "travel"
+  ],
+  "ticket": [
+    "travel"
+  ],
+  "map": [
+    "travel"
+  ],
+  "baggage": [
+    "travel"
+  ],
+  "photo": [
+    "travel"
+  ],
+  "holiday": [
+    "travel"
+  ],
+  "river": [
+    "travel"
+  ],
+  "mountain": [
+    "travel"
+  ],
+  "beach": [
+    "travel"
+  ],
+  "station": [
+    "travel"
+  ],
+  "airport": [
+    "travel"
+  ],
+  "road": [
+    "travel"
+  ],
+  "bridge": [
+    "travel"
+  ],
+  "bicycle": [
+    "travel"
+  ],
+  "camera": [
+    "travel"
+  ],
+  "flight": [
+    "travel"
+  ],
+  "passport": [
+    "travel"
+  ],
+  "seat": [
+    "travel"
+  ],
+  "taxi": [
+    "travel"
+  ],
+  "subway": [
+    "travel"
+  ],
+  "gate": [
+    "travel"
+  ],
+  "lobby": [
+    "travel"
+  ],
+  "guest": [
+    "travel"
+  ],
+  "tour": [
+    "travel"
+  ],
+  "guide": [
+    "travel"
+  ],
+  "island": [
+    "travel"
+  ],
+  "lake": [
+    "travel"
+  ],
+  "ship": [
+    "travel"
+  ],
+  "boat": [
+    "travel"
+  ],
+  "plane": [
+    "travel"
+  ],
+  "drive": [
+    "travel"
+  ],
+  "ride": [
+    "travel"
+  ],
+  "leave": [
+    "travel"
+  ],
+  "stay": [
+    "travel"
+  ],
+  "pack": [
+    "travel"
+  ],
+  "suitcase": [
+    "travel"
+  ],
+  "sign": [
+    "travel"
+  ],
+  "turn": [
+    "travel"
+  ],
+  "straight": [
+    "travel"
+  ],
+  "south": [
+    "travel"
+  ],
+  "north": [
+    "travel"
+  ],
+  "east": [
+    "travel"
+  ],
+  "west": [
+    "travel"
+  ],
+  "ocean": [
+    "travel"
+  ],
+  "forest": [
+    "travel"
+  ],
+  "camp": [
+    "travel"
+  ],
+  "museum": [
+    "travel"
+  ],
+  "zoo": [
+    "travel"
+  ],
+  "harbor": [
+    "travel"
+  ],
+  "ferry": [
+    "travel"
+  ],
+  "highway": [
+    "travel"
+  ],
+  "parking": [
+    "travel"
+  ],
+  "platform": [
+    "travel"
+  ],
+  "exit": [
+    "travel"
+  ],
+  "entrance": [
+    "travel"
+  ],
+  "visa": [
+    "travel"
+  ],
+  "luggage": [
+    "travel"
+  ],
+  "work": [
+    "business"
+  ],
+  "desk": [
+    "business"
+  ],
+  "store": [
+    "business"
+  ],
+  "price": [
+    "business"
+  ],
+  "sell": [
+    "business"
+  ],
+  "pay": [
+    "business"
+  ],
+  "check": [
+    "business"
+  ],
+  "plan": [
+    "business"
+  ],
+  "bank": [
+    "business"
+  ],
+  "office": [
+    "business"
+  ],
+  "shop": [
+    "business"
+  ],
+  "market": [
+    "business"
+  ],
+  "job": [
+    "business"
+  ],
+  "boss": [
+    "business"
+  ],
+  "worker": [
+    "business"
+  ],
+  "team": [
+    "business"
+  ],
+  "staff": [
+    "business"
+  ],
+  "manager": [
+    "business"
+  ],
+  "meeting": [
+    "business"
+  ],
+  "email": [
+    "business"
+  ],
+  "report": [
+    "business"
+  ],
+  "order": [
+    "business"
+  ],
+  "sale": [
+    "business"
+  ],
+  "cashier": [
+    "business"
+  ],
+  "receipt": [
+    "business"
+  ],
+  "form": [
+    "business"
+  ],
+  "rule": [
+    "business"
+  ],
+  "break": [
+    "business"
+  ],
+  "shift": [
+    "business"
+  ],
+  "salary": [
+    "business"
+  ],
+  "hire": [
+    "business"
+  ],
+  "trainee": [
+    "business"
+  ],
+  "factory": [
+    "business"
+  ],
+  "warehouse": [
+    "business"
+  ],
+  "delivery": [
+    "business"
+  ],
+  "package": [
+    "business"
+  ],
+  "stamp": [
+    "business"
+  ],
+  "envelope": [
+    "business"
+  ],
+  "folder": [
+    "business"
+  ],
+  "file": [
+    "business"
+  ],
+  "print": [
+    "business"
+  ],
+  "printer": [
+    "business"
+  ],
+  "fax": [
+    "business"
+  ],
+  "uniform": [
+    "business"
+  ],
+  "badge": [
+    "business"
+  ],
+  "owner": [
+    "business"
+  ],
+  "partner": [
+    "business"
+  ],
+  "profit": [
+    "business"
+  ],
+  "tax": [
+    "business"
+  ],
+  "bill": [
+    "business"
+  ],
+  "clerk": [
+    "business"
+  ],
+  "client": [
+    "business"
+  ],
+  "cash": [
+    "business"
+  ],
+  "coin": [
+    "business"
+  ],
+  "wage": [
+    "business"
   ],
   "friend": [
     "daily"
@@ -55,15 +403,7 @@ export const VOCAB_TOPIC_MAP = {
   "morning": [
     "daily"
   ],
-  "water": [
-    "health",
-    "daily"
-  ],
   "happy": [
-    "daily"
-  ],
-  "work": [
-    "business",
     "daily"
   ],
   "home": [
@@ -102,82 +442,20 @@ export const VOCAB_TOPIC_MAP = {
   "chair": [
     "daily"
   ],
-  "desk": [
-    "daily",
-    "business"
-  ],
   "pen": [
     "daily"
-  ],
-  "paper": [
-    "exam"
   ],
   "bag": [
     "daily"
   ],
-  "phone": [
-    "tech"
-  ],
-  "car": [
-    "travel"
-  ],
-  "bus": [
-    "travel"
-  ],
-  "train": [
-    "travel"
-  ],
-  "street": [
-    "travel"
-  ],
   "city": [
     "daily"
-  ],
-  "park": [
-    "travel"
-  ],
-  "store": [
-    "daily",
-    "travel"
   ],
   "money": [
     "daily"
   ],
-  "price": [
-    "daily"
-  ],
   "buy": [
     "daily"
-  ],
-  "sell": [
-    "daily"
-  ],
-  "pay": [
-    "daily"
-  ],
-  "eat": [
-    "health",
-    "daily"
-  ],
-  "drink": [
-    "health"
-  ],
-  "sleep": [
-    "health"
-  ],
-  "walk": [
-    "travel",
-    "health"
-  ],
-  "run": [
-    "health",
-    "daily"
-  ],
-  "read": [
-    "exam"
-  ],
-  "write": [
-    "exam"
   ],
   "speak": [
     "daily"
@@ -193,15 +471,6 @@ export const VOCAB_TOPIC_MAP = {
   ],
   "help": [
     "daily"
-  ],
-  "learn": [
-    "exam"
-  ],
-  "study": [
-    "exam"
-  ],
-  "teach": [
-    "exam"
   ],
   "play": [
     "daily"
@@ -284,9 +553,6 @@ export const VOCAB_TOPIC_MAP = {
   "slow": [
     "daily"
   ],
-  "easy": [
-    "exam"
-  ],
   "hard": [
     "daily"
   ],
@@ -294,10 +560,6 @@ export const VOCAB_TOPIC_MAP = {
     "daily"
   ],
   "late": [
-    "daily"
-  ],
-  "clean": [
-    "health",
     "daily"
   ],
   "dirty": [
@@ -315,28 +577,17 @@ export const VOCAB_TOPIC_MAP = {
   "stop": [
     "daily"
   ],
-  "finish": [
-    "exam",
-    "daily"
-  ],
   "wait": [
     "daily"
   ],
   "meet": [
-    "daily",
-    "business"
+    "daily"
   ],
   "call": [
     "daily"
   ],
   "send": [
     "daily"
-  ],
-  "ask": [
-    "daily"
-  ],
-  "answer": [
-    "exam"
   ],
   "give": [
     "daily"
@@ -368,14 +619,7 @@ export const VOCAB_TOPIC_MAP = {
   "make": [
     "daily"
   ],
-  "build": [
-    "exam"
-  ],
   "cook": [
-    "daily"
-  ],
-  "wash": [
-    "health",
     "daily"
   ],
   "wear": [
@@ -414,53 +658,8 @@ export const VOCAB_TOPIC_MAP = {
   "try": [
     "daily"
   ],
-  "check": [
-    "daily"
-  ],
-  "plan": [
-    "daily"
-  ],
   "visit": [
     "daily"
-  ],
-  "travel": [
-    "travel"
-  ],
-  "trip": [
-    "travel"
-  ],
-  "hotel": [
-    "travel"
-  ],
-  "ticket": [
-    "travel"
-  ],
-  "map": [
-    "travel",
-    "daily"
-  ],
-  "bank": [
-    "business"
-  ],
-  "hospital": [
-    "health"
-  ],
-  "doctor": [
-    "health"
-  ],
-  "nurse": [
-    "health",
-    "daily"
-  ],
-  "health": [
-    "health"
-  ],
-  "sick": [
-    "health",
-    "daily"
-  ],
-  "tired": [
-    "health"
   ],
   "hungry": [
     "daily"
@@ -501,9 +700,6 @@ export const VOCAB_TOPIC_MAP = {
   "high": [
     "daily"
   ],
-  "low": [
-    "exam"
-  ],
   "full": [
     "daily"
   ],
@@ -516,17 +712,11 @@ export const VOCAB_TOPIC_MAP = {
   "different": [
     "daily"
   ],
-  "important": [
-    "exam"
-  ],
   "special": [
     "daily"
   ],
   "popular": [
     "daily"
-  ],
-  "famous": [
-    "exam"
   ],
   "nice": [
     "daily"
@@ -554,12 +744,6 @@ export const VOCAB_TOPIC_MAP = {
   ],
   "true": [
     "daily"
-  ],
-  "right": [
-    "daily"
-  ],
-  "wrong": [
-    "exam"
   ],
   "left": [
     "daily"
@@ -600,32 +784,10 @@ export const VOCAB_TOPIC_MAP = {
   "above": [
     "daily"
   ],
-  "snack": [
-    "health",
-    "daily"
-  ],
-  "breakfast": [
-    "health",
-    "daily"
-  ],
   "lunch": [
-    "daily",
-    "health"
+    "daily"
   ],
   "dinner": [
-    "daily",
-    "health"
-  ],
-  "coffee": [
-    "health",
-    "daily"
-  ],
-  "tea": [
-    "health",
-    "daily"
-  ],
-  "milk": [
-    "health",
     "daily"
   ],
   "bread": [
@@ -634,32 +796,7 @@ export const VOCAB_TOPIC_MAP = {
   "rice": [
     "daily"
   ],
-  "meat": [
-    "health",
-    "daily"
-  ],
-  "fish": [
-    "daily"
-  ],
-  "fruit": [
-    "health",
-    "daily"
-  ],
-  "apple": [
-    "health"
-  ],
-  "egg": [
-    "daily"
-  ],
   "cake": [
-    "daily"
-  ],
-  "sugar": [
-    "health",
-    "daily"
-  ],
-  "salt": [
-    "health",
     "daily"
   ],
   "cup": [
@@ -698,20 +835,10 @@ export const VOCAB_TOPIC_MAP = {
   "dress": [
     "daily"
   ],
-  "baggage": [
-    "travel"
-  ],
   "bed": [
     "daily"
   ],
   "clock": [
-    "daily"
-  ],
-  "computer": [
-    "tech"
-  ],
-  "screen": [
-    "tech",
     "daily"
   ],
   "letter": [
@@ -723,18 +850,11 @@ export const VOCAB_TOPIC_MAP = {
   "picture": [
     "daily"
   ],
-  "photo": [
-    "travel",
-    "daily"
-  ],
   "gift": [
     "daily"
   ],
   "party": [
     "daily"
-  ],
-  "holiday": [
-    "travel"
   ],
   "weekend": [
     "daily"
@@ -772,19 +892,8 @@ export const VOCAB_TOPIC_MAP = {
   "bird": [
     "daily"
   ],
-  "river": [
-    "travel"
-  ],
-  "mountain": [
-    "travel",
-    "daily"
-  ],
   "sea": [
-    "daily",
-    "travel"
-  ],
-  "beach": [
-    "travel"
+    "daily"
   ],
   "sky": [
     "daily"
@@ -795,122 +904,74 @@ export const VOCAB_TOPIC_MAP = {
   "moon": [
     "daily"
   ],
-  "world": [
-    "daily"
+  "school": [
+    "exam"
   ],
-  "country": [
-    "daily"
+  "student": [
+    "exam"
   ],
-  "town": [
-    "daily"
+  "teacher": [
+    "exam"
   ],
-  "house": [
-    "daily"
+  "book": [
+    "exam"
   ],
-  "kitchen": [
-    "daily"
+  "paper": [
+    "exam"
   ],
-  "bathroom": [
-    "health",
-    "daily"
+  "read": [
+    "exam"
   ],
-  "garden": [
-    "daily"
+  "write": [
+    "exam"
   ],
-  "office": [
-    "business",
-    "daily"
+  "learn": [
+    "exam"
   ],
-  "shop": [
-    "daily",
-    "travel"
+  "study": [
+    "exam"
   ],
-  "market": [
-    "daily"
+  "teach": [
+    "exam"
+  ],
+  "easy": [
+    "exam"
+  ],
+  "finish": [
+    "exam"
+  ],
+  "ask": [
+    "exam"
+  ],
+  "answer": [
+    "exam"
+  ],
+  "build": [
+    "exam"
+  ],
+  "low": [
+    "exam"
+  ],
+  "important": [
+    "exam"
+  ],
+  "famous": [
+    "exam"
+  ],
+  "right": [
+    "exam"
+  ],
+  "wrong": [
+    "exam"
   ],
   "library": [
     "exam"
   ],
-  "station": [
-    "travel"
-  ],
-  "airport": [
-    "travel"
-  ],
-  "road": [
-    "travel"
-  ],
-  "bridge": [
-    "travel"
-  ],
-  "bicycle": [
-    "travel"
-  ],
-  "corner": [
-    "daily"
-  ],
-  "floor": [
-    "daily"
-  ],
-  "wall": [
-    "daily"
-  ],
-  "key": [
-    "daily"
-  ],
-  "box": [
-    "daily"
-  ],
-  "cupboard": [
-    "daily"
-  ],
-  "mirror": [
-    "daily"
-  ],
-  "towel": [
-    "health",
-    "daily"
-  ],
-  "soap": [
-    "health",
-    "daily"
-  ],
-  "brush": [
-    "health",
-    "daily"
-  ],
-  "comb": [
-    "daily"
-  ],
-  "umbrella": [
-    "daily"
-  ],
-  "camera": [
-    "travel",
-    "tech"
-  ],
-  "radio": [
-    "daily"
-  ],
-  "television": [
-    "daily"
-  ],
-  "newspaper": [
-    "daily"
-  ],
-  "magazine": [
-    "daily"
-  ],
-  "story": [
-    "daily"
-  ],
   "class": [
-    "exam",
-    "daily"
+    "exam"
   ],
   "lesson": [
-    "exam",
-    "daily"
+    "exam"
   ],
   "test": [
     "exam"
@@ -918,31 +979,922 @@ export const VOCAB_TOPIC_MAP = {
   "grade": [
     "exam"
   ],
-  "job": [
-    "business"
-  ],
-  "boss": [
-    "business"
-  ],
-  "worker": [
-    "business"
-  ],
-  "team": [
-    "business"
-  ],
-  "group": [
-    "daily"
-  ],
-  "ability": [
+  "exam": [
     "exam"
+  ],
+  "quiz": [
+    "exam"
+  ],
+  "score": [
+    "exam"
+  ],
+  "pass": [
+    "exam"
+  ],
+  "fail": [
+    "exam"
+  ],
+  "word": [
+    "exam"
+  ],
+  "sentence": [
+    "exam"
+  ],
+  "grammar": [
+    "exam"
+  ],
+  "spell": [
+    "exam"
+  ],
+  "mean": [
+    "exam"
+  ],
+  "note": [
+    "exam"
+  ],
+  "notebook": [
+    "exam"
+  ],
+  "pencil": [
+    "exam"
+  ],
+  "eraser": [
+    "exam"
+  ],
+  "ruler": [
+    "exam"
+  ],
+  "page": [
+    "exam"
+  ],
+  "line": [
+    "exam"
+  ],
+  "question": [
+    "exam"
+  ],
+  "mistake": [
+    "exam"
+  ],
+  "practice": [
+    "exam"
+  ],
+  "review": [
+    "exam"
+  ],
+  "goal": [
+    "exam"
+  ],
+  "level": [
+    "exam"
+  ],
+  "skill": [
+    "exam"
+  ],
+  "english": [
+    "exam"
+  ],
+  "phone": [
+    "tech"
+  ],
+  "computer": [
+    "tech"
+  ],
+  "screen": [
+    "tech"
+  ],
+  "radio": [
+    "tech"
+  ],
+  "television": [
+    "tech"
+  ],
+  "laptop": [
+    "tech"
+  ],
+  "mouse": [
+    "tech"
+  ],
+  "keyboard": [
+    "tech"
+  ],
+  "tablet": [
+    "tech"
+  ],
+  "internet": [
+    "tech"
+  ],
+  "wifi": [
+    "tech"
+  ],
+  "website": [
+    "tech"
+  ],
+  "link": [
+    "tech"
+  ],
+  "app": [
+    "tech"
+  ],
+  "video": [
+    "tech"
+  ],
+  "battery": [
+    "tech"
+  ],
+  "charger": [
+    "tech"
+  ],
+  "plug": [
+    "tech"
+  ],
+  "switch": [
+    "tech"
+  ],
+  "power": [
+    "tech"
+  ],
+  "volume": [
+    "tech"
+  ],
+  "speaker": [
+    "tech"
+  ],
+  "headphone": [
+    "tech"
+  ],
+  "mic": [
+    "tech"
+  ],
+  "webcam": [
+    "tech"
+  ],
+  "password": [
+    "tech"
+  ],
+  "login": [
+    "tech"
+  ],
+  "search": [
+    "tech"
+  ],
+  "click": [
+    "tech"
+  ],
+  "type": [
+    "tech"
+  ],
+  "save": [
+    "tech"
+  ],
+  "text": [
+    "tech"
+  ],
+  "chat": [
+    "tech"
+  ],
+  "online": [
+    "tech"
+  ],
+  "offline": [
+    "tech"
+  ],
+  "update": [
+    "tech"
+  ],
+  "reset": [
+    "tech"
+  ],
+  "signal": [
+    "tech"
+  ],
+  "cable": [
+    "tech"
+  ],
+  "alarm": [
+    "tech"
+  ],
+  "fridge": [
+    "tech"
+  ],
+  "oven": [
+    "tech"
+  ],
+  "heater": [
+    "tech"
+  ],
+  "fan": [
+    "tech"
+  ],
+  "dryer": [
+    "tech"
+  ],
+  "elevator": [
+    "tech"
+  ],
+  "escalator": [
+    "tech"
+  ],
+  "robot": [
+    "tech"
+  ],
+  "charge": [
+    "tech"
+  ],
+  "zoom": [
+    "tech"
+  ],
+  "water": [
+    "health"
+  ],
+  "eat": [
+    "health"
+  ],
+  "drink": [
+    "health"
+  ],
+  "sleep": [
+    "health"
+  ],
+  "run": [
+    "health"
+  ],
+  "clean": [
+    "health"
+  ],
+  "wash": [
+    "health"
+  ],
+  "hospital": [
+    "health"
+  ],
+  "doctor": [
+    "health"
+  ],
+  "nurse": [
+    "health"
+  ],
+  "health": [
+    "health"
+  ],
+  "sick": [
+    "health"
+  ],
+  "tired": [
+    "health"
+  ],
+  "snack": [
+    "health"
+  ],
+  "breakfast": [
+    "health"
+  ],
+  "coffee": [
+    "health"
+  ],
+  "tea": [
+    "health"
+  ],
+  "milk": [
+    "health"
+  ],
+  "meat": [
+    "health"
+  ],
+  "fish": [
+    "health"
+  ],
+  "fruit": [
+    "health"
+  ],
+  "apple": [
+    "health"
+  ],
+  "egg": [
+    "health"
+  ],
+  "sugar": [
+    "health"
+  ],
+  "salt": [
+    "health"
+  ],
+  "bathroom": [
+    "health"
+  ],
+  "towel": [
+    "health"
+  ],
+  "soap": [
+    "health"
+  ],
+  "brush": [
+    "health"
+  ],
+  "pain": [
+    "health"
+  ],
+  "headache": [
+    "health"
+  ],
+  "fever": [
+    "health"
+  ],
+  "cough": [
+    "health"
+  ],
+  "pill": [
+    "health"
+  ],
+  "medicine": [
+    "health"
+  ],
+  "rest": [
+    "health"
+  ],
+  "exercise": [
+    "health"
+  ],
+  "stretch": [
+    "health"
+  ],
+  "gym": [
+    "health"
+  ],
+  "swim": [
+    "health"
+  ],
+  "jog": [
+    "health"
+  ],
+  "tooth": [
+    "health"
+  ],
+  "dentist": [
+    "health"
+  ],
+  "heart": [
+    "health"
+  ],
+  "blood": [
+    "health"
+  ],
+  "skin": [
+    "health"
+  ],
+  "eye": [
+    "health"
+  ],
+  "ear": [
+    "health"
+  ],
+  "hand": [
+    "health"
+  ],
+  "foot": [
+    "health"
+  ],
+  "leg": [
+    "health"
+  ],
+  "arm": [
+    "health"
+  ],
+  "head": [
+    "health"
+  ],
+  "stomach": [
+    "health"
+  ],
+  "sleepy": [
+    "health"
+  ],
+  "healthy": [
+    "health"
+  ],
+  "strong": [
+    "health"
+  ],
+  "fit": [
+    "health"
+  ],
+  "clinic": [
+    "health"
+  ],
+  "diet": [
+    "health"
   ],
   "abroad": [
     "travel"
   ],
-  "absent": [
-    "daily"
+  "address": [
+    "travel"
+  ],
+  "arrive": [
+    "travel"
+  ],
+  "board": [
+    "travel"
+  ],
+  "border": [
+    "travel"
+  ],
+  "cancel": [
+    "travel"
+  ],
+  "coast": [
+    "travel"
+  ],
+  "culture": [
+    "travel"
+  ],
+  "delay": [
+    "travel"
+  ],
+  "depart": [
+    "travel"
+  ],
+  "itinerary": [
+    "travel"
+  ],
+  "reservation": [
+    "travel"
+  ],
+  "boarding": [
+    "travel"
+  ],
+  "terminal": [
+    "travel"
+  ],
+  "checkout": [
+    "travel"
+  ],
+  "souvenir": [
+    "travel"
+  ],
+  "shuttle": [
+    "travel"
+  ],
+  "rental": [
+    "travel"
+  ],
+  "route": [
+    "travel"
+  ],
+  "traffic": [
+    "travel"
+  ],
+  "commute": [
+    "travel"
+  ],
+  "fare": [
+    "travel"
+  ],
+  "transit": [
+    "travel"
+  ],
+  "transfer": [
+    "travel"
+  ],
+  "roundtrip": [
+    "travel"
+  ],
+  "oneway": [
+    "travel"
+  ],
+  "aisle": [
+    "travel"
+  ],
+  "cabin": [
+    "travel"
+  ],
+  "takeoff": [
+    "travel"
+  ],
+  "landing": [
+    "travel"
+  ],
+  "customs": [
+    "travel"
+  ],
+  "currency": [
+    "travel"
+  ],
+  "sightseeing": [
+    "travel"
+  ],
+  "landmark": [
+    "travel"
+  ],
+  "brochure": [
+    "travel"
+  ],
+  "resort": [
+    "travel"
+  ],
+  "inn": [
+    "travel"
+  ],
+  "hostel": [
+    "travel"
+  ],
+  "motel": [
+    "travel"
+  ],
+  "vacancy": [
+    "travel"
+  ],
+  "downtown": [
+    "travel"
+  ],
+  "suburb": [
+    "travel"
+  ],
+  "avenue": [
+    "travel"
+  ],
+  "crosswalk": [
+    "travel"
+  ],
+  "intersection": [
+    "travel"
+  ],
+  "detour": [
+    "travel"
+  ],
+  "mileage": [
+    "travel"
+  ],
+  "fuel": [
+    "travel"
+  ],
+  "toll": [
+    "travel"
+  ],
+  "excursion": [
+    "travel"
+  ],
+  "scenery": [
+    "travel"
+  ],
+  "cruise": [
+    "travel"
+  ],
+  "airline": [
+    "travel"
+  ],
+  "airfare": [
+    "travel"
+  ],
+  "backpack": [
+    "travel"
+  ],
+  "porter": [
+    "travel"
+  ],
+  "reception": [
+    "travel"
+  ],
+  "balcony": [
+    "travel"
+  ],
+  "tunnel": [
+    "travel"
+  ],
+  "voyage": [
+    "travel"
+  ],
+  "journey": [
+    "travel"
+  ],
+  "tourist": [
+    "travel"
+  ],
+  "guidebook": [
+    "travel"
+  ],
+  "compass": [
+    "travel"
+  ],
+  "tent": [
+    "travel"
+  ],
+  "cottage": [
+    "travel"
+  ],
+  "valley": [
+    "travel"
+  ],
+  "canyon": [
+    "travel"
+  ],
+  "waterfall": [
+    "travel"
+  ],
+  "shore": [
+    "travel"
+  ],
+  "coastline": [
+    "travel"
+  ],
+  "exchange": [
+    "travel"
+  ],
+  "timetable": [
+    "travel"
+  ],
+  "dock": [
+    "travel"
+  ],
+  "deck": [
+    "travel"
+  ],
+  "farewell": [
+    "travel"
+  ],
+  "getaway": [
+    "travel"
+  ],
+  "innkeeper": [
+    "travel"
+  ],
+  "jetty": [
+    "travel"
+  ],
+  "lagoon": [
+    "travel"
+  ],
+  "monument": [
+    "travel"
+  ],
+  "overlook": [
+    "travel"
+  ],
+  "pier": [
+    "travel"
+  ],
+  "port": [
+    "travel"
+  ],
+  "rail": [
+    "travel"
   ],
   "accept": [
+    "business"
+  ],
+  "account": [
+    "business"
+  ],
+  "achieve": [
+    "business"
+  ],
+  "actual": [
+    "business"
+  ],
+  "adjust": [
+    "business"
+  ],
+  "adopt": [
+    "business"
+  ],
+  "advantage": [
+    "business"
+  ],
+  "advertise": [
+    "business"
+  ],
+  "afford": [
+    "business"
+  ],
+  "agency": [
+    "business"
+  ],
+  "agenda": [
+    "business"
+  ],
+  "agree": [
+    "business"
+  ],
+  "agreement": [
+    "business"
+  ],
+  "aim": [
+    "business"
+  ],
+  "amount": [
+    "business"
+  ],
+  "announce": [
+    "business"
+  ],
+  "annual": [
+    "business"
+  ],
+  "apply": [
+    "business"
+  ],
+  "appoint": [
+    "business"
+  ],
+  "approve": [
+    "business"
+  ],
+  "arrange": [
+    "business"
+  ],
+  "assist": [
+    "business"
+  ],
+  "attach": [
+    "business"
+  ],
+  "attempt": [
+    "business"
+  ],
+  "available": [
+    "business"
+  ],
+  "award": [
+    "business"
+  ],
+  "balance": [
+    "business"
+  ],
+  "bargain": [
+    "business"
+  ],
+  "benefit": [
+    "business"
+  ],
+  "branch": [
+    "business"
+  ],
+  "brand": [
+    "business"
+  ],
+  "brief": [
+    "business"
+  ],
+  "budget": [
+    "business"
+  ],
+  "business": [
+    "business"
+  ],
+  "campaign": [
+    "business"
+  ],
+  "candidate": [
+    "business"
+  ],
+  "capable": [
+    "business"
+  ],
+  "capacity": [
+    "business"
+  ],
+  "capital": [
+    "business"
+  ],
+  "career": [
+    "business"
+  ],
+  "cargo": [
+    "business"
+  ],
+  "chart": [
+    "business"
+  ],
+  "claim": [
+    "business"
+  ],
+  "commerce": [
+    "business"
+  ],
+  "company": [
+    "business"
+  ],
+  "compete": [
+    "business"
+  ],
+  "complain": [
+    "business"
+  ],
+  "complete": [
+    "business"
+  ],
+  "confirm": [
+    "business"
+  ],
+  "contact": [
+    "business"
+  ],
+  "contract": [
+    "business"
+  ],
+  "cost": [
+    "business"
+  ],
+  "counter": [
+    "business"
+  ],
+  "credit": [
+    "business"
+  ],
+  "crew": [
+    "business"
+  ],
+  "customer": [
+    "business"
+  ],
+  "deal": [
+    "business"
+  ],
+  "debate": [
+    "business"
+  ],
+  "debt": [
+    "business"
+  ],
+  "decide": [
+    "business"
+  ],
+  "decision": [
+    "business"
+  ],
+  "decline": [
+    "business"
+  ],
+  "deliver": [
+    "business"
+  ],
+  "demand": [
+    "business"
+  ],
+  "department": [
+    "business"
+  ],
+  "deposit": [
+    "business"
+  ],
+  "direct": [
+    "business"
+  ],
+  "invoice": [
+    "business"
+  ],
+  "payroll": [
+    "business"
+  ],
+  "recruit": [
+    "business"
+  ],
+  "interview": [
+    "business"
+  ],
+  "resume": [
+    "business"
+  ],
+  "applicant": [
+    "business"
+  ],
+  "promotion": [
+    "business"
+  ],
+  "bonus": [
+    "business"
+  ],
+  "overtime": [
+    "business"
+  ],
+  "vacation": [
+    "business"
+  ],
+  "colleague": [
+    "business"
+  ],
+  "supervisor": [
+    "business"
+  ],
+  "executive": [
+    "business"
+  ],
+  "director": [
+    "business"
+  ],
+  "vendor": [
+    "business"
+  ],
+  "supplier": [
+    "business"
+  ],
+  "shipment": [
+    "business"
+  ],
+  "inventory": [
+    "business"
+  ],
+  "absent": [
     "daily"
   ],
   "access": [
@@ -951,74 +1903,19 @@ export const VOCAB_TOPIC_MAP = {
   "accident": [
     "daily"
   ],
-  "account": [
-    "business"
-  ],
-  "achieve": [
-    "daily"
-  ],
   "active": [
-    "daily"
-  ],
-  "actual": [
     "daily"
   ],
   "adapt": [
     "daily"
   ],
-  "address": [
-    "travel",
-    "daily"
-  ],
-  "adjust": [
-    "daily"
-  ],
   "admire": [
     "daily"
-  ],
-  "admit": [
-    "exam"
-  ],
-  "adopt": [
-    "daily"
-  ],
-  "advance": [
-    "exam",
-    "daily"
-  ],
-  "advantage": [
-    "daily"
-  ],
-  "advertise": [
-    "business"
   ],
   "advice": [
     "daily"
   ],
   "advise": [
-    "daily"
-  ],
-  "afford": [
-    "daily"
-  ],
-  "agency": [
-    "daily"
-  ],
-  "agenda": [
-    "business",
-    "daily"
-  ],
-  "agree": [
-    "daily"
-  ],
-  "agreement": [
-    "business",
-    "daily"
-  ],
-  "aim": [
-    "daily"
-  ],
-  "alarm": [
     "daily"
   ],
   "allow": [
@@ -1030,34 +1927,14 @@ export const VOCAB_TOPIC_MAP = {
   "alone": [
     "daily"
   ],
-  "aloud": [
-    "exam"
-  ],
   "already": [
-    "daily"
-  ],
-  "although": [
-    "exam"
-  ],
-  "amount": [
     "daily"
   ],
   "amuse": [
     "daily"
   ],
   "ancient": [
-    "daily",
-    "travel"
-  ],
-  "announce": [
-    "business",
     "daily"
-  ],
-  "annual": [
-    "daily"
-  ],
-  "anxious": [
-    "health"
   ],
   "apart": [
     "daily"
@@ -1068,36 +1945,11 @@ export const VOCAB_TOPIC_MAP = {
   "appear": [
     "daily"
   ],
-  "apply": [
-    "daily"
-  ],
-  "appoint": [
-    "business",
-    "daily"
-  ],
-  "approach": [
-    "exam"
-  ],
-  "approve": [
-    "business"
-  ],
   "area": [
-    "daily"
-  ],
-  "argue": [
-    "exam"
-  ],
-  "arrange": [
     "daily"
   ],
   "arrest": [
     "daily"
-  ],
-  "arrive": [
-    "travel"
-  ],
-  "article": [
-    "exam"
   ],
   "artist": [
     "daily"
@@ -1108,22 +1960,7 @@ export const VOCAB_TOPIC_MAP = {
   "aside": [
     "daily"
   ],
-  "assist": [
-    "daily"
-  ],
-  "assume": [
-    "exam",
-    "daily"
-  ],
-  "attach": [
-    "business",
-    "tech",
-    "daily"
-  ],
   "attack": [
-    "daily"
-  ],
-  "attempt": [
     "daily"
   ],
   "attend": [
@@ -1144,16 +1981,7 @@ export const VOCAB_TOPIC_MAP = {
   "author": [
     "daily"
   ],
-  "available": [
-    "daily"
-  ],
-  "average": [
-    "exam"
-  ],
   "avoid": [
-    "daily"
-  ],
-  "award": [
     "daily"
   ],
   "aware": [
@@ -1165,27 +1993,14 @@ export const VOCAB_TOPIC_MAP = {
   "background": [
     "daily"
   ],
-  "balance": [
-    "daily"
-  ],
   "ban": [
     "daily"
   ],
   "band": [
     "daily"
   ],
-  "bargain": [
-    "daily",
-    "travel"
-  ],
   "barrier": [
     "daily"
-  ],
-  "base": [
-    "exam"
-  ],
-  "basic": [
-    "exam"
   ],
   "battle": [
     "daily"
@@ -1199,14 +2014,8 @@ export const VOCAB_TOPIC_MAP = {
   "belong": [
     "daily"
   ],
-  "benefit": [
-    "daily"
-  ],
   "beyond": [
     "daily"
-  ],
-  "bill": [
-    "business"
   ],
   "blame": [
     "daily"
@@ -1220,20 +2029,10 @@ export const VOCAB_TOPIC_MAP = {
   "block": [
     "daily"
   ],
-  "board": [
-    "travel"
-  ],
   "boast": [
     "daily"
   ],
-  "boil": [
-    "health",
-    "daily"
-  ],
   "bold": [
-    "daily"
-  ],
-  "border": [
     "daily"
   ],
   "borrow": [
@@ -1242,24 +2041,8 @@ export const VOCAB_TOPIC_MAP = {
   "bother": [
     "daily"
   ],
-  "branch": [
-    "business"
-  ],
-  "brand": [
-    "business"
-  ],
   "brave": [
     "daily"
-  ],
-  "brief": [
-    "business",
-    "daily"
-  ],
-  "broad": [
-    "exam"
-  ],
-  "budget": [
-    "business"
   ],
   "burden": [
     "daily"
@@ -1273,56 +2056,13 @@ export const VOCAB_TOPIC_MAP = {
   "bury": [
     "daily"
   ],
-  "business": [
-    "business"
-  ],
-  "button": [
-    "tech"
-  ],
-  "calculate": [
-    "exam",
-    "daily"
-  ],
-  "calm": [
-    "health"
-  ],
-  "campaign": [
-    "business"
-  ],
-  "cancel": [
-    "travel"
-  ],
-  "candidate": [
-    "daily"
-  ],
-  "capable": [
-    "daily"
-  ],
-  "capacity": [
-    "daily"
-  ],
-  "capital": [
-    "daily"
-  ],
   "captain": [
     "daily"
   ],
   "capture": [
     "daily"
   ],
-  "career": [
-    "business"
-  ],
-  "careless": [
-    "exam"
-  ],
-  "cargo": [
-    "daily"
-  ],
   "case": [
-    "daily"
-  ],
-  "cash": [
     "daily"
   ],
   "cast": [
@@ -1343,497 +2083,1148 @@ export const VOCAB_TOPIC_MAP = {
   "center": [
     "daily"
   ],
-  "century": [
-    "exam"
-  ],
   "certain": [
     "daily"
   ],
   "chain": [
     "daily"
   ],
-  "challenge": [
-    "exam",
-    "daily"
+  "ability": [
+    "exam"
   ],
-  "champion": [
-    "daily"
+  "admit": [
+    "exam"
+  ],
+  "advance": [
+    "exam"
+  ],
+  "aloud": [
+    "exam"
+  ],
+  "although": [
+    "exam"
+  ],
+  "approach": [
+    "exam"
+  ],
+  "argue": [
+    "exam"
+  ],
+  "article": [
+    "exam"
+  ],
+  "assume": [
+    "exam"
+  ],
+  "average": [
+    "exam"
+  ],
+  "base": [
+    "exam"
+  ],
+  "basic": [
+    "exam"
+  ],
+  "broad": [
+    "exam"
+  ],
+  "calculate": [
+    "exam"
+  ],
+  "careless": [
+    "exam"
+  ],
+  "century": [
+    "exam"
+  ],
+  "challenge": [
+    "exam"
   ],
   "chance": [
     "exam"
   ],
-  "change": [
-    "daily"
-  ],
-  "channel": [
-    "daily"
-  ],
   "chapter": [
     "exam"
   ],
-  "character": [
-    "daily"
-  ],
-  "charge": [
-    "tech",
-    "daily"
-  ],
-  "charity": [
-    "daily"
-  ],
-  "chart": [
-    "business",
-    "daily"
-  ],
-  "chase": [
-    "daily"
-  ],
-  "cheap": [
-    "daily"
-  ],
-  "cheat": [
-    "daily"
-  ],
-  "cheer": [
-    "daily"
-  ],
   "chemical": [
-    "exam",
-    "daily"
+    "exam"
   ],
   "chief": [
-    "exam",
-    "daily"
-  ],
-  "choice": [
-    "daily"
-  ],
-  "choose": [
-    "daily"
+    "exam"
   ],
   "circle": [
     "exam"
   ],
-  "citizen": [
-    "daily"
-  ],
-  "claim": [
-    "daily"
-  ],
-  "classic": [
-    "daily"
-  ],
   "clear": [
-    "exam",
-    "daily"
-  ],
-  "clerk": [
-    "travel",
-    "daily"
-  ],
-  "clever": [
-    "daily"
-  ],
-  "client": [
-    "business"
-  ],
-  "climate": [
-    "daily"
-  ],
-  "climb": [
-    "daily"
-  ],
-  "cloth": [
-    "daily"
-  ],
-  "coach": [
-    "daily"
-  ],
-  "coast": [
-    "daily"
-  ],
-  "code": [
-    "tech",
-    "daily"
-  ],
-  "collect": [
-    "daily"
+    "exam"
   ],
   "college": [
     "exam"
   ],
-  "combine": [
-    "daily"
-  ],
-  "comfort": [
-    "daily"
-  ],
-  "command": [
-    "tech"
-  ],
-  "comment": [
-    "daily"
-  ],
-  "commerce": [
-    "business"
-  ],
-  "common": [
-    "daily"
-  ],
   "communicate": [
-    "exam",
-    "daily"
-  ],
-  "community": [
-    "daily"
-  ],
-  "company": [
-    "business"
+    "exam"
   ],
   "compare": [
     "exam"
   ],
-  "compete": [
-    "daily"
-  ],
-  "complain": [
-    "exam",
-    "daily"
-  ],
-  "complete": [
-    "daily"
-  ],
-  "concern": [
-    "daily"
-  ],
-  "concert": [
-    "daily"
-  ],
   "conclude": [
-    "exam",
-    "daily"
-  ],
-  "condition": [
-    "daily"
-  ],
-  "conduct": [
-    "daily"
+    "exam"
   ],
   "confident": [
     "exam"
   ],
-  "confirm": [
-    "travel",
-    "business"
-  ],
-  "conflict": [
-    "daily"
-  ],
-  "confuse": [
-    "daily"
-  ],
-  "connect": [
-    "tech"
-  ],
-  "consider": [
-    "daily"
-  ],
   "consist": [
     "exam"
-  ],
-  "constant": [
-    "daily"
-  ],
-  "construct": [
-    "daily"
-  ],
-  "consume": [
-    "daily"
-  ],
-  "contact": [
-    "business"
-  ],
-  "contain": [
-    "daily"
-  ],
-  "content": [
-    "daily"
-  ],
-  "contest": [
-    "daily"
-  ],
-  "continue": [
-    "daily"
-  ],
-  "contract": [
-    "business",
-    "exam"
-  ],
-  "control": [
-    "daily"
-  ],
-  "convenient": [
-    "daily"
-  ],
-  "conversation": [
-    "daily"
   ],
   "convince": [
     "exam"
   ],
-  "copy": [
-    "daily"
-  ],
   "correct": [
     "exam"
-  ],
-  "cost": [
-    "daily"
-  ],
-  "council": [
-    "daily"
-  ],
-  "count": [
-    "daily"
-  ],
-  "counter": [
-    "daily"
-  ],
-  "couple": [
-    "daily"
-  ],
-  "courage": [
-    "daily"
   ],
   "course": [
     "exam"
   ],
-  "court": [
-    "daily"
-  ],
-  "cover": [
-    "daily"
-  ],
-  "crash": [
-    "tech"
-  ],
-  "create": [
-    "daily"
-  ],
-  "credit": [
-    "daily"
-  ],
-  "crew": [
-    "business"
-  ],
-  "crime": [
-    "daily"
-  ],
-  "crisis": [
-    "daily"
-  ],
-  "critic": [
-    "daily"
-  ],
-  "crop": [
-    "daily"
-  ],
-  "cross": [
-    "daily"
-  ],
-  "crowd": [
-    "daily"
-  ],
   "crucial": [
     "exam"
   ],
-  "cruel": [
-    "daily"
-  ],
-  "culture": [
-    "travel"
-  ],
-  "cure": [
-    "health"
-  ],
-  "curious": [
-    "daily"
-  ],
-  "current": [
-    "daily"
-  ],
-  "curtain": [
-    "daily"
-  ],
-  "custom": [
-    "daily"
-  ],
-  "customer": [
-    "business"
-  ],
-  "cycle": [
-    "tech"
-  ],
-  "daily": [
-    "daily"
-  ],
-  "damage": [
-    "daily"
-  ],
-  "danger": [
-    "daily"
-  ],
-  "dare": [
-    "daily"
-  ],
-  "data": [
-    "tech",
+  "decrease": [
     "exam"
   ],
-  "date": [
-    "daily"
-  ],
-  "deal": [
-    "business"
-  ],
-  "debate": [
-    "business"
-  ],
-  "debt": [
-    "daily"
-  ],
-  "decade": [
-    "daily"
-  ],
-  "decide": [
-    "daily"
-  ],
-  "decision": [
-    "daily"
-  ],
-  "declare": [
-    "daily",
-    "travel"
-  ],
-  "decline": [
-    "daily"
-  ],
-  "decorate": [
-    "daily"
-  ],
-  "decrease": [
-    "exam",
-    "daily"
-  ],
-  "deep": [
-    "daily"
-  ],
-  "defeat": [
-    "daily"
-  ],
-  "defend": [
-    "daily"
-  ],
   "define": [
-    "exam",
-    "daily"
+    "exam"
   ],
   "degree": [
     "exam"
   ],
-  "delay": [
-    "travel"
+  "demonstrate": [
+    "exam"
+  ],
+  "describe": [
+    "exam"
+  ],
+  "certificate": [
+    "exam"
+  ],
+  "diploma": [
+    "exam"
+  ],
+  "tuition": [
+    "exam"
+  ],
+  "scholarship": [
+    "exam"
+  ],
+  "semester": [
+    "exam"
+  ],
+  "lecture": [
+    "exam"
+  ],
+  "seminar": [
+    "exam"
+  ],
+  "assignment": [
+    "exam"
+  ],
+  "essay": [
+    "exam"
+  ],
+  "paragraph": [
+    "exam"
+  ],
+  "vocabulary": [
+    "exam"
+  ],
+  "pronounce": [
+    "exam"
+  ],
+  "accent": [
+    "exam"
+  ],
+  "fluent": [
+    "exam"
+  ],
+  "translate": [
+    "exam"
+  ],
+  "explain": [
+    "exam"
+  ],
+  "instruction": [
+    "exam"
+  ],
+  "example": [
+    "exam"
+  ],
+  "summary": [
+    "exam"
+  ],
+  "detail": [
+    "exam"
+  ],
+  "topic": [
+    "exam"
+  ],
+  "schedule": [
+    "exam"
+  ],
+  "register": [
+    "exam"
+  ],
+  "progress": [
+    "exam"
+  ],
+  "dictionary": [
+    "exam"
+  ],
+  "outline": [
+    "exam"
+  ],
+  "textbook": [
+    "exam"
+  ],
+  "button": [
+    "tech"
+  ],
+  "channel": [
+    "tech"
+  ],
+  "code": [
+    "tech"
+  ],
+  "command": [
+    "tech"
+  ],
+  "connect": [
+    "tech"
+  ],
+  "crash": [
+    "tech"
+  ],
+  "cycle": [
+    "tech"
+  ],
+  "data": [
+    "tech"
   ],
   "delete": [
     "tech"
   ],
-  "delight": [
-    "daily"
-  ],
-  "deliver": [
-    "daily"
-  ],
-  "demand": [
-    "daily"
-  ],
-  "demonstrate": [
-    "exam",
-    "daily"
-  ],
-  "deny": [
-    "daily"
-  ],
-  "depart": [
-    "travel"
-  ],
-  "department": [
-    "business",
-    "daily"
-  ],
-  "depend": [
-    "daily"
-  ],
-  "deposit": [
-    "daily"
-  ],
-  "describe": [
-    "exam",
-    "daily"
-  ],
   "design": [
     "tech"
-  ],
-  "desire": [
-    "daily"
-  ],
-  "detail": [
-    "daily"
-  ],
-  "develop": [
-    "daily"
   ],
   "device": [
     "tech"
   ],
-  "diet": [
+  "software": [
+    "tech"
+  ],
+  "hardware": [
+    "tech"
+  ],
+  "server": [
+    "tech"
+  ],
+  "network": [
+    "tech"
+  ],
+  "browser": [
+    "tech"
+  ],
+  "download": [
+    "tech"
+  ],
+  "upload": [
+    "tech"
+  ],
+  "install": [
+    "tech"
+  ],
+  "uninstall": [
+    "tech"
+  ],
+  "backup": [
+    "tech"
+  ],
+  "storage": [
+    "tech"
+  ],
+  "memory": [
+    "tech"
+  ],
+  "processor": [
+    "tech"
+  ],
+  "monitor": [
+    "tech"
+  ],
+  "scanner": [
+    "tech"
+  ],
+  "router": [
+    "tech"
+  ],
+  "wireless": [
+    "tech"
+  ],
+  "bluetooth": [
+    "tech"
+  ],
+  "portable": [
+    "tech"
+  ],
+  "digital": [
+    "tech"
+  ],
+  "virtual": [
+    "tech"
+  ],
+  "cloud": [
+    "tech"
+  ],
+  "username": [
+    "tech"
+  ],
+  "security": [
+    "tech"
+  ],
+  "privacy": [
+    "tech"
+  ],
+  "virus": [
+    "tech"
+  ],
+  "spam": [
+    "tech"
+  ],
+  "document": [
+    "tech"
+  ],
+  "spreadsheet": [
+    "tech"
+  ],
+  "slide": [
+    "tech"
+  ],
+  "template": [
+    "tech"
+  ],
+  "format": [
+    "tech"
+  ],
+  "attachment": [
+    "tech"
+  ],
+  "notification": [
+    "tech"
+  ],
+  "shortcut": [
+    "tech"
+  ],
+  "feature": [
+    "tech"
+  ],
+  "bug": [
+    "tech"
+  ],
+  "error": [
+    "tech"
+  ],
+  "upgrade": [
+    "tech"
+  ],
+  "sync": [
+    "tech"
+  ],
+  "stream": [
+    "tech"
+  ],
+  "podcast": [
+    "tech"
+  ],
+  "gadget": [
+    "tech"
+  ],
+  "algorithm": [
+    "tech"
+  ],
+  "analytics": [
+    "tech"
+  ],
+  "archive": [
+    "tech"
+  ],
+  "audio": [
+    "tech"
+  ],
+  "autofill": [
+    "tech"
+  ],
+  "avatar": [
+    "tech"
+  ],
+  "bookmark": [
+    "tech"
+  ],
+  "broadband": [
+    "tech"
+  ],
+  "cache": [
+    "tech"
+  ],
+  "captcha": [
+    "tech"
+  ],
+  "clipboard": [
+    "tech"
+  ],
+  "cursor": [
+    "tech"
+  ],
+  "database": [
+    "tech"
+  ],
+  "desktop": [
+    "tech"
+  ],
+  "dropdown": [
+    "tech"
+  ],
+  "emoji": [
+    "tech"
+  ],
+  "export": [
+    "tech"
+  ],
+  "filter": [
+    "tech"
+  ],
+  "firewall": [
+    "tech"
+  ],
+  "hashtag": [
+    "tech"
+  ],
+  "hotspot": [
+    "tech"
+  ],
+  "anxious": [
     "health"
   ],
-  "direct": [
-    "daily"
+  "boil": [
+    "health"
   ],
-  "abandon": [
-    "daily"
+  "calm": [
+    "health"
   ],
-  "abstract": [
-    "exam"
+  "cure": [
+    "health"
   ],
-  "abundant": [
-    "daily"
+  "pharmacy": [
+    "health"
   ],
-  "accelerate": [
-    "tech"
+  "prescription": [
+    "health"
+  ],
+  "symptom": [
+    "health"
+  ],
+  "allergy": [
+    "health"
+  ],
+  "vitamin": [
+    "health"
+  ],
+  "protein": [
+    "health"
+  ],
+  "calorie": [
+    "health"
+  ],
+  "nutrition": [
+    "health"
+  ],
+  "organic": [
+    "health"
+  ],
+  "fresh": [
+    "health"
+  ],
+  "hydrate": [
+    "health"
+  ],
+  "fitness": [
+    "health"
+  ],
+  "workout": [
+    "health"
+  ],
+  "yoga": [
+    "health"
+  ],
+  "muscle": [
+    "health"
+  ],
+  "posture": [
+    "health"
+  ],
+  "stress": [
+    "health"
+  ],
+  "relax": [
+    "health"
+  ],
+  "nap": [
+    "health"
+  ],
+  "insomnia": [
+    "health"
+  ],
+  "injury": [
+    "health"
+  ],
+  "bandage": [
+    "health"
+  ],
+  "ointment": [
+    "health"
+  ],
+  "thermometer": [
+    "health"
+  ],
+  "vaccine": [
+    "health"
+  ],
+  "checkup": [
+    "health"
+  ],
+  "dental": [
+    "health"
+  ],
+  "vision": [
+    "health"
+  ],
+  "pulse": [
+    "health"
+  ],
+  "breath": [
+    "health"
+  ],
+  "throat": [
+    "health"
+  ],
+  "shoulder": [
+    "health"
+  ],
+  "backache": [
+    "health"
+  ],
+  "dizzy": [
+    "health"
+  ],
+  "recover": [
+    "health"
+  ],
+  "prevent": [
+    "health"
+  ],
+  "hygiene": [
+    "health"
+  ],
+  "sanitary": [
+    "health"
+  ],
+  "wellness": [
+    "health"
+  ],
+  "ache": [
+    "health"
+  ],
+  "ambulance": [
+    "health"
+  ],
+  "ankle": [
+    "health"
+  ],
+  "appetite": [
+    "health"
+  ],
+  "aspirin": [
+    "health"
+  ],
+  "bacteria": [
+    "health"
+  ],
+  "blanket": [
+    "health"
+  ],
+  "blister": [
+    "health"
+  ],
+  "bruise": [
+    "health"
+  ],
+  "capsule": [
+    "health"
+  ],
+  "cardio": [
+    "health"
+  ],
+  "cavity": [
+    "health"
+  ],
+  "chills": [
+    "health"
+  ],
+  "cramp": [
+    "health"
+  ],
+  "diagnosis": [
+    "health"
+  ],
+  "dosage": [
+    "health"
+  ],
+  "drowsy": [
+    "health"
+  ],
+  "elbow": [
+    "health"
+  ],
+  "emergency": [
+    "health"
+  ],
+  "eyeglass": [
+    "health"
+  ],
+  "fatigue": [
+    "health"
+  ],
+  "fiber": [
+    "health"
+  ],
+  "flu": [
+    "health"
+  ],
+  "gargle": [
+    "health"
+  ],
+  "germ": [
+    "health"
+  ],
+  "heal": [
+    "health"
+  ],
+  "inhaler": [
+    "health"
+  ],
+  "jogging": [
+    "health"
+  ],
+  "joint": [
+    "health"
+  ],
+  "lotion": [
+    "health"
+  ],
+  "massage": [
+    "health"
+  ],
+  "mineral": [
+    "health"
   ],
   "accommodate": [
     "travel"
   ],
+  "adjacent": [
+    "travel"
+  ],
+  "carrier": [
+    "travel"
+  ],
+  "cater": [
+    "travel"
+  ],
+  "congestion": [
+    "travel"
+  ],
+  "destination": [
+    "travel"
+  ],
+  "accommodation": [
+    "travel"
+  ],
+  "immigration": [
+    "travel"
+  ],
+  "layover": [
+    "travel"
+  ],
+  "stopover": [
+    "travel"
+  ],
+  "voucher": [
+    "travel"
+  ],
+  "concierge": [
+    "travel"
+  ],
+  "amenities": [
+    "travel"
+  ],
+  "complimentary": [
+    "travel"
+  ],
+  "hospitality": [
+    "travel"
+  ],
+  "domestic": [
+    "travel"
+  ],
+  "international": [
+    "travel"
+  ],
+  "charter": [
+    "travel"
+  ],
+  "expedition": [
+    "travel"
+  ],
+  "embark": [
+    "travel"
+  ],
+  "disembark": [
+    "travel"
+  ],
+  "altitude": [
+    "travel"
+  ],
+  "turbulence": [
+    "travel"
+  ],
+  "runway": [
+    "travel"
+  ],
+  "carryon": [
+    "travel"
+  ],
+  "overbook": [
+    "travel"
+  ],
+  "reimburse": [
+    "travel"
+  ],
+  "tollgate": [
+    "travel"
+  ],
+  "pedestrian": [
+    "travel"
+  ],
+  "gridlock": [
+    "travel"
+  ],
+  "ferryboat": [
+    "travel"
+  ],
+  "peninsula": [
+    "travel"
+  ],
+  "coastal": [
+    "travel"
+  ],
+  "metropolitan": [
+    "travel"
+  ],
+  "scenic": [
+    "travel"
+  ],
+  "historic": [
+    "travel"
+  ],
+  "panoramic": [
+    "travel"
+  ],
+  "reserve": [
+    "travel"
+  ],
+  "postpone": [
+    "travel"
+  ],
+  "reschedule": [
+    "travel"
+  ],
+  "refund": [
+    "travel"
+  ],
+  "airfield": [
+    "travel"
+  ],
+  "anchorage": [
+    "travel"
+  ],
+  "arrival": [
+    "travel"
+  ],
+  "attraction": [
+    "travel"
+  ],
+  "automobiles": [
+    "travel"
+  ],
+  "backpacker": [
+    "travel"
+  ],
+  "bedding": [
+    "travel"
+  ],
+  "bellhop": [
+    "travel"
+  ],
+  "berthing": [
+    "travel"
+  ],
+  "boardingpass": [
+    "travel"
+  ],
+  "caravan": [
+    "travel"
+  ],
+  "carriage": [
+    "travel"
+  ],
+  "checkroom": [
+    "travel"
+  ],
+  "compartment": [
+    "travel"
+  ],
+  "connecting": [
+    "travel"
+  ],
+  "customhouse": [
+    "travel"
+  ],
+  "daytrip": [
+    "travel"
+  ],
+  "departure": [
+    "travel"
+  ],
+  "diningcar": [
+    "travel"
+  ],
+  "dockyard": [
+    "travel"
+  ],
+  "doublebed": [
+    "travel"
+  ],
+  "dutyfree": [
+    "travel"
+  ],
+  "ecotourism": [
+    "travel"
+  ],
+  "embarkation": [
+    "travel"
+  ],
+  "esplanade": [
+    "travel"
+  ],
+  "expressway": [
+    "travel"
+  ],
+  "footpath": [
+    "travel"
+  ],
+  "freeway": [
+    "travel"
+  ],
+  "gangway": [
+    "travel"
+  ],
+  "guesthouse": [
+    "travel"
+  ],
+  "helipad": [
+    "travel"
+  ],
+  "highseason": [
+    "travel"
+  ],
+  "hitchhike": [
+    "travel"
+  ],
+  "homestay": [
+    "travel"
+  ],
+  "hostelry": [
+    "travel"
+  ],
+  "housekeeping": [
+    "travel"
+  ],
+  "inland": [
+    "travel"
+  ],
+  "interchange": [
+    "travel"
+  ],
+  "lodging": [
+    "travel"
+  ],
+  "acquire": [
+    "business"
+  ],
+  "administer": [
+    "business"
+  ],
+  "affiliate": [
+    "business"
+  ],
+  "allocate": [
+    "business"
+  ],
+  "amend": [
+    "business"
+  ],
+  "anticipate": [
+    "business"
+  ],
+  "appropriate": [
+    "business"
+  ],
+  "asset": [
+    "business"
+  ],
+  "assign": [
+    "business"
+  ],
+  "associate": [
+    "business"
+  ],
+  "audit": [
+    "business"
+  ],
+  "authorize": [
+    "business"
+  ],
+  "bankrupt": [
+    "business"
+  ],
+  "behalf": [
+    "business"
+  ],
+  "bid": [
+    "business"
+  ],
+  "blueprint": [
+    "business"
+  ],
+  "boom": [
+    "business"
+  ],
+  "boost": [
+    "business"
+  ],
+  "breakdown": [
+    "business"
+  ],
+  "bulletin": [
+    "business"
+  ],
+  "bureau": [
+    "business"
+  ],
+  "bypass": [
+    "business"
+  ],
+  "capability": [
+    "business"
+  ],
+  "benchmark": [
+    "business"
+  ],
+  "catalog": [
+    "business"
+  ],
+  "certify": [
+    "business"
+  ],
+  "chamber": [
+    "business"
+  ],
+  "circulate": [
+    "business"
+  ],
+  "clientele": [
+    "business"
+  ],
+  "collaborate": [
+    "business"
+  ],
+  "column": [
+    "business"
+  ],
+  "commission": [
+    "business"
+  ],
+  "commit": [
+    "business"
+  ],
+  "commodity": [
+    "business"
+  ],
+  "comparable": [
+    "business"
+  ],
+  "compensate": [
+    "business"
+  ],
+  "competent": [
+    "business"
+  ],
+  "comply": [
+    "business"
+  ],
+  "compromise": [
+    "business"
+  ],
+  "concession": [
+    "business"
+  ],
+  "confer": [
+    "business"
+  ],
+  "consensus": [
+    "business"
+  ],
+  "consolidate": [
+    "business"
+  ],
+  "consult": [
+    "business"
+  ],
+  "convention": [
+    "business"
+  ],
+  "coordinate": [
+    "business"
+  ],
+  "core": [
+    "business"
+  ],
+  "corporate": [
+    "business"
+  ],
+  "correspond": [
+    "business"
+  ],
+  "counterpart": [
+    "business"
+  ],
+  "coverage": [
+    "business"
+  ],
+  "deadline": [
+    "business"
+  ],
+  "dedicate": [
+    "business"
+  ],
+  "deduct": [
+    "business"
+  ],
+  "deficit": [
+    "business"
+  ],
+  "delegate": [
+    "business"
+  ],
+  "disclose": [
+    "business"
+  ],
+  "procurement": [
+    "business"
+  ],
+  "merchandise": [
+    "business"
+  ],
+  "logistics": [
+    "business"
+  ],
+  "distribution": [
+    "business"
+  ],
+  "franchise": [
+    "business"
+  ],
+  "subsidiary": [
+    "business"
+  ],
+  "headcount": [
+    "business"
+  ],
+  "onboarding": [
+    "business"
+  ],
+  "probation": [
+    "business"
+  ],
+  "appraisal": [
+    "business"
+  ],
+  "stipend": [
+    "business"
+  ],
+  "reimbursement": [
+    "business"
+  ],
+  "expenditure": [
+    "business"
+  ],
+  "fiscal": [
+    "business"
+  ],
+  "quarterly": [
+    "business"
+  ],
+  "dividend": [
+    "business"
+  ],
+  "equity": [
+    "business"
+  ],
+  "liability": [
+    "business"
+  ],
+  "collateral": [
+    "business"
+  ],
+  "mortgage": [
+    "business"
+  ],
+  "lease": [
+    "business"
+  ],
+  "tenant": [
+    "business"
+  ],
+  "landlord": [
+    "business"
+  ],
+  "abandon": [
+    "daily"
+  ],
+  "abundant": [
+    "daily"
+  ],
   "accompany": [
     "daily"
   ],
-  "accomplish": [
-    "exam"
-  ],
   "accordance": [
     "daily"
-  ],
-  "accumulate": [
-    "exam",
-    "daily"
-  ],
-  "accurate": [
-    "exam"
-  ],
-  "accuse": [
-    "exam"
   ],
   "accustomed": [
     "daily"
@@ -1841,15 +3232,8 @@ export const VOCAB_TOPIC_MAP = {
   "acknowledge": [
     "daily"
   ],
-  "acquire": [
-    "business"
-  ],
-  "activate": [
-    "tech"
-  ],
   "acute": [
-    "daily",
-    "health"
+    "daily"
   ],
   "adequate": [
     "daily"
@@ -1857,32 +3241,10 @@ export const VOCAB_TOPIC_MAP = {
   "adhere": [
     "daily"
   ],
-  "adjacent": [
-    "daily"
-  ],
-  "administer": [
-    "business",
-    "exam"
-  ],
-  "adolescent": [
-    "daily"
-  ],
   "advocate": [
     "daily"
   ],
-  "aesthetic": [
-    "daily"
-  ],
-  "affiliate": [
-    "exam"
-  ],
-  "aggregate": [
-    "exam"
-  ],
   "aggressive": [
-    "daily"
-  ],
-  "allocate": [
     "daily"
   ],
   "alter": [
@@ -1897,16 +3259,7 @@ export const VOCAB_TOPIC_MAP = {
   "ambitious": [
     "daily"
   ],
-  "amend": [
-    "daily"
-  ],
   "ample": [
-    "daily"
-  ],
-  "analyze": [
-    "exam"
-  ],
-  "anticipate": [
     "daily"
   ],
   "apparent": [
@@ -1921,27 +3274,11 @@ export const VOCAB_TOPIC_MAP = {
   "appreciate": [
     "daily"
   ],
-  "appropriate": [
-    "daily"
-  ],
   "approximate": [
     "daily"
   ],
-  "arbitrary": [
-    "exam"
-  ],
-  "architect": [
-    "exam"
-  ],
-  "archive": [
-    "business",
-    "tech"
-  ],
   "arise": [
     "daily"
-  ],
-  "artificial": [
-    "tech"
   ],
   "aspect": [
     "daily"
@@ -1949,44 +3286,11 @@ export const VOCAB_TOPIC_MAP = {
   "assemble": [
     "daily"
   ],
-  "assert": [
-    "daily"
-  ],
-  "assess": [
-    "exam"
-  ],
-  "asset": [
-    "business"
-  ],
-  "assign": [
-    "daily"
-  ],
-  "associate": [
-    "business"
-  ],
-  "assure": [
-    "exam"
-  ],
-  "astonish": [
-    "exam"
-  ],
-  "attain": [
-    "exam"
-  ],
   "attribute": [
     "daily"
   ],
-  "audit": [
-    "business"
-  ],
   "authentic": [
     "daily"
-  ],
-  "authorize": [
-    "daily"
-  ],
-  "automatic": [
-    "tech"
   ],
   "avail": [
     "daily"
@@ -1997,36 +3301,13 @@ export const VOCAB_TOPIC_MAP = {
   "backfire": [
     "daily"
   ],
-  "backup": [
-    "tech"
-  ],
-  "bankrupt": [
-    "daily"
-  ],
-  "behalf": [
-    "daily"
-  ],
-  "beneficial": [
-    "health",
-    "daily"
-  ],
   "bias": [
     "daily"
-  ],
-  "bid": [
-    "exam"
   ],
   "bind": [
     "daily"
   ],
-  "biography": [
-    "exam"
-  ],
   "blade": [
-    "daily"
-  ],
-  "bleed": [
-    "health",
     "daily"
   ],
   "blend": [
@@ -2035,34 +3316,13 @@ export const VOCAB_TOPIC_MAP = {
   "bloom": [
     "daily"
   ],
-  "blueprint": [
-    "daily"
-  ],
   "blunt": [
-    "daily"
-  ],
-  "bonus": [
-    "business",
-    "daily"
-  ],
-  "boom": [
-    "daily"
-  ],
-  "boost": [
     "daily"
   ],
   "boundary": [
     "daily"
   ],
   "beacon": [
-    "daily"
-  ],
-  "breakdown": [
-    "daily"
-  ],
-  "breakthrough": [
-    "tech",
-    "exam",
     "daily"
   ],
   "breed": [
@@ -2074,89 +3334,62 @@ export const VOCAB_TOPIC_MAP = {
   "brilliant": [
     "daily"
   ],
-  "broadcast": [
-    "daily"
+  "abstract": [
+    "exam"
   ],
-  "brochure": [
-    "travel",
-    "daily"
+  "accomplish": [
+    "exam"
   ],
-  "browse": [
-    "daily"
+  "accumulate": [
+    "exam"
   ],
-  "brutal": [
-    "daily"
+  "accurate": [
+    "exam"
+  ],
+  "accuse": [
+    "exam"
+  ],
+  "aggregate": [
+    "exam"
+  ],
+  "analyze": [
+    "exam"
+  ],
+  "arbitrary": [
+    "exam"
+  ],
+  "architect": [
+    "exam"
+  ],
+  "assert": [
+    "exam"
+  ],
+  "assess": [
+    "exam"
+  ],
+  "assure": [
+    "exam"
+  ],
+  "astonish": [
+    "exam"
+  ],
+  "attain": [
+    "exam"
+  ],
+  "biography": [
+    "exam"
   ],
   "bulk": [
     "exam"
   ],
-  "bulletin": [
-    "business"
-  ],
-  "bump": [
-    "daily"
-  ],
-  "bundle": [
-    "daily"
-  ],
-  "bureau": [
-    "daily"
-  ],
-  "bypass": [
-    "daily"
-  ],
-  "cabinet": [
-    "daily"
-  ],
-  "cable": [
-    "tech"
-  ],
   "calibrate": [
-    "exam",
-    "tech"
+    "exam"
   ],
   "canvas": [
     "exam"
   ],
-  "capability": [
-    "daily"
-  ],
   "caption": [
-    "exam",
-    "daily"
-  ],
-  "benchmark": [
-    "business",
     "exam"
-  ],
-  "carbon": [
-    "tech",
-    "daily"
-  ],
-  "blossom": [
-    "daily"
-  ],
-  "caring": [
-    "daily"
-  ],
-  "carpenter": [
-    "daily"
-  ],
-  "carrier": [
-    "travel"
-  ],
-  "cascade": [
-    "tech",
-    "daily"
-  ],
-  "catalog": [
-    "daily"
-  ],
-  "category": [
-    "daily"
-  ],
-  "cater": [
-    "travel"
   ],
   "caution": [
     "exam"
@@ -2164,172 +3397,38 @@ export const VOCAB_TOPIC_MAP = {
   "cease": [
     "exam"
   ],
-  "ceiling": [
-    "daily"
-  ],
-  "certificate": [
-    "exam",
-    "business"
-  ],
-  "certify": [
-    "daily"
-  ],
-  "chamber": [
-    "business"
-  ],
-  "chaos": [
-    "daily"
-  ],
-  "characteristic": [
-    "daily"
-  ],
-  "cherish": [
-    "daily"
-  ],
-  "chill": [
-    "health"
-  ],
-  "circuit": [
-    "daily",
-    "tech"
-  ],
-  "circulate": [
-    "business",
-    "daily"
-  ],
-  "circumstance": [
-    "daily"
-  ],
   "cite": [
     "exam"
-  ],
-  "civil": [
-    "daily"
-  ],
-  "clarify": [
-    "daily"
-  ],
-  "clash": [
-    "daily"
   ],
   "classify": [
     "exam"
   ],
   "clause": [
-    "exam",
-    "business"
-  ],
-  "clientele": [
-    "business"
-  ],
-  "clinic": [
-    "health",
     "exam"
-  ],
-  "clip": [
-    "daily"
   ],
   "cluster": [
     "exam"
   ],
-  "coalition": [
-    "daily"
-  ],
   "coherent": [
-    "exam",
-    "daily"
-  ],
-  "coincide": [
-    "daily"
-  ],
-  "collaborate": [
-    "exam",
-    "daily"
-  ],
-  "collapse": [
-    "daily"
-  ],
-  "colleague": [
-    "business",
-    "daily"
-  ],
-  "collision": [
-    "daily"
-  ],
-  "column": [
-    "business",
-    "daily"
-  ],
-  "combat": [
-    "daily"
+    "exam"
   ],
   "commence": [
     "exam"
   ],
-  "commission": [
-    "business",
-    "exam"
-  ],
-  "commit": [
-    "daily"
-  ],
-  "commodity": [
-    "daily",
-    "business"
-  ],
-  "compact": [
-    "daily"
-  ],
-  "comparable": [
-    "exam"
-  ],
-  "compassion": [
-    "daily"
-  ],
-  "compatible": [
-    "tech"
-  ],
-  "compel": [
-    "daily"
-  ],
-  "compensate": [
-    "daily"
-  ],
-  "competent": [
-    "business"
-  ],
   "compile": [
-    "exam",
-    "daily",
-    "tech"
-  ],
-  "complement": [
-    "daily"
+    "exam"
   ],
   "complex": [
     "exam"
   ],
-  "comply": [
-    "daily"
-  ],
   "component": [
-    "exam",
-    "tech"
+    "exam"
   ],
   "compose": [
-    "daily"
+    "exam"
   ],
   "comprehensive": [
-    "daily"
-  ],
-  "compromise": [
-    "daily"
-  ],
-  "conceal": [
-    "daily"
-  ],
-  "concede": [
-    "daily"
+    "exam"
   ],
   "concentrate": [
     "exam"
@@ -2337,186 +3436,32 @@ export const VOCAB_TOPIC_MAP = {
   "concept": [
     "exam"
   ],
-  "concession": [
-    "daily"
-  ],
   "concrete": [
     "exam"
   ],
   "condemn": [
     "exam"
   ],
-  "condense": [
-    "daily"
-  ],
-  "confer": [
-    "business"
-  ],
-  "confess": [
-    "daily"
-  ],
-  "confide": [
-    "daily"
-  ],
-  "confine": [
-    "daily"
-  ],
-  "conform": [
-    "daily"
-  ],
-  "confront": [
-    "daily"
-  ],
-  "congestion": [
-    "travel"
-  ],
-  "congress": [
-    "daily"
-  ],
-  "conscience": [
-    "daily"
-  ],
-  "conscious": [
-    "daily"
-  ],
   "consecutive": [
     "exam"
-  ],
-  "consensus": [
-    "business"
-  ],
-  "consent": [
-    "daily"
-  ],
-  "consequence": [
-    "daily"
-  ],
-  "conserve": [
-    "daily"
-  ],
-  "considerable": [
-    "daily"
-  ],
-  "consistent": [
-    "daily"
-  ],
-  "consolidate": [
-    "daily"
-  ],
-  "conspicuous": [
-    "daily"
-  ],
-  "constrain": [
-    "daily"
-  ],
-  "consult": [
-    "business"
-  ],
-  "contagious": [
-    "health"
-  ],
-  "contemplate": [
-    "daily"
   ],
   "contemporary": [
     "exam"
   ],
-  "contend": [
-    "daily"
-  ],
   "context": [
     "exam"
-  ],
-  "contingent": [
-    "daily"
-  ],
-  "contradict": [
-    "daily"
-  ],
-  "contrary": [
-    "daily"
   ],
   "contrast": [
     "exam"
   ],
-  "contribute": [
-    "daily"
-  ],
-  "controversy": [
-    "daily"
-  ],
-  "convene": [
-    "daily",
-    "business"
-  ],
-  "convention": [
-    "daily",
-    "business"
-  ],
-  "converge": [
-    "daily"
-  ],
-  "converse": [
-    "daily"
-  ],
-  "convert": [
-    "tech"
-  ],
   "convey": [
     "exam"
   ],
-  "convict": [
-    "daily"
-  ],
   "cooperate": [
-    "exam",
-    "daily"
-  ],
-  "coordinate": [
-    "business"
-  ],
-  "cope": [
-    "daily"
-  ],
-  "core": [
-    "daily"
-  ],
-  "corporate": [
-    "business"
-  ],
-  "correspond": [
-    "business"
-  ],
-  "corridor": [
-    "daily"
-  ],
-  "corrupt": [
-    "daily"
-  ],
-  "costume": [
-    "daily"
+    "exam"
   ],
   "counsel": [
     "exam"
-  ],
-  "counterpart": [
-    "business"
-  ],
-  "courtesy": [
-    "daily"
-  ],
-  "coverage": [
-    "daily"
-  ],
-  "craft": [
-    "daily"
-  ],
-  "credential": [
-    "tech",
-    "business"
-  ],
-  "credible": [
-    "daily"
   ],
   "criteria": [
     "exam"
@@ -2524,152 +3469,32 @@ export const VOCAB_TOPIC_MAP = {
   "critique": [
     "exam"
   ],
-  "culprit": [
-    "daily"
-  ],
-  "cruise": [
-    "travel"
-  ],
-  "crush": [
-    "daily"
-  ],
-  "cultivate": [
-    "daily"
-  ],
   "cumulative": [
-    "daily"
+    "exam"
   ],
   "curb": [
-    "exam",
-    "daily"
-  ],
-  "currency": [
-    "travel"
+    "exam"
   ],
   "curriculum": [
     "exam"
   ],
-  "custody": [
-    "daily"
-  ],
-  "customs": [
-    "travel",
-    "daily"
-  ],
-  "cynical": [
-    "daily"
-  ],
-  "database": [
-    "business",
-    "tech"
-  ],
-  "deadline": [
-    "business"
-  ],
-  "deceive": [
-    "daily"
-  ],
-  "decent": [
-    "daily"
-  ],
-  "decisive": [
-    "daily"
-  ],
-  "dedicate": [
-    "daily"
-  ],
-  "deduct": [
-    "daily",
-    "business"
-  ],
   "deem": [
     "exam"
   ],
-  "default": [
-    "tech",
-    "daily"
-  ],
   "defect": [
-    "exam",
-    "tech"
+    "exam"
   ],
   "defer": [
     "exam"
   ],
-  "deficient": [
-    "daily"
-  ],
-  "deficit": [
-    "business"
-  ],
-  "delegate": [
-    "business",
-    "daily"
-  ],
   "deliberate": [
     "exam"
-  ],
-  "delicate": [
-    "daily"
-  ],
-  "democracy": [
-    "daily"
-  ],
-  "demolish": [
-    "daily"
-  ],
-  "denote": [
-    "daily"
-  ],
-  "dense": [
-    "daily"
   ],
   "depict": [
     "exam"
   ],
-  "deplete": [
-    "daily"
-  ],
-  "deploy": [
-    "exam",
-    "tech"
-  ],
-  "depress": [
-    "health",
-    "daily"
-  ],
-  "deprive": [
-    "daily"
-  ],
   "derive": [
     "exam"
-  ],
-  "descend": [
-    "daily"
-  ],
-  "designate": [
-    "daily"
-  ],
-  "despair": [
-    "daily"
-  ],
-  "desperate": [
-    "daily"
-  ],
-  "destination": [
-    "travel"
-  ],
-  "detach": [
-    "daily"
-  ],
-  "detect": [
-    "daily"
-  ],
-  "deteriorate": [
-    "daily"
-  ],
-  "determine": [
-    "daily"
   ],
   "devastate": [
     "exam"
@@ -2677,34 +3502,8 @@ export const VOCAB_TOPIC_MAP = {
   "devise": [
     "exam"
   ],
-  "devote": [
-    "daily"
-  ],
-  "diagnose": [
-    "health"
-  ],
-  "diagram": [
-    "tech"
-  ],
-  "dictate": [
-    "daily"
-  ],
-  "differentiate": [
-    "daily"
-  ],
-  "diffuse": [
-    "daily"
-  ],
   "digest": [
-    "exam",
-    "daily",
-    "health"
-  ],
-  "dignity": [
-    "daily"
-  ],
-  "dilemma": [
-    "daily"
+    "exam"
   ],
   "diligent": [
     "exam"
@@ -2712,838 +3511,1927 @@ export const VOCAB_TOPIC_MAP = {
   "diminish": [
     "exam"
   ],
-  "disclose": [
-    "daily"
-  ],
-  "aberration": [
-    "daily"
-  ],
-  "abhor": [
-    "daily"
-  ],
-  "abide": [
+  "academic": [
     "exam"
   ],
-  "abolish": [
-    "daily"
-  ],
-  "abrasive": [
-    "daily"
-  ],
-  "abridge": [
+  "criterion": [
     "exam"
   ],
-  "abstain": [
+  "evaluate": [
     "exam"
   ],
-  "absurd": [
-    "daily"
+  "examiner": [
+    "exam"
   ],
-  "accentuate": [
-    "daily"
+  "fluency": [
+    "exam"
   ],
-  "accessible": [
+  "proficiency": [
+    "exam"
+  ],
+  "comprehension": [
+    "exam"
+  ],
+  "interpretation": [
+    "exam"
+  ],
+  "transcript": [
+    "exam"
+  ],
+  "syllabus": [
+    "exam"
+  ],
+  "methodology": [
+    "exam"
+  ],
+  "hypothesis": [
+    "exam"
+  ],
+  "statistics": [
+    "exam"
+  ],
+  "citation": [
+    "exam"
+  ],
+  "glossary": [
+    "exam"
+  ],
+  "synonym": [
+    "exam"
+  ],
+  "antonym": [
+    "exam"
+  ],
+  "inference": [
+    "exam"
+  ],
+  "paraphrase": [
+    "exam"
+  ],
+  "proofread": [
+    "exam"
+  ],
+  "revision": [
+    "exam"
+  ],
+  "qualification": [
+    "exam"
+  ],
+  "mock": [
+    "exam"
+  ],
+  "handout": [
+    "exam"
+  ],
+  "flashcard": [
+    "exam"
+  ],
+  "workbook": [
+    "exam"
+  ],
+  "accelerate": [
     "tech"
   ],
-  "acclaim": [
-    "daily"
+  "activate": [
+    "tech"
   ],
-  "acclimate": [
-    "daily"
+  "artificial": [
+    "tech"
   ],
-  "accolade": [
-    "daily"
+  "automatic": [
+    "tech"
   ],
-  "accord": [
-    "daily"
+  "breakthrough": [
+    "tech"
   ],
-  "accountable": [
-    "daily"
+  "broadcast": [
+    "tech"
   ],
-  "accredit": [
-    "daily"
+  "carbon": [
+    "tech"
   ],
-  "accrue": [
-    "business"
+  "cascade": [
+    "tech"
   ],
-  "acerbic": [
-    "exam"
+  "circuit": [
+    "tech"
   ],
-  "acquiesce": [
-    "exam"
+  "compatible": [
+    "tech"
   ],
-  "acquit": [
-    "daily"
+  "convert": [
+    "tech"
   ],
-  "acrimony": [
-    "exam"
+  "credential": [
+    "tech"
   ],
-  "acumen": [
-    "daily"
+  "default": [
+    "tech"
   ],
-  "adamant": [
-    "daily"
+  "deploy": [
+    "tech"
+  ],
+  "detect": [
+    "tech"
+  ],
+  "diagram": [
+    "tech"
+  ],
+  "automation": [
+    "tech"
+  ],
+  "bandwidth": [
+    "tech"
+  ],
+  "biometric": [
+    "tech"
+  ],
+  "blockchain": [
+    "tech"
+  ],
+  "calibration": [
+    "tech"
+  ],
+  "compatibility": [
+    "tech"
+  ],
+  "compression": [
+    "tech"
+  ],
+  "configuration": [
+    "tech"
+  ],
+  "connectivity": [
+    "tech"
+  ],
+  "console": [
+    "tech"
+  ],
+  "cybersecurity": [
+    "tech"
+  ],
+  "dashboard": [
+    "tech"
+  ],
+  "debug": [
+    "tech"
+  ],
+  "decryption": [
+    "tech"
+  ],
+  "deployment": [
+    "tech"
+  ],
+  "diagnostic": [
+    "tech"
+  ],
+  "digitize": [
+    "tech"
+  ],
+  "encryption": [
+    "tech"
+  ],
+  "enterprise": [
+    "tech"
+  ],
+  "firmware": [
+    "tech"
+  ],
+  "gateway": [
+    "tech"
+  ],
+  "interface": [
+    "tech"
+  ],
+  "latency": [
+    "tech"
+  ],
+  "malware": [
+    "tech"
+  ],
+  "metadata": [
+    "tech"
+  ],
+  "migration": [
+    "tech"
+  ],
+  "module": [
+    "tech"
+  ],
+  "optimize": [
+    "tech"
+  ],
+  "patch": [
+    "tech"
+  ],
+  "peripheral": [
+    "tech"
+  ],
+  "phishing": [
+    "tech"
+  ],
+  "prototype": [
+    "tech"
+  ],
+  "query": [
+    "tech"
+  ],
+  "redundancy": [
+    "tech"
+  ],
+  "repository": [
+    "tech"
+  ],
+  "resolution": [
+    "tech"
+  ],
+  "scalability": [
+    "tech"
+  ],
+  "sensor": [
+    "tech"
+  ],
+  "simulation": [
+    "tech"
+  ],
+  "specification": [
+    "tech"
+  ],
+  "synchronize": [
+    "tech"
+  ],
+  "telemetry": [
+    "tech"
+  ],
+  "troubleshoot": [
+    "tech"
+  ],
+  "validation": [
+    "tech"
+  ],
+  "version": [
+    "tech"
+  ],
+  "workflow": [
+    "tech"
+  ],
+  "accessorize": [
+    "tech"
   ],
   "addendum": [
-    "business",
-    "exam",
-    "daily"
+    "tech"
   ],
-  "adept": [
-    "exam"
+  "adware": [
+    "tech"
   ],
-  "adjoin": [
-    "daily"
+  "aggregator": [
+    "tech"
   ],
-  "adjourn": [
-    "business",
-    "daily"
+  "antivirus": [
+    "tech"
   ],
-  "admonish": [
-    "daily"
+  "applet": [
+    "tech"
   ],
-  "adorn": [
-    "daily"
+  "archival": [
+    "tech"
   ],
-  "adroit": [
-    "daily"
+  "array": [
+    "tech"
   ],
-  "adulation": [
-    "exam"
+  "assembler": [
+    "tech"
   ],
-  "adversary": [
-    "exam"
+  "asynchronous": [
+    "tech"
   ],
-  "adverse": [
-    "daily"
+  "auditlog": [
+    "tech"
   ],
-  "adversity": [
-    "daily"
+  "authenticator": [
+    "tech"
+  ],
+  "autocomplete": [
+    "tech"
+  ],
+  "backdoor": [
+    "tech"
+  ],
+  "backend": [
+    "tech"
+  ],
+  "backlink": [
+    "tech"
+  ],
+  "bandpass": [
+    "tech"
+  ],
+  "barcode": [
+    "tech"
+  ],
+  "baseline": [
+    "tech"
+  ],
+  "batching": [
+    "tech"
+  ],
+  "beta": [
+    "tech"
+  ],
+  "binary": [
+    "tech"
+  ],
+  "bitrate": [
+    "tech"
+  ],
+  "beneficial": [
+    "health"
+  ],
+  "bleed": [
+    "health"
+  ],
+  "chill": [
+    "health"
+  ],
+  "contagious": [
+    "health"
+  ],
+  "depress": [
+    "health"
+  ],
+  "diagnose": [
+    "health"
+  ],
+  "antibiotic": [
+    "health"
+  ],
+  "appointment": [
+    "health"
+  ],
+  "arthritis": [
+    "health"
+  ],
+  "asthma": [
+    "health"
+  ],
+  "cardiovascular": [
+    "health"
+  ],
+  "cholesterol": [
+    "health"
+  ],
+  "chronic": [
+    "health"
+  ],
+  "clinical": [
+    "health"
+  ],
+  "consultation": [
+    "health"
+  ],
+  "dehydration": [
+    "health"
+  ],
+  "diabetes": [
+    "health"
+  ],
+  "ergonomic": [
+    "health"
+  ],
+  "fracture": [
+    "health"
+  ],
+  "immunity": [
+    "health"
+  ],
+  "immunization": [
+    "health"
+  ],
+  "infection": [
+    "health"
+  ],
+  "inflammation": [
+    "health"
+  ],
+  "inpatient": [
+    "health"
+  ],
+  "medication": [
+    "health"
+  ],
+  "metabolism": [
+    "health"
+  ],
+  "migraine": [
+    "health"
+  ],
+  "outpatient": [
+    "health"
+  ],
+  "pediatric": [
+    "health"
+  ],
+  "pharmacist": [
+    "health"
+  ],
+  "physical": [
+    "health"
+  ],
+  "physician": [
+    "health"
+  ],
+  "precaution": [
+    "health"
+  ],
+  "rehabilitation": [
+    "health"
+  ],
+  "respiratory": [
+    "health"
+  ],
+  "sanitation": [
+    "health"
+  ],
+  "sedentary": [
+    "health"
+  ],
+  "specialist": [
+    "health"
+  ],
+  "supplement": [
+    "health"
+  ],
+  "surgical": [
+    "health"
+  ],
+  "therapy": [
+    "health"
+  ],
+  "acupressure": [
+    "health"
+  ],
+  "aerobic": [
+    "health"
+  ],
+  "ailment": [
+    "health"
+  ],
+  "allergist": [
+    "health"
+  ],
+  "analgesic": [
+    "health"
+  ],
+  "anemia": [
+    "health"
+  ],
+  "antacid": [
+    "health"
+  ],
+  "antihistamine": [
+    "health"
+  ],
+  "antioxidant": [
+    "health"
+  ],
+  "apnea": [
+    "health"
+  ],
+  "aroma": [
+    "health"
+  ],
+  "arterial": [
+    "health"
+  ],
+  "aseptic": [
+    "health"
+  ],
+  "aspirate": [
+    "health"
+  ],
+  "astigmatism": [
+    "health"
+  ],
+  "audible": [
+    "health"
+  ],
+  "audiology": [
+    "health"
+  ],
+  "autonomic": [
+    "health"
+  ],
+  "bedrest": [
+    "health"
+  ],
+  "biceps": [
+    "health"
+  ],
+  "biofeedback": [
+    "health"
+  ],
+  "biopsy": [
+    "health"
+  ],
+  "bloodstream": [
+    "health"
+  ],
+  "booster": [
+    "health"
+  ],
+  "braces": [
+    "health"
+  ],
+  "bronchial": [
+    "health"
+  ],
+  "bruising": [
+    "health"
+  ],
+  "bulimia": [
+    "health"
+  ],
+  "caffeine": [
+    "health"
+  ],
+  "calf": [
+    "health"
+  ],
+  "callus": [
+    "health"
+  ],
+  "calmative": [
+    "health"
+  ],
+  "canine": [
+    "health"
+  ],
+  "capillary": [
+    "health"
+  ],
+  "cardiac": [
+    "health"
+  ],
+  "carpal": [
+    "health"
+  ],
+  "cartilage": [
+    "health"
+  ],
+  "clarity": [
+    "health"
+  ],
+  "clinician": [
+    "health"
   ],
   "aerial": [
     "travel"
   ],
-  "affable": [
-    "exam"
+  "buffet": [
+    "travel"
   ],
-  "affinity": [
-    "exam"
+  "expedite": [
+    "travel"
   ],
-  "affluent": [
-    "exam"
+  "embassy": [
+    "travel"
   ],
-  "aggravate": [
-    "health"
+  "consulate": [
+    "travel"
   ],
-  "agile": [
-    "daily"
+  "quarantine": [
+    "travel"
   ],
-  "agitate": [
-    "daily"
+  "repatriate": [
+    "travel"
   ],
-  "ailment": [
-    "health",
-    "exam"
+  "berth": [
+    "travel"
   ],
-  "alacrity": [
-    "exam"
+  "wharf": [
+    "travel"
   ],
-  "alias": [
-    "exam"
+  "maritime": [
+    "travel"
   ],
-  "alienate": [
-    "daily"
+  "aviation": [
+    "travel"
+  ],
+  "aeronautical": [
+    "travel"
+  ],
+  "airspace": [
+    "travel"
+  ],
+  "fuselage": [
+    "travel"
+  ],
+  "cockpit": [
+    "travel"
+  ],
+  "tarmac": [
+    "travel"
+  ],
+  "hangar": [
+    "travel"
+  ],
+  "concourse": [
+    "travel"
+  ],
+  "carousel": [
+    "travel"
+  ],
+  "manifest": [
+    "travel"
+  ],
+  "promenade": [
+    "travel"
+  ],
+  "boulevard": [
+    "travel"
+  ],
+  "viaduct": [
+    "travel"
+  ],
+  "overpass": [
+    "travel"
+  ],
+  "underpass": [
+    "travel"
+  ],
+  "roundabout": [
+    "travel"
+  ],
+  "tollway": [
+    "travel"
+  ],
+  "commuter": [
+    "travel"
+  ],
+  "ridership": [
+    "travel"
+  ],
+  "punctuality": [
+    "travel"
+  ],
+  "headway": [
+    "travel"
+  ],
+  "diversion": [
+    "travel"
+  ],
+  "bottleneck": [
+    "travel"
+  ],
+  "odometer": [
+    "travel"
+  ],
+  "chassis": [
+    "travel"
+  ],
+  "ignition": [
+    "travel"
+  ],
+  "windshield": [
+    "travel"
+  ],
+  "headlight": [
+    "travel"
+  ],
+  "tailgate": [
+    "travel"
+  ],
+  "valet": [
+    "travel"
+  ],
+  "suite": [
+    "travel"
+  ],
+  "penthouse": [
+    "travel"
+  ],
+  "banquet": [
+    "travel"
+  ],
+  "catering": [
+    "travel"
+  ],
+  "itinerant": [
+    "travel"
+  ],
+  "sanctuary": [
+    "travel"
+  ],
+  "archipelago": [
+    "travel"
+  ],
+  "fjord": [
+    "travel"
+  ],
+  "glacier": [
+    "travel"
+  ],
+  "plateau": [
+    "travel"
+  ],
+  "gorge": [
+    "travel"
+  ],
+  "hotbed": [
+    "travel"
+  ],
+  "postage": [
+    "travel"
+  ],
+  "parcel": [
+    "travel"
+  ],
+  "courier": [
+    "travel"
+  ],
+  "customary": [
+    "travel"
+  ],
+  "etiquette": [
+    "travel"
+  ],
+  "recreation": [
+    "travel"
+  ],
+  "airlift": [
+    "travel"
+  ],
+  "altimeter": [
+    "travel"
+  ],
+  "autopilot": [
+    "travel"
+  ],
+  "breakwater": [
+    "travel"
+  ],
+  "causeway": [
+    "travel"
+  ],
+  "checkpost": [
+    "travel"
+  ],
+  "disembarkation": [
+    "travel"
+  ],
+  "flyover": [
+    "travel"
+  ],
+  "gangplank": [
+    "travel"
+  ],
+  "longhaul": [
+    "travel"
+  ],
+  "mooring": [
+    "travel"
+  ],
+  "seaport": [
+    "travel"
+  ],
+  "accrue": [
+    "business"
+  ],
+  "adjourn": [
+    "business"
   ],
   "align": [
+    "business"
+  ],
+  "allot": [
+    "business"
+  ],
+  "amalgamate": [
+    "business"
+  ],
+  "annuity": [
+    "business"
+  ],
+  "appraise": [
+    "business"
+  ],
+  "bilateral": [
+    "business"
+  ],
+  "boycott": [
+    "business"
+  ],
+  "breach": [
+    "business"
+  ],
+  "bureaucracy": [
+    "business"
+  ],
+  "caveat": [
+    "business"
+  ],
+  "acquisition": [
+    "business"
+  ],
+  "amortization": [
+    "business"
+  ],
+  "arbitration": [
+    "business"
+  ],
+  "bankruptcy": [
+    "business"
+  ],
+  "benchmarking": [
+    "business"
+  ],
+  "breakeven": [
+    "business"
+  ],
+  "capitalization": [
+    "business"
+  ],
+  "consortium": [
+    "business"
+  ],
+  "contingency": [
+    "business"
+  ],
+  "conveyance": [
+    "business"
+  ],
+  "creditor": [
+    "business"
+  ],
+  "debtor": [
+    "business"
+  ],
+  "depreciation": [
+    "business"
+  ],
+  "disbursement": [
+    "business"
+  ],
+  "diversification": [
+    "business"
+  ],
+  "downsizing": [
+    "business"
+  ],
+  "due": [
+    "business"
+  ],
+  "endorsement": [
+    "business"
+  ],
+  "entrepreneur": [
+    "business"
+  ],
+  "escrow": [
+    "business"
+  ],
+  "fiduciary": [
+    "business"
+  ],
+  "forfeit": [
+    "business"
+  ],
+  "gross": [
+    "business"
+  ],
+  "incentive": [
+    "business"
+  ],
+  "indemnity": [
+    "business"
+  ],
+  "insolvency": [
+    "business"
+  ],
+  "jurisdiction": [
+    "business"
+  ],
+  "ledger": [
+    "business"
+  ],
+  "leverage": [
+    "business"
+  ],
+  "liquidation": [
+    "business"
+  ],
+  "lucrative": [
+    "business"
+  ],
+  "mandate": [
+    "business"
+  ],
+  "monopoly": [
+    "business"
+  ],
+  "moratorium": [
+    "business"
+  ],
+  "negligence": [
+    "business"
+  ],
+  "overhead": [
+    "business"
+  ],
+  "parity": [
+    "business"
+  ],
+  "penalize": [
+    "business"
+  ],
+  "portfolio": [
+    "business"
+  ],
+  "precedent": [
+    "business"
+  ],
+  "premium": [
+    "business"
+  ],
+  "prospectus": [
+    "business"
+  ],
+  "proxy": [
+    "business"
+  ],
+  "quorum": [
+    "business"
+  ],
+  "ratification": [
+    "business"
+  ],
+  "rebate": [
+    "business"
+  ],
+  "receivable": [
+    "business"
+  ],
+  "recession": [
+    "business"
+  ],
+  "recoup": [
+    "business"
+  ],
+  "redress": [
+    "business"
+  ],
+  "remittance": [
+    "business"
+  ],
+  "restructure": [
+    "business"
+  ],
+  "retainer": [
+    "business"
+  ],
+  "royalty": [
+    "business"
+  ],
+  "severance": [
+    "business"
+  ],
+  "solvency": [
+    "business"
+  ],
+  "sponsorship": [
+    "business"
+  ],
+  "statute": [
+    "business"
+  ],
+  "stipulation": [
+    "business"
+  ],
+  "subsidy": [
+    "business"
+  ],
+  "surcharge": [
+    "business"
+  ],
+  "synergy": [
+    "business"
+  ],
+  "tariff": [
+    "business"
+  ],
+  "termination": [
+    "business"
+  ],
+  "threshold": [
+    "business"
+  ],
+  "tranche": [
+    "business"
+  ],
+  "underwrite": [
+    "business"
+  ],
+  "valuation": [
+    "business"
+  ],
+  "accountable": [
     "daily"
   ],
-  "allay": [
+  "adjoin": [
+    "daily"
+  ],
+  "adverse": [
+    "daily"
+  ],
+  "agile": [
     "daily"
   ],
   "allege": [
     "daily"
   ],
-  "allegiance": [
-    "daily"
-  ],
-  "alleviate": [
-    "health",
-    "daily"
-  ],
-  "altruism": [
-    "exam"
-  ],
-  "allot": [
-    "daily"
-  ],
-  "allude": [
-    "daily"
-  ],
-  "allure": [
-    "daily"
-  ],
-  "aloof": [
-    "exam"
-  ],
-  "altercation": [
-    "daily"
-  ],
-  "altruistic": [
-    "exam"
-  ],
-  "amalgamate": [
-    "business"
-  ],
-  "amass": [
-    "daily"
-  ],
-  "ambience": [
-    "exam",
-    "daily"
-  ],
-  "ambivalent": [
-    "daily"
-  ],
-  "ameliorate": [
-    "health",
-    "daily"
-  ],
-  "amenable": [
-    "daily"
-  ],
-  "amicable": [
-    "exam"
-  ],
-  "amnesty": [
-    "exam",
-    "daily"
-  ],
-  "amorphous": [
-    "daily"
-  ],
-  "anachronism": [
-    "daily"
-  ],
-  "analogy": [
-    "exam"
-  ],
-  "anarchy": [
-    "daily"
-  ],
-  "ancillary": [
-    "daily"
-  ],
-  "anecdote": [
-    "daily"
-  ],
-  "anguish": [
-    "daily"
-  ],
-  "animate": [
-    "daily"
-  ],
-  "animosity": [
-    "exam"
-  ],
-  "annex": [
-    "exam"
-  ],
-  "annihilate": [
-    "exam"
-  ],
-  "annotate": [
-    "exam"
-  ],
-  "annuity": [
-    "business"
-  ],
-  "anomaly": [
-    "daily"
-  ],
-  "anonymous": [
-    "exam"
-  ],
-  "antagonist": [
-    "daily"
-  ],
-  "antecedent": [
-    "exam",
-    "daily"
-  ],
-  "antiquated": [
-    "exam"
-  ],
-  "antithesis": [
-    "exam"
-  ],
-  "apathy": [
-    "daily"
-  ],
-  "apex": [
-    "daily"
-  ],
-  "aplomb": [
-    "exam"
-  ],
-  "apocryphal": [
-    "exam",
-    "daily"
-  ],
-  "appall": [
-    "daily"
-  ],
-  "apparatus": [
-    "tech",
-    "health",
-    "exam"
-  ],
-  "appease": [
-    "daily"
-  ],
   "append": [
-    "daily"
-  ],
-  "apportion": [
-    "daily"
-  ],
-  "apposite": [
-    "daily"
-  ],
-  "appraise": [
-    "exam",
-    "daily"
-  ],
-  "apprehend": [
-    "daily"
-  ],
-  "apprehensive": [
-    "daily"
-  ],
-  "apprise": [
-    "daily"
-  ],
-  "approbation": [
-    "daily"
-  ],
-  "aptitude": [
-    "daily"
-  ],
-  "arbiter": [
-    "exam"
-  ],
-  "arcane": [
-    "daily"
-  ],
-  "archaic": [
-    "daily"
-  ],
-  "archetype": [
-    "exam"
-  ],
-  "ardent": [
-    "daily"
-  ],
-  "arduous": [
-    "daily"
-  ],
-  "arid": [
-    "daily"
-  ],
-  "arrogant": [
-    "daily"
-  ],
-  "articulate": [
-    "daily"
-  ],
-  "artifact": [
-    "travel"
-  ],
-  "artifice": [
-    "daily"
-  ],
-  "artisan": [
-    "daily"
-  ],
-  "ascend": [
-    "daily"
-  ],
-  "ascertain": [
-    "daily"
-  ],
-  "ascetic": [
-    "daily"
-  ],
-  "ascribe": [
-    "daily"
-  ],
-  "aspire": [
-    "daily"
-  ],
-  "assail": [
-    "daily"
-  ],
-  "assent": [
     "daily"
   ],
   "assertive": [
     "daily"
   ],
-  "assiduous": [
-    "exam"
-  ],
-  "assimilate": [
-    "exam"
-  ],
-  "assuage": [
-    "daily"
-  ],
   "astute": [
-    "daily"
-  ],
-  "asylum": [
-    "exam"
-  ],
-  "atone": [
-    "daily"
-  ],
-  "atrocious": [
-    "daily"
-  ],
-  "attenuate": [
-    "daily"
-  ],
-  "attest": [
-    "daily"
-  ],
-  "audacious": [
-    "daily"
-  ],
-  "audible": [
     "daily"
   ],
   "augment": [
     "daily"
   ],
-  "auspicious": [
-    "daily"
-  ],
-  "austere": [
-    "daily"
-  ],
-  "autocratic": [
-    "daily"
-  ],
-  "autonomous": [
-    "exam"
-  ],
-  "auxiliary": [
-    "daily"
-  ],
-  "avarice": [
-    "daily"
-  ],
-  "avenge": [
-    "daily"
-  ],
-  "averse": [
-    "daily"
-  ],
-  "avert": [
-    "exam"
-  ],
-  "avid": [
-    "exam"
-  ],
-  "awry": [
-    "daily"
-  ],
-  "axiom": [
-    "exam"
-  ],
-  "baffle": [
-    "exam",
-    "daily"
-  ],
-  "baleful": [
-    "daily"
-  ],
-  "balk": [
-    "exam"
-  ],
-  "banal": [
-    "exam"
-  ],
-  "bane": [
-    "daily"
-  ],
-  "banish": [
-    "daily"
-  ],
-  "banter": [
-    "daily"
-  ],
-  "barrage": [
-    "daily"
-  ],
-  "barren": [
-    "exam"
-  ],
-  "bastion": [
-    "exam"
-  ],
-  "beget": [
-    "daily"
-  ],
-  "begrudge": [
-    "daily"
-  ],
-  "belabor": [
-    "exam"
-  ],
-  "beleaguer": [
-    "daily"
-  ],
-  "belie": [
-    "daily"
-  ],
-  "belittle": [
-    "daily"
-  ],
-  "belligerent": [
-    "daily"
-  ],
-  "bemoan": [
-    "daily"
-  ],
-  "benevolent": [
-    "daily"
-  ],
-  "benign": [
-    "exam",
-    "health"
-  ],
-  "bequeath": [
-    "daily"
-  ],
-  "berate": [
-    "daily"
-  ],
-  "bereft": [
-    "exam"
-  ],
-  "beseech": [
-    "exam"
-  ],
-  "beset": [
-    "daily"
-  ],
-  "bestow": [
-    "exam"
-  ],
-  "betray": [
-    "daily"
-  ],
-  "bicker": [
-    "daily"
-  ],
-  "bifurcate": [
-    "daily"
-  ],
-  "bilateral": [
-    "daily"
-  ],
-  "blasphemy": [
-    "daily"
-  ],
-  "blatant": [
-    "exam"
-  ],
-  "bleak": [
-    "daily"
-  ],
-  "blemish": [
-    "daily"
-  ],
-  "blight": [
-    "daily"
-  ],
-  "blithe": [
-    "daily"
-  ],
-  "bolster": [
-    "exam"
-  ],
-  "bombastic": [
-    "exam"
-  ],
-  "boon": [
-    "daily"
-  ],
-  "boorish": [
-    "daily"
-  ],
-  "botch": [
-    "daily"
-  ],
-  "bountiful": [
-    "exam"
-  ],
-  "bourgeois": [
-    "daily"
-  ],
-  "boycott": [
-    "daily"
-  ],
-  "braggart": [
-    "daily"
-  ],
-  "brandish": [
-    "daily"
-  ],
-  "brash": [
-    "daily"
-  ],
-  "bravado": [
-    "daily"
-  ],
-  "brazen": [
-    "daily"
-  ],
-  "breach": [
-    "exam"
-  ],
-  "brevity": [
-    "exam"
-  ],
-  "brittle": [
-    "daily"
-  ],
-  "broach": [
-    "daily"
-  ],
-  "browbeat": [
-    "daily"
-  ],
-  "brusque": [
-    "daily"
-  ],
-  "bucolic": [
-    "daily"
-  ],
-  "buffet": [
-    "travel"
-  ],
-  "bulwark": [
-    "daily"
-  ],
-  "bungle": [
-    "daily"
-  ],
-  "buoyant": [
-    "daily"
-  ],
-  "bureaucracy": [
-    "exam"
-  ],
-  "burgeon": [
-    "daily"
-  ],
-  "burnish": [
-    "daily"
-  ],
-  "buttress": [
-    "exam"
-  ],
-  "bygone": [
-    "daily"
-  ],
-  "cabal": [
-    "exam"
-  ],
-  "cacophony": [
-    "daily"
-  ],
-  "cadence": [
-    "exam"
-  ],
-  "cajole": [
-    "daily"
-  ],
-  "calamity": [
-    "daily"
-  ],
-  "callous": [
-    "daily"
-  ],
-  "calumny": [
-    "exam"
-  ],
-  "candor": [
-    "daily"
-  ],
-  "canny": [
-    "daily"
-  ],
-  "cantankerous": [
-    "daily"
-  ],
-  "capitulate": [
-    "daily"
-  ],
-  "capricious": [
-    "daily"
-  ],
-  "captivate": [
-    "daily"
-  ],
-  "cardinal": [
-    "exam"
-  ],
-  "careen": [
-    "daily"
-  ],
-  "caricature": [
-    "exam"
-  ],
-  "carnage": [
-    "daily"
-  ],
-  "carouse": [
-    "daily"
-  ],
-  "carp": [
-    "exam"
-  ],
-  "castigate": [
-    "daily"
-  ],
-  "catalyst": [
-    "daily"
-  ],
-  "catastrophe": [
-    "exam"
-  ],
-  "categorical": [
-    "daily"
-  ],
-  "catharsis": [
-    "daily"
-  ],
-  "caustic": [
-    "daily"
-  ],
-  "cavalier": [
-    "daily"
-  ],
-  "caveat": [
-    "daily"
-  ],
-  "cavil": [
-    "daily"
-  ],
-  "celerity": [
-    "daily"
-  ],
-  "censure": [
-    "daily"
-  ],
-  "cerebral": [
-    "health",
-    "daily"
-  ],
-  "chagrin": [
-    "daily"
-  ],
-  "charisma": [
-    "exam"
-  ],
-  "chastise": [
-    "exam"
-  ],
-  "chauvinist": [
-    "daily"
-  ],
-  "chicanery": [
-    "daily"
-  ],
-  "chide": [
-    "daily"
-  ],
-  "chimerical": [
-    "daily"
-  ],
-  "chivalrous": [
-    "daily"
-  ],
-  "chronic": [
-    "daily"
-  ],
-  "chronicle": [
-    "daily"
-  ],
-  "churlish": [
-    "daily"
-  ],
-  "circuitous": [
-    "daily"
-  ],
-  "circumlocution": [
-    "exam"
-  ],
-  "circumscribe": [
-    "exam"
-  ],
-  "circumspect": [
-    "exam"
-  ],
   "circumvent": [
-    "daily"
-  ],
-  "clairvoyant": [
-    "daily"
-  ],
-  "clamor": [
-    "daily"
-  ],
-  "clandestine": [
-    "daily"
-  ],
-  "clemency": [
-    "daily"
-  ],
-  "cliche": [
-    "exam"
-  ],
-  "coalesce": [
-    "exam",
-    "daily"
-  ],
-  "coerce": [
-    "daily"
-  ],
-  "cogent": [
-    "exam"
-  ],
-  "cognizant": [
     "daily"
   ],
   "cohesive": [
     "daily"
   ],
-  "colloquial": [
+  "appliance": [
     "daily"
   ],
-  "collusion": [
+  "beverage": [
     "daily"
   ],
-  "comely": [
+  "chore": [
     "daily"
   ],
-  "compendium": [
-    "exam",
-    "business"
-  ],
-  "conundrum": [
+  "clutter": [
     "daily"
+  ],
+  "condominium": [
+    "daily"
+  ],
+  "cuisine": [
+    "daily"
+  ],
+  "culinary": [
+    "daily"
+  ],
+  "decor": [
+    "daily"
+  ],
+  "detergent": [
+    "daily"
+  ],
+  "errand": [
+    "daily"
+  ],
+  "garment": [
+    "daily"
+  ],
+  "groceries": [
+    "daily"
+  ],
+  "household": [
+    "daily"
+  ],
+  "laundry": [
+    "daily"
+  ],
+  "accredit": [
+    "exam"
+  ],
+  "ascertain": [
+    "exam"
+  ],
+  "attest": [
+    "exam"
+  ],
+  "avert": [
+    "exam"
+  ],
+  "accreditation": [
+    "exam"
+  ],
+  "ambiguity": [
+    "exam"
+  ],
+  "annotation": [
+    "exam"
+  ],
+  "aptitude": [
+    "exam"
+  ],
+  "articulation": [
+    "exam"
+  ],
+  "assessment": [
+    "exam"
+  ],
+  "baccalaureate": [
+    "exam"
+  ],
+  "bilingual": [
+    "exam"
+  ],
+  "bibliography": [
+    "exam"
+  ],
+  "bursary": [
+    "exam"
+  ],
+  "capstone": [
+    "exam"
+  ],
+  "certification": [
+    "exam"
+  ],
+  "chronology": [
+    "exam"
+  ],
+  "cohort": [
+    "exam"
+  ],
+  "collocation": [
+    "exam"
+  ],
+  "commentary": [
+    "exam"
+  ],
+  "compulsory": [
+    "exam"
+  ],
+  "concise": [
+    "exam"
+  ],
+  "concordance": [
+    "exam"
+  ],
+  "conferral": [
+    "exam"
+  ],
+  "conjunction": [
+    "exam"
+  ],
+  "connotation": [
+    "exam"
+  ],
+  "deduction": [
+    "exam"
+  ],
+  "demonstrative": [
+    "exam"
+  ],
+  "denotation": [
+    "exam"
+  ],
+  "dissertation": [
+    "exam"
+  ],
+  "distinction": [
+    "exam"
+  ],
+  "editorial": [
+    "exam"
+  ],
+  "elective": [
+    "exam"
+  ],
+  "eligibility": [
+    "exam"
+  ],
+  "eloquence": [
+    "exam"
+  ],
+  "empirical": [
+    "exam"
+  ],
+  "enrolment": [
+    "exam"
+  ],
+  "equivalency": [
+    "exam"
+  ],
+  "erratum": [
+    "exam"
+  ],
+  "etymology": [
+    "exam"
+  ],
+  "exemption": [
+    "exam"
+  ],
+  "exposition": [
+    "exam"
+  ],
+  "extracurricular": [
+    "exam"
+  ],
+  "faculty": [
+    "exam"
+  ],
+  "fellowship": [
+    "exam"
+  ],
+  "footnote": [
+    "exam"
+  ],
+  "gerund": [
+    "exam"
+  ],
+  "graduation": [
+    "exam"
+  ],
+  "honorary": [
+    "exam"
+  ],
+  "idiomatic": [
+    "exam"
+  ],
+  "imperative": [
+    "exam"
+  ],
+  "infinitive": [
+    "exam"
+  ],
+  "intonation": [
+    "exam"
+  ],
+  "lexicon": [
+    "exam"
+  ],
+  "literacy": [
+    "exam"
+  ],
+  "matriculation": [
+    "exam"
+  ],
+  "memorandum": [
+    "exam"
+  ],
+  "mnemonic": [
+    "exam"
+  ],
+  "modifier": [
+    "exam"
+  ],
+  "monograph": [
+    "exam"
+  ],
+  "morphology": [
+    "exam"
+  ],
+  "notation": [
+    "exam"
+  ],
+  "numeral": [
+    "exam"
+  ],
+  "objective": [
+    "exam"
+  ],
+  "omission": [
+    "exam"
+  ],
+  "orthography": [
+    "exam"
+  ],
+  "participle": [
+    "exam"
+  ],
+  "pedagogy": [
+    "exam"
+  ],
+  "percentile": [
+    "exam"
+  ],
+  "periodical": [
+    "exam"
+  ],
+  "phonetics": [
+    "exam"
+  ],
+  "plagiarism": [
+    "exam"
+  ],
+  "plurality": [
+    "exam"
+  ],
+  "polyglot": [
+    "exam"
+  ],
+  "practicum": [
+    "exam"
+  ],
+  "preamble": [
+    "exam"
+  ],
+  "predicate": [
+    "exam"
+  ],
+  "prefix": [
+    "exam"
+  ],
+  "preposition": [
+    "exam"
+  ],
+  "prerequisite": [
+    "exam"
+  ],
+  "proctor": [
+    "exam"
+  ],
+  "pronunciation": [
+    "exam"
+  ],
+  "punctuation": [
+    "exam"
+  ],
+  "quantifier": [
+    "exam"
+  ],
+  "questionnaire": [
+    "exam"
+  ],
+  "remedial": [
+    "exam"
+  ],
+  "rubric": [
+    "exam"
+  ],
+  "salutation": [
+    "exam"
+  ],
+  "scanning": [
+    "exam"
+  ],
+  "scholastic": [
+    "exam"
+  ],
+  "semantics": [
+    "exam"
+  ],
+  "skimming": [
+    "exam"
+  ],
+  "subjunctive": [
+    "exam"
+  ],
+  "subordinate": [
+    "exam"
+  ],
+  "suffix": [
+    "exam"
+  ],
+  "syllable": [
+    "exam"
+  ],
+  "synopsis": [
+    "exam"
+  ],
+  "syntax": [
+    "exam"
+  ],
+  "taxonomy": [
+    "exam"
+  ],
+  "terminology": [
+    "exam"
+  ],
+  "accessible": [
+    "tech"
+  ],
+  "apparatus": [
+    "tech"
+  ],
+  "autonomous": [
+    "tech"
+  ],
+  "auxiliary": [
+    "tech"
+  ],
+  "abstraction": [
+    "tech"
+  ],
+  "accelerometer": [
+    "tech"
+  ],
+  "actuator": [
+    "tech"
+  ],
+  "aggregation": [
+    "tech"
+  ],
+  "allocation": [
+    "tech"
+  ],
+  "anomaly": [
+    "tech"
+  ],
+  "architecture": [
+    "tech"
+  ],
+  "authentication": [
+    "tech"
+  ],
+  "authorization": [
+    "tech"
+  ],
+  "availability": [
+    "tech"
+  ],
+  "backhaul": [
+    "tech"
+  ],
+  "biometrics": [
+    "tech"
+  ],
+  "capacitance": [
+    "tech"
+  ],
+  "ciphertext": [
+    "tech"
+  ],
+  "codec": [
+    "tech"
+  ],
+  "compiler": [
+    "tech"
+  ],
+  "concurrency": [
+    "tech"
+  ],
+  "containerize": [
+    "tech"
+  ],
+  "cryptography": [
+    "tech"
+  ],
+  "datacenter": [
+    "tech"
+  ],
+  "deduplication": [
+    "tech"
+  ],
+  "deprecate": [
+    "tech"
+  ],
+  "diagnostics": [
+    "tech"
+  ],
+  "digitization": [
+    "tech"
+  ],
+  "throughput": [
+    "tech"
+  ],
+  "downtime": [
+    "tech"
+  ],
+  "emulation": [
+    "tech"
+  ],
+  "endpoint": [
+    "tech"
+  ],
+  "failover": [
+    "tech"
+  ],
+  "geolocation": [
+    "tech"
+  ],
+  "gigabit": [
+    "tech"
+  ],
+  "granularity": [
+    "tech"
+  ],
+  "heuristic": [
+    "tech"
+  ],
+  "hyperlink": [
+    "tech"
+  ],
+  "hypervisor": [
+    "tech"
+  ],
+  "immutable": [
+    "tech"
+  ],
+  "indexing": [
+    "tech"
+  ],
+  "infrastructure": [
+    "tech"
+  ],
+  "ingestion": [
+    "tech"
+  ],
+  "integration": [
+    "tech"
+  ],
+  "interoperability": [
+    "tech"
+  ],
+  "intranet": [
+    "tech"
+  ],
+  "iteration": [
+    "tech"
+  ],
+  "kernel": [
+    "tech"
+  ],
+  "keystroke": [
+    "tech"
+  ],
+  "loadbalancer": [
+    "tech"
+  ],
+  "mainframe": [
+    "tech"
+  ],
+  "middleware": [
+    "tech"
+  ],
+  "modularity": [
+    "tech"
+  ],
+  "multitasking": [
+    "tech"
+  ],
+  "nanometer": [
+    "tech"
+  ],
+  "normalization": [
+    "tech"
+  ],
+  "obsolescence": [
+    "tech"
+  ],
+  "orchestration": [
+    "tech"
+  ],
+  "packet": [
+    "tech"
+  ],
+  "parallelism": [
+    "tech"
+  ],
+  "partition": [
+    "tech"
+  ],
+  "payload": [
+    "tech"
+  ],
+  "penetration": [
+    "tech"
+  ],
+  "pixel": [
+    "tech"
+  ],
+  "protocol": [
+    "tech"
+  ],
+  "provisioning": [
+    "tech"
+  ],
+  "quantization": [
+    "tech"
+  ],
+  "ransomware": [
+    "tech"
+  ],
+  "refactoring": [
+    "tech"
+  ],
+  "replication": [
+    "tech"
+  ],
+  "resilience": [
+    "tech"
+  ],
+  "retrofit": [
+    "tech"
+  ],
+  "rollback": [
+    "tech"
+  ],
+  "sandbox": [
+    "tech"
+  ],
+  "schema": [
+    "tech"
+  ],
+  "scripting": [
+    "tech"
+  ],
+  "semiconductor": [
+    "tech"
+  ],
+  "serialization": [
+    "tech"
+  ],
+  "serverless": [
+    "tech"
+  ],
+  "sharding": [
+    "tech"
+  ],
+  "snapshot": [
+    "tech"
+  ],
+  "tokenization": [
+    "tech"
+  ],
+  "topology": [
+    "tech"
+  ],
+  "transceiver": [
+    "tech"
+  ],
+  "uptime": [
+    "tech"
+  ],
+  "virtualization": [
+    "tech"
+  ],
+  "vulnerability": [
+    "tech"
+  ],
+  "checksum": [
+    "tech"
+  ],
+  "webhook": [
+    "tech"
+  ],
+  "yaml": [
+    "tech"
+  ],
+  "alleviate": [
+    "health"
+  ],
+  "acupuncture": [
+    "health"
+  ],
+  "adrenaline": [
+    "health"
+  ],
+  "allergen": [
+    "health"
+  ],
+  "anesthesia": [
+    "health"
+  ],
+  "antiseptic": [
+    "health"
+  ],
+  "artery": [
+    "health"
+  ],
+  "bronchitis": [
+    "health"
+  ],
+  "burnout": [
+    "health"
+  ],
+  "calcium": [
+    "health"
+  ],
+  "carbohydrate": [
+    "health"
+  ],
+  "cardiology": [
+    "health"
+  ],
+  "chiropractic": [
+    "health"
+  ],
+  "circulatory": [
+    "health"
+  ],
+  "concussion": [
+    "health"
+  ],
+  "convalescence": [
+    "health"
+  ],
+  "defibrillator": [
+    "health"
+  ],
+  "dermatology": [
+    "health"
+  ],
+  "detoxification": [
+    "health"
+  ],
+  "diastolic": [
+    "health"
+  ],
+  "dietitian": [
+    "health"
+  ],
+  "disinfectant": [
+    "health"
+  ],
+  "electrolyte": [
+    "health"
+  ],
+  "endorphin": [
+    "health"
+  ],
+  "epidemic": [
+    "health"
+  ],
+  "ergonomics": [
+    "health"
+  ],
+  "fasting": [
+    "health"
+  ],
+  "folic": [
+    "health"
+  ],
+  "gastric": [
+    "health"
+  ],
+  "genetics": [
+    "health"
+  ],
+  "glucose": [
+    "health"
+  ],
+  "hematology": [
+    "health"
+  ],
+  "hemoglobin": [
+    "health"
+  ],
+  "hydration": [
+    "health"
+  ],
+  "hypertension": [
+    "health"
+  ],
+  "immune": [
+    "health"
+  ],
+  "incision": [
+    "health"
+  ],
+  "inoculation": [
+    "health"
+  ],
+  "insulin": [
+    "health"
+  ],
+  "intravenous": [
+    "health"
+  ],
+  "laceration": [
+    "health"
+  ],
+  "ligament": [
+    "health"
+  ],
+  "longevity": [
+    "health"
+  ],
+  "malnutrition": [
+    "health"
+  ],
+  "maternity": [
+    "health"
+  ],
+  "melatonin": [
+    "health"
+  ],
+  "mobility": [
+    "health"
+  ],
+  "neurology": [
+    "health"
+  ],
+  "oncology": [
+    "health"
+  ],
+  "ophthalmology": [
+    "health"
+  ],
+  "orthopedic": [
+    "health"
+  ],
+  "osteoporosis": [
+    "health"
+  ],
+  "oxygenation": [
+    "health"
+  ],
+  "palliative": [
+    "health"
+  ],
+  "pathogen": [
+    "health"
+  ],
+  "pathology": [
+    "health"
+  ],
+  "pediatrics": [
+    "health"
+  ],
+  "pharmaceutical": [
+    "health"
+  ],
+  "physiotherapy": [
+    "health"
+  ],
+  "placebo": [
+    "health"
+  ],
+  "pneumonia": [
+    "health"
+  ],
+  "potassium": [
+    "health"
+  ],
+  "probiotic": [
+    "health"
+  ],
+  "prognosis": [
+    "health"
+  ],
+  "radiology": [
+    "health"
+  ],
+  "recovery": [
+    "health"
+  ],
+  "remission": [
+    "health"
+  ],
+  "respiration": [
+    "health"
+  ],
+  "sedative": [
+    "health"
+  ],
+  "sodium": [
+    "health"
+  ],
+  "sterile": [
+    "health"
+  ],
+  "stethoscope": [
+    "health"
+  ],
+  "tendon": [
+    "health"
+  ],
+  "therapeutic": [
+    "health"
+  ],
+  "triage": [
+    "health"
+  ],
+  "ultrasound": [
+    "health"
+  ],
+  "vaccination": [
+    "health"
+  ],
+  "vitality": [
+    "health"
+  ],
+  "dialysis": [
+    "health"
+  ],
+  "hematoma": [
+    "health"
+  ],
+  "systolic": [
+    "health"
+  ],
+  "thyroid": [
+    "health"
+  ],
+  "toxin": [
+    "health"
+  ],
+  "trauma": [
+    "health"
+  ],
+  "vertebra": [
+    "health"
   ]
 };

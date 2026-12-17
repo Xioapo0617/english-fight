@@ -179,7 +179,7 @@ for (const st of [1, 30, 60, 90]) {
   }
   const total = samples * 10;
   console.log(
-    `第 ${st} 關新字分佈: 初級 ${((counts.elementary / total) * 100).toFixed(0)}% / 中級 ${((counts.intermediate / total) * 100).toFixed(0)}% / 中高級 ${((counts.upper_intermediate / total) * 100).toFixed(0)}% / 進階 ${((counts.advanced / total) * 100).toFixed(0)}%`
+    `第 ${st} 關新字分佈: 400以下 ${((counts.elementary / total) * 100).toFixed(0)}% / 400-600 ${((counts.intermediate / total) * 100).toFixed(0)}% / 600-800 ${((counts.upper_intermediate / total) * 100).toFixed(0)}% / 800以上 ${((counts.advanced / total) * 100).toFixed(0)}%`
   );
 }
 
@@ -209,10 +209,14 @@ const legacySave = {
   gold: 4250,
   inventory: ['w_wood_sword', 'a_dragon_scale'],
   equipped: { weapon: 'w_wood_sword', armor: 'a_dragon_scale', accessory: null },
-  learned: { school: { seen: 5, correct: 4 } },
-  wrongPool: { abandon: { streak: 1 } },
+  learned: { School: { seen: 5, correct: 4 }, aberration: { seen: 3, correct: 2 } },
+  wrongPool: { '  Abandon  ': { streak: 1 }, ubiquitous: { streak: 2 } },
 };
 const migrated = migrateSaveData(legacySave, '2026-12-16');
+assert.equal(migrated.learned.school?.seen, 5, '舊存檔已學應依拼字對應遷移為小寫鍵');
+assert.equal(migrated.learned.aberration, undefined, '已移除之英檢冷字不應殘留於已學');
+assert.equal(migrated.wrongPool.abandon?.streak, 1, '舊存檔錯題應依拼字對應遷移');
+assert.equal(migrated.wrongPool.ubiquitous, undefined, '已移除之英檢冷字不應殘留於錯題池');
 console.log('保留關卡:', migrated.stage === 18, '保留金幣:', migrated.gold === 4250);
 console.log('保留龍鱗鎧:', migrated.inventory.includes('a_dragon_scale'), '保留錯題:', migrated.wrongPool.abandon?.streak === 1);
 console.log('自動補齊新欄位:', Array.isArray(migrated.daily.claimedTaskIds) && typeof migrated.shards === 'number');
@@ -221,7 +225,7 @@ console.log('\n=== 5. 等級系統、稱號、解鎖與升級獎勵計入經濟�
 assert.equal(getHeroTitle(1), '新手勇者');
 assert.equal(getHeroTitle(5), '單字學徒');
 assert.equal(getHeroTitle(10), '詞彙獵手');
-assert.equal(getHeroTitle(15), '英檢挑戰者');
+assert.equal(getHeroTitle(15), '多益挑戰者');
 assert.equal(getHeroTitle(20), '單字騎士');
 assert.equal(getHeroTitle(30), '詞彙大師');
 assert.equal(getHeroTitle(40), '傳說勇者');

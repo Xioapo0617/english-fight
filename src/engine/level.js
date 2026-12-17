@@ -2,7 +2,7 @@ export const TITLES = [
   { minLevel: 40, name: '傳說勇者' },
   { minLevel: 30, name: '詞彙大師' },
   { minLevel: 20, name: '單字騎士' },
-  { minLevel: 15, name: '英檢挑戰者' },
+  { minLevel: 15, name: '多益挑戰者' },
   { minLevel: 10, name: '詞彙獵手' },
   { minLevel: 5, name: '單字學徒' },
   { minLevel: 1, name: '新手勇者' },

@@ -1,7 +1,12 @@
 import { ALL_VOCAB, VOCAB_BANDS, VOCAB_BY_BAND, VOCAB_TOPICS } from '../src/data/vocab.js';
 
 let errors = 0;
-console.log('Total vocab:', ALL_VOCAB.length, '(expected 1126)');
+console.log('Total vocab:', ALL_VOCAB.length, '(expected 1800)');
+if (ALL_VOCAB.length !== 1800) {
+  console.error(`MISMATCH in total vocab: ${ALL_VOCAB.length} !== 1800`);
+  errors++;
+}
+
 for (const [band, meta] of Object.entries(VOCAB_BANDS)) {
   const count = VOCAB_BY_BAND[band].length;
   console.log(`  ${band} (${meta.label}): ${count} / ${meta.targetCount}`);
@@ -13,6 +18,9 @@ for (const [band, meta] of Object.entries(VOCAB_BANDS)) {
 
 const validTopicIds = new Set(VOCAB_TOPICS.map((t) => t.id));
 const topicCounts = Object.fromEntries(VOCAB_TOPICS.map((t) => [t.id, 0]));
+const bandTopicCounts = Object.fromEntries(
+  Object.keys(VOCAB_BANDS).map((b) => [b, Object.fromEntries(VOCAB_TOPICS.map((t) => [t.id, 0]))])
+);
 
 const seen = new Map();
 for (const item of ALL_VOCAB) {
@@ -33,6 +41,7 @@ for (const item of ALL_VOCAB) {
         errors++;
       } else {
         topicCounts[tag]++;
+        bandTopicCounts[item.band][tag]++;
       }
     }
   }
@@ -62,15 +71,27 @@ for (const item of ALL_VOCAB) {
   }
 }
 
-console.log('Topic counts:');
+console.log('\nTopic counts (expected 250-300 each):');
 for (const t of VOCAB_TOPICS) {
   const c = topicCounts[t.id];
   console.log(`  ${t.id} (${t.label}): ${c}`);
-  if (c <= 0) {
-    console.error(`  Topic ${t.id} has 0 words`);
+  if (c < 250 || c > 300) {
+    console.error(`  Topic ${t.id} out of [250, 300] range: ${c}`);
     errors++;
   }
 }
 
-console.log(`Verification finished with ${errors} errors.`);
+console.log('\nBand x Topic matrix:');
+for (const [band, meta] of Object.entries(VOCAB_BANDS)) {
+  const row = VOCAB_TOPICS.map((t) => `${t.id}=${bandTopicCounts[band][t.id]}`).join(', ');
+  console.log(`  ${meta.label}: ${row}`);
+  for (const t of VOCAB_TOPICS) {
+    if (bandTopicCounts[band][t.id] <= 0) {
+      console.error(`  Empty cell: ${band} x ${t.id}`);
+      errors++;
+    }
+  }
+}
+
+console.log(`\nVerification finished with ${errors} errors.`);
 process.exit(errors > 0 ? 1 : 0);

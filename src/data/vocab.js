@@ -7,10 +7,10 @@ import { VOCAB_TOPICS, VOCAB_TOPIC_MAP } from './vocabTopics.js';
 export { VOCAB_TOPICS, VOCAB_TOPIC_MAP };
 
 export const VOCAB_BANDS = {
-  elementary: { id: 'elementary', label: '初級', targetCount: 287 },
-  intermediate: { id: 'intermediate', label: '中級', targetCount: 278 },
-  upper_intermediate: { id: 'upper_intermediate', label: '中高級', targetCount: 290 },
-  advanced: { id: 'advanced', label: '中高級進階', targetCount: 271 },
+  elementary: { id: 'elementary', label: 'TOEIC 400以下', targetCount: 450 },
+  intermediate: { id: 'intermediate', label: 'TOEIC 400-600', targetCount: 450 },
+  upper_intermediate: { id: 'upper_intermediate', label: 'TOEIC 600-800', targetCount: 450 },
+  advanced: { id: 'advanced', label: 'TOEIC 800以上', targetCount: 450 },
 };
 
 export const ALL_VOCAB = [
