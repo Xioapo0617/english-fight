@@ -105,12 +105,14 @@ async function run() {
     await page.screenshot({ path: resolve(SCREENSHOT_DIR, 'char-lock-warning-390x844.png') });
     await page.getByTestId('btn-confirm-create-character').click();
 
-    // 1b. Post-creation Placement Assessment (exam background + 12-question adaptive quiz)
+    // 1b. Post-creation Placement Assessment (16-question pure adaptive quiz starting at intermediate)
     await page.getByTestId('assessment-modal').waitFor();
-    await page.getByTestId('assessment-bg-none').click();
-    await page.screenshot({ path: resolve(SCREENSHOT_DIR, 'assessment-bg-390x844.png') });
-    await page.getByTestId('btn-start-assessment-quiz').click();
-    for (let qi = 0; qi < 12; qi++) {
+    const firstBand = await page.getByTestId('assessment-band-badge').textContent();
+    if (!firstBand.includes('中級')) {
+      throw new Error(`Expected assessment to start at 中級, got: ${firstBand}`);
+    }
+    await page.screenshot({ path: resolve(SCREENSHOT_DIR, 'assessment-quiz-390x844.png') });
+    for (let qi = 0; qi < 16; qi++) {
       await page.getByTestId('assessment-word').waitFor();
       await page.getByTestId('assessment-opt-0').click();
     }

@@ -28,6 +28,8 @@ import {
 } from '../src/engine/economy.js';
 import { getShiftedBandWeights, pickAdaptiveWord, selectStageWords } from '../src/engine/vocabSelector.js';
 import {
+  ASSESSMENT_START_BAND_INDEX,
+  ASSESSMENT_TOTAL_QUESTIONS,
   applyAssessmentToAccount,
   evaluateAssessment,
   generateAssessmentBank,
@@ -367,30 +369,32 @@ console.log('衝突偵測: true, 排行榜排序: true, 分享代碼防呆: true
 // 7. 程度評估、難度即時調整、舊玩家鎖定與 feedback 規則驗證
 // ==========================================
 const bank = generateAssessmentBank();
-assert.equal(bank.elementary.length, 3);
-assert.equal(bank.intermediate.length, 3);
-assert.equal(bank.upper_intermediate.length, 3);
-assert.equal(bank.advanced.length, 3);
+assert.equal(bank.elementary.length, 4);
+assert.equal(bank.intermediate.length, 4);
+assert.equal(bank.upper_intermediate.length, 4);
+assert.equal(bank.advanced.length, 4);
+assert.equal(ASSESSMENT_TOTAL_QUESTIONS, 16);
+assert.equal(ASSESSMENT_START_BAND_INDEX, 1);
 
-// Simulate 12-question adaptive quiz
+// Simulate 16-question adaptive quiz starting from intermediate band (1)
 const usedQ = new Set();
-let bIdx = 0;
+let bIdx = ASSESSMENT_START_BAND_INDEX;
 const simAnswers = [];
-for (let i = 0; i < 12; i++) {
+for (let i = 0; i < 16; i++) {
   const picked = pickNextAssessmentQuestion(bank, bIdx, true, usedQ);
   assert.ok(picked && picked.question, `第 ${i + 1} 題應成功選題`);
+  if (i === 0) assert.equal(picked.bandIndex, 1, '第 1 題應從中級帶開始');
   usedQ.add(picked.question.id);
-  const ok = i < 7; // 7 correct, 5 wrong -> intermediate/upper
+  const ok = i < 9;
   simAnswers.push({ band: picked.question.band, isCorrect: ok, bandIndex: picked.bandIndex });
   bIdx = ok ? Math.min(3, picked.bandIndex + 1) : Math.max(0, picked.bandIndex - 1);
 }
-assert.equal(usedQ.size, 12);
+assert.equal(usedQ.size, 16);
 
 const midEval = evaluateAssessment({
-  backgroundId: 'gept_intermediate',
-  answers: Array.from({ length: 12 }, (_, idx) => ({
+  answers: Array.from({ length: 16 }, (_, idx) => ({
     band: 'intermediate',
-    isCorrect: idx < 6,
+    isCorrect: idx < 8,
     bandIndex: 1,
   })),
   finalBandIndex: 1,

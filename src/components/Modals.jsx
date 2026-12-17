@@ -34,11 +34,11 @@ import {
   fetchGlobalLeaderboard,
 } from '../services/cloudSync.js';
 import {
+  ASSESSMENT_START_BAND_INDEX,
+  ASSESSMENT_TOTAL_QUESTIONS,
   BAND_LABELS,
-  EXAM_BACKGROUNDS,
   evaluateAssessment,
   generateAssessmentBank,
-  getInitialBandIndexForBackground,
   pickNextAssessmentQuestion,
 } from '../engine/assessment.js';
 
@@ -1368,26 +1368,21 @@ export function LegacyCompModal({ comp, onClose }) {
 }
 
 export function AssessmentModal({ isRetest = false, onComplete, onClose }) {
-  const [step, setStep] = useState('background'); // 'background' | 'quiz' | 'result'
-  const [selectedBg, setSelectedBg] = useState('none');
-  const [bank, setBank] = useState(null);
-  const [usedIds, setUsedIds] = useState(() => new Set());
-  const [currentBandIdx, setCurrentBandIdx] = useState(0);
-  const [currentQ, setCurrentQ] = useState(null);
-  const [answers, setAnswers] = useState([]);
-  const [result, setResult] = useState(null);
+  const [quizState, setQuizState] = useState(() => {
+    const bank = generateAssessmentBank();
+    const first = pickNextAssessmentQuestion(bank, ASSESSMENT_START_BAND_INDEX, true, new Set());
+    return {
+      step: 'quiz', // 'quiz' | 'result'
+      bank,
+      usedIds: new Set(first ? [first.question.id] : []),
+      currentBandIdx: first ? first.bandIndex : ASSESSMENT_START_BAND_INDEX,
+      currentQ: first ? first.question : null,
+      answers: [],
+      result: null,
+    };
+  });
 
-  const startQuiz = () => {
-    const newBank = generateAssessmentBank();
-    const initBand = getInitialBandIndexForBackground(selectedBg);
-    const first = pickNextAssessmentQuestion(newBank, initBand, true, new Set());
-    setBank(newBank);
-    setUsedIds(new Set(first ? [first.question.id] : []));
-    setCurrentBandIdx(first ? first.bandIndex : initBand);
-    setCurrentQ(first ? first.question : null);
-    setAnswers([]);
-    setStep('quiz');
-  };
+  const { step, bank, usedIds, currentBandIdx, currentQ, answers, result } = quizState;
 
   const handleAnswer = (optId) => {
     if (!currentQ) return;
@@ -1400,15 +1395,17 @@ export function AssessmentModal({ isRetest = false, onComplete, onClose }) {
       ? Math.min(3, currentBandIdx + 1)
       : Math.max(0, currentBandIdx - 1);
 
-    if (nextAnswers.length >= 12) {
+    if (nextAnswers.length >= ASSESSMENT_TOTAL_QUESTIONS) {
       const evalRes = evaluateAssessment({
-        backgroundId: selectedBg,
         answers: nextAnswers,
         finalBandIndex: nextBand,
       });
-      setAnswers(nextAnswers);
-      setResult(evalRes);
-      setStep('result');
+      setQuizState((prev) => ({
+        ...prev,
+        step: 'result',
+        answers: nextAnswers,
+        result: evalRes,
+      }));
       return;
     }
 
@@ -1417,80 +1414,47 @@ export function AssessmentModal({ isRetest = false, onComplete, onClose }) {
     const nextPick = pickNextAssessmentQuestion(bank, nextBand, isCorrect, nextUsed);
     if (!nextPick) {
       const evalRes = evaluateAssessment({
-        backgroundId: selectedBg,
         answers: nextAnswers,
         finalBandIndex: nextBand,
       });
-      setAnswers(nextAnswers);
-      setResult(evalRes);
-      setStep('result');
+      setQuizState((prev) => ({
+        ...prev,
+        step: 'result',
+        answers: nextAnswers,
+        result: evalRes,
+      }));
       return;
     }
     nextUsed.add(nextPick.question.id);
-    setUsedIds(nextUsed);
-    setAnswers(nextAnswers);
-    setCurrentBandIdx(nextPick.bandIndex);
-    setCurrentQ(nextPick.question);
+    setQuizState((prev) => ({
+      ...prev,
+      usedIds: nextUsed,
+      answers: nextAnswers,
+      currentBandIdx: nextPick.bandIndex,
+      currentQ: nextPick.question,
+    }));
   };
 
   return (
     <ModalFrame
       title={
-        step === 'background'
-          ? '📊 英語程度評估（1/2）'
-          : step === 'quiz'
-          ? `📝 快速程度測驗（${answers.length + 1}/12）`
+        step === 'quiz'
+          ? `📝 英語程度快速測驗（${answers.length + 1}/${ASSESSMENT_TOTAL_QUESTIONS}）`
           : '🎉 程度評估完成'
       }
-      onClose={isRetest && step === 'background' ? onClose : undefined}
+      onClose={isRetest && step === 'quiz' ? onClose : undefined}
       testId="assessment-modal"
     >
-      {step === 'background' && (
-        <>
-          <div style={{ fontSize: 12, fontWeight: 800, color: '#475569', lineHeight: 1.5 }}>
-            請選擇您過去考過的英文檢定（接下來將進行 12 題四程度帶快速測驗，自動調整詞彙難度）：
-          </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxHeight: 280, overflowY: 'auto' }}>
-            {EXAM_BACKGROUNDS.map((bg) => (
-              <button
-                key={bg.id}
-                type="button"
-                className={`list-card ${selectedBg === bg.id ? 'active' : ''}`}
-                onClick={() => setSelectedBg(bg.id)}
-                data-testid={`assessment-bg-${bg.id}`}
-                style={{
-                  cursor: 'pointer',
-                  textAlign: 'left',
-                  border: selectedBg === bg.id ? '2.5px solid #f97316' : '2px solid #1e1b18',
-                  background: selectedBg === bg.id ? '#fff7ed' : '#fff',
-                }}
-              >
-                <span style={{ fontWeight: 800, fontSize: 13 }}>{bg.label}</span>
-                <span style={{ fontSize: 11, color: '#64748b', fontWeight: 700 }}>{bg.group}</span>
-              </button>
-            ))}
-          </div>
-          <button
-            type="button"
-            className="btn-primary"
-            onClick={startQuiz}
-            data-testid="btn-start-assessment-quiz"
-          >
-            開始 12 題快速測驗
-          </button>
-        </>
-      )}
-
       {step === 'quiz' && currentQ && (
         <>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 12, fontWeight: 800 }}>
-            <span>程度帶：{BAND_LABELS[currentQ.band]}</span>
-            <span>第 {answers.length + 1} / 12 題</span>
+            <span data-testid="assessment-band-badge">程度帶：{BAND_LABELS[currentQ.band]}</span>
+            <span>第 {answers.length + 1} / {ASSESSMENT_TOTAL_QUESTIONS} 題</span>
           </div>
           <div style={{ height: 8, background: '#e2e8f0', borderRadius: 99, overflow: 'hidden', border: '1.5px solid #1e1b18' }}>
             <div
               style={{
-                width: `${((answers.length + 1) / 12) * 100}%`,
+                width: `${((answers.length + 1) / ASSESSMENT_TOTAL_QUESTIONS) * 100}%`,
                 height: '100%',
                 background: '#38bdf8',
                 transition: 'width 0.2s',

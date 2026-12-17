@@ -17,17 +17,8 @@ export const BAND_START_STAGE = {
   advanced: 70,
 };
 
-export const EXAM_BACKGROUNDS = [
-  { id: 'none', label: '沒考過檢定', group: '無檢定經驗', initialBandIndex: 0 },
-  { id: 'gept_elementary', label: '全民英檢 初級', group: '全民英檢 GEPT', initialBandIndex: 0 },
-  { id: 'gept_intermediate', label: '全民英檢 中級', group: '全民英檢 GEPT', initialBandIndex: 1 },
-  { id: 'gept_high_intermediate', label: '全民英檢 中高級', group: '全民英檢 GEPT', initialBandIndex: 2 },
-  { id: 'gept_advanced', label: '全民英檢 高級', group: '全民英檢 GEPT', initialBandIndex: 3 },
-  { id: 'toeic_under_400', label: 'TOEIC 400 分以下', group: '多益 TOEIC', initialBandIndex: 0 },
-  { id: 'toeic_400_600', label: 'TOEIC 400–600 分', group: '多益 TOEIC', initialBandIndex: 1 },
-  { id: 'toeic_600_800', label: 'TOEIC 600–800 分', group: '多益 TOEIC', initialBandIndex: 2 },
-  { id: 'toeic_800_plus', label: 'TOEIC 800 分以上', group: '多益 TOEIC', initialBandIndex: 3 },
-];
+export const ASSESSMENT_TOTAL_QUESTIONS = 16;
+export const ASSESSMENT_START_BAND_INDEX = 1; // intermediate
 
 function shuffle(arr, rng = Math.random) {
   const copy = [...arr];
@@ -38,18 +29,13 @@ function shuffle(arr, rng = Math.random) {
   return copy;
 }
 
-export function getInitialBandIndexForBackground(backgroundId) {
-  const found = EXAM_BACKGROUNDS.find((b) => b.id === backgroundId);
-  return found ? found.initialBandIndex : 0;
-}
-
 /**
- * Generate 12 assessment questions: 3 from each of the 4 vocabulary bands.
+ * Generate 16 assessment questions: 4 from each of the 4 vocabulary bands.
  */
 export function generateAssessmentBank(rng = Math.random) {
   const pools = {};
   for (const band of BAND_ORDER) {
-    const candidates = shuffle(VOCAB_BY_BAND[band] || [], rng).slice(0, 3);
+    const candidates = shuffle(VOCAB_BY_BAND[band] || [], rng).slice(0, 4);
     pools[band] = candidates.map((wordObj) => {
       const distractors = pickDistractors(wordObj, 3, rng);
       const options = shuffle([wordObj, ...distractors], rng).map((w) => ({
@@ -68,7 +54,7 @@ export function generateAssessmentBank(rng = Math.random) {
 }
 
 /**
- * Pick the next adaptive question from the 4x3 bank.
+ * Pick the next adaptive question from the 4x4 bank.
  * Prefers `targetBandIndex`, falling back to nearest available band.
  */
 export function pickNextAssessmentQuestion(pools, targetBandIndex, preferHigher = true, usedIds = new Set()) {
@@ -95,19 +81,19 @@ export function pickNextAssessmentQuestion(pools, targetBandIndex, preferHigher 
 }
 
 /**
- * Evaluate the 12-question adaptive quiz into a starting band & vocab stage offset.
+ * Evaluate the 16-question adaptive quiz into a starting band & vocab stage offset.
  */
-export function evaluateAssessment({ backgroundId = 'none', answers = [], finalBandIndex = 0 }) {
+export function evaluateAssessment({ answers = [], finalBandIndex = ASSESSMENT_START_BAND_INDEX }) {
   const totalCorrect = answers.filter((a) => a.isCorrect).length;
   let assessedIndex = 0;
 
-  if (totalCorrect <= 2) {
+  if (totalCorrect <= 3) {
     assessedIndex = 0;
-  } else if (finalBandIndex >= 3 && totalCorrect >= 9) {
+  } else if (finalBandIndex >= 3 && totalCorrect >= 11) {
     assessedIndex = 3;
-  } else if (finalBandIndex >= 2 && totalCorrect >= 6) {
+  } else if (finalBandIndex >= 2 && totalCorrect >= 8) {
     assessedIndex = 2;
-  } else if (finalBandIndex >= 1 && totalCorrect >= 4) {
+  } else if (finalBandIndex >= 1 && totalCorrect >= 5) {
     assessedIndex = 1;
   } else {
     assessedIndex = 0;
@@ -119,7 +105,6 @@ export function evaluateAssessment({ backgroundId = 'none', answers = [], finalB
   const masteredBands = BAND_ORDER.slice(0, assessedIndex);
 
   return {
-    backgroundId,
     assessedBand,
     assessedLabel: BAND_LABELS[assessedBand],
     startVocabStage,
@@ -155,7 +140,7 @@ export function applyAssessmentToAccount(account, result, isRetest = false) {
     assessment: {
       ...(account.assessment || {}),
       completed: true,
-      background: result.backgroundId || 'none',
+      background: null,
       assessedBand: result.assessedBand,
       vocabStageOffset: result.vocabStageOffset || 0,
       dynamicBandShift: 0,
