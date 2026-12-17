@@ -96,6 +96,31 @@ async function run() {
     const preUnlock = await page.evaluate(() => window.__bgmManager.getDebugState());
     if (preUnlock.unlocked) throw new Error('BGM should not be unlocked before user gesture');
 
+    // 0b. Welcome Screen on fresh device (no local save)
+    await page.getByTestId('welcome-screen').waitFor();
+    const titleText = await page.getByTestId('welcome-title').textContent();
+    if (!titleText?.includes('歡迎來到單字勇者')) {
+      throw new Error(`Unexpected welcome title: ${titleText}`);
+    }
+    const warnText = await page.getByTestId('welcome-guest-warning').textContent();
+    if (!warnText?.includes('訪客資料只存在這台裝置，不會同步，換裝置或清除瀏覽資料進度會不見')) {
+      throw new Error(`Unexpected welcome warning: ${warnText}`);
+    }
+    await page.getByTestId('btn-welcome-google').waitFor();
+    await page.getByTestId('btn-welcome-guest').waitFor();
+    await page.waitForTimeout(250);
+    await page.screenshot({ path: resolve(SCREENSHOT_DIR, 'welcome-screen-390x844.png') });
+
+    // Also capture desktop fullscreen welcome screenshot
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.waitForTimeout(150);
+    await page.screenshot({ path: resolve(SCREENSHOT_DIR, 'welcome-screen-1280x800.png') });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForTimeout(100);
+
+    // Click Guest Login -> proceeds to Character Creation
+    await page.getByTestId('btn-welcome-guest').click();
+
     // 1. Character Creation (first click unlocks BGM on village track) + lock warning
     await page.getByTestId('character-modal').waitFor();
     await page.getByTestId('input-hero-name').fill('測試勇者');
@@ -118,6 +143,13 @@ async function run() {
     await page.waitForTimeout(200);
     if (await page.getByTestId('daily-goal-modal').isVisible()) {
       throw new Error('Daily goal modal should not auto-popup after assessment');
+    }
+
+    // 1c. Reloading with existing local save must NOT show Welcome Screen
+    await page.reload({ waitUntil: 'networkidle' });
+    await page.getByTestId('map-scroll').waitFor();
+    if ((await page.getByTestId('welcome-screen').count()) > 0) {
+      throw new Error('Welcome screen must NOT appear when local save already exists');
     }
     const syncPillCount = await page.getByTestId('sync-status-pill').count();
     if (syncPillCount > 0) {

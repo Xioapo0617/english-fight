@@ -37,6 +37,21 @@ function findLegacySave() {
   return null;
 }
 
+export function hasExistingLocalSave() {
+  try {
+    const existing = readRawStorage();
+    if (existing && Array.isArray(existing.accounts) && existing.accounts.length > 0) {
+      return true;
+    }
+    if (findLegacySave()) {
+      return true;
+    }
+  } catch {
+    // ignore
+  }
+  return false;
+}
+
 export function loadStore(todayStr = getTodayStr()) {
   const existing = readRawStorage();
   if (existing && Array.isArray(existing.accounts) && existing.accounts.length > 0) {
@@ -60,7 +75,9 @@ export function loadStore(todayStr = getTodayStr()) {
     accounts: [firstAccount],
     settings: { ...DEFAULT_SETTINGS },
   };
-  saveStore(store);
+  if (legacy) {
+    saveStore(store);
+  }
   return store;
 }
 

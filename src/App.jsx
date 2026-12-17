@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import ChibiHero from './components/art/ChibiHero.jsx';
 import MapScreen from './components/MapScreen.jsx';
 import BattleScreen from './components/BattleScreen.jsx';
+import WelcomeScreen from './components/WelcomeScreen.jsx';
 import {
   AssessmentModal,
   BossModal,
@@ -43,6 +44,7 @@ import {
 } from './engine/economy.js';
 import {
   getActiveAccount,
+  hasExistingLocalSave,
   loadStore,
   redeemFriendShareCode,
   resetLocalStore,
@@ -67,6 +69,9 @@ import {
 } from './services/cloudSync.js';
 
 export default function App() {
+  const [showWelcome, setShowWelcome] = useState(() => !hasExistingLocalSave());
+  const [welcomeAuthBusy, setWelcomeAuthBusy] = useState(false);
+  const [welcomeAuthError, setWelcomeAuthError] = useState('');
   const [store, setStore] = useState(() => loadStore());
   const account = getActiveAccount(store);
   const firebaseReady = isFirebaseConfigured();
@@ -87,10 +92,15 @@ export default function App() {
   const syncingRef = useRef(false);
   const accountRef = useRef(account);
   accountRef.current = account;
+  const showWelcomeRef = useRef(showWelcome);
+  showWelcomeRef.current = showWelcome;
+  const skipPostLoadPromptsRef = useRef(false);
 
   useEffect(() => {
-    saveStore(store);
-  }, [store]);
+    if (!showWelcome) {
+      saveStore(store);
+    }
+  }, [store, showWelcome]);
 
   // Unlock BGM on first user gesture (mobile autoplay policy safe)
   useEffect(() => {
@@ -126,6 +136,11 @@ export default function App() {
   }, [battle]);
 
   useEffect(() => {
+    if (showWelcome) return;
+    if (skipPostLoadPromptsRef.current) {
+      skipPostLoadPromptsRef.current = false;
+      return;
+    }
     if (!account.characterCreated) {
       setModal('character');
     } else if (
@@ -154,7 +169,7 @@ export default function App() {
       }));
       if (comp) setLegacyComp(comp);
     }
-  }, [account.id]);
+  }, [account.id, showWelcome]);
 
   const updateActiveAccount = useCallback((updater) => {
     setStore((prev) => ({
@@ -259,19 +274,37 @@ export default function App() {
         const cloudAcc = await fetchCloudSave(user.uid);
         const currentLocal = accountRef.current;
         if (!cloudAcc) {
-          await syncNow(user.uid, currentLocal);
+          if (showWelcomeRef.current || !currentLocal.characterCreated) {
+            setWelcomeAuthBusy(false);
+            setShowWelcome(false);
+            setModal('character');
+            setSyncError(null);
+            setSyncStatus('local');
+          } else {
+            await syncNow(user.uid, currentLocal);
+          }
         } else if (detectSaveConflict(currentLocal, cloudAcc)) {
           setConflictCloudAccount(cloudAcc);
           setSyncError(null);
           setSyncStatus('conflict');
+          setWelcomeAuthBusy(false);
+          setShowWelcome(false);
         } else {
           const merged = await applyIncomingShareRewardsSafe(user.uid, cloudAcc);
-          replaceActiveAccountFromCloud(merged);
+          const readyCloudAcc = merged.characterCreated ? merged : { ...merged, characterCreated: true };
+          skipPostLoadPromptsRef.current = true;
+          replaceActiveAccountFromCloud(readyCloudAcc);
+          setModal(null);
+          setWelcomeAuthBusy(false);
+          setShowWelcome(false);
           setSyncError(null);
           setSyncStatus('synced');
         }
       } catch (err) {
-        setSyncError(formatSyncError(err));
+        const msg = formatSyncError(err);
+        setWelcomeAuthBusy(false);
+        setWelcomeAuthError(msg);
+        setSyncError(msg);
         setSyncStatus('error');
       }
     });
@@ -286,6 +319,28 @@ export default function App() {
     }, 1200);
     return () => clearTimeout(timer);
   }, [account.dirty, account.updatedAt, cloudUser, isOnline, conflictCloudAccount, syncNow]);
+
+  const handleWelcomeGuestLogin = () => {
+    setWelcomeAuthError('');
+    setShowWelcome(false);
+    if (!account.characterCreated) {
+      setModal('character');
+    }
+  };
+
+  const handleWelcomeGoogleLogin = async () => {
+    if (!isOnline) {
+      setWelcomeAuthError('目前處於離線狀態，無法使用 Google 登入');
+      return;
+    }
+    setWelcomeAuthBusy(true);
+    setWelcomeAuthError('');
+    const res = await signInWithGoogle();
+    if (!res?.ok) {
+      setWelcomeAuthBusy(false);
+      setWelcomeAuthError(res?.error || 'Google 登入失敗');
+    }
+  };
 
   const handleSaveCharacter = ({ name, gender, hairColor, capeColor }) => {
     if (account.characterCreated) {
@@ -912,6 +967,16 @@ export default function App() {
       )}
       {legacyComp && (
         <LegacyCompModal comp={legacyComp} onClose={() => setLegacyComp(null)} />
+      )}
+      {showWelcome && (
+        <WelcomeScreen
+          onGoogleLogin={handleWelcomeGoogleLogin}
+          onGuestLogin={handleWelcomeGuestLogin}
+          authBusy={welcomeAuthBusy}
+          authError={welcomeAuthError}
+          isOnline={isOnline}
+          firebaseReady={firebaseReady}
+        />
       )}
     </div>
   );
